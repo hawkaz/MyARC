@@ -1,0 +1,28 @@
+/* Shows the lockup that matches the active theme. Both logos are blocks, so the layout is the same in both themes.
+   .logo comes first so the theme rules below can hide one of them. */
+.logo {
+  display: block;
+  height: var(--space-8);
+  width: auto;
+}
+
+.logoDark {
+  display: none;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .logoLight {
+    display: none;
+  }
+  :root:not([data-theme="light"]) .logoDark {
+    display: block;
+  }
+}
+
+:root[data-theme="dark"] .logoLight {
+  display: none;
+}
+
+:root[data-theme="dark"] .logoDark {
+  display: block;
+}
