@@ -1,0 +1,49 @@
+<!-- @dsCard height=288 -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MyARC</title>
+<style>
+  html, body { margin: 0; height: 100%; }
+  body { background: var(--surface); color: var(--ink); font-family: var(--font-sans); overflow: hidden; }
+  .cover { position: relative; width: 960px; height: 288px; overflow: hidden; }
+  .art { position: absolute; top: 0; left: 480px; width: 480px; height: 288px; overflow: hidden; }
+  .art svg { display: block; width: 496px; height: 288px; }
+  .brand { fill: var(--brand); }
+  .tint { fill: var(--brand-soft); }
+  .deep { fill: var(--ink); }
+  .dot { fill: var(--signal); }
+  .blk { rx: var(--radius-lg); }
+  .wave { fill: none; stroke: var(--surface); stroke-width: var(--space-4); stroke-linecap: round; }
+  .words { position: absolute; left: var(--space-6); bottom: var(--space-6); max-width: 440px; }
+  .name { margin: 0; font-size: 120px; line-height: .92; font-weight: 700; letter-spacing: -0.01em; color: var(--ink); }
+  .tag { margin: var(--space-3) 0 0 6px; font-size: 14px; line-height: 20px; color: var(--ink-muted); }
+</style>
+</head>
+<body>
+<div class="cover">
+<div class="art" aria-hidden="true">
+<svg viewBox="0 0 496 288" width="496" height="288">
+<!--
+  blocks      brand 160x212 bled off the top (the identity teal, tallest) · brand-soft 160x48 under it (the tint) · ink 320x216 bleeding off the right edge · one signal disc r=16 (the station dot) — about 40% of 960x288
+  arrangement one tall teal slab with a tint satellite, beside a deep ink field; bottoms on one line space-5 above the edge, space-4 gutters
+  pattern     arcs, from the logo's literal motif (a station dot under signal arcs): three concentric half-circles cut out of the ink field in surface, around the signal disc
+  scales      sides in space-4 multiples; gutters space-4; arc stroke space-4, radii 40/72/104 (space-7 minus space-2, then space-6 steps); corners radius-lg
+-->
+<rect class="brand blk" x="0" y="-12" width="160" height="212" rx="12"/>
+<rect class="tint blk" x="0" y="216" width="160" height="48" rx="12"/>
+<rect class="deep blk" x="176" y="48" width="320" height="216" rx="12"/>
+<path class="wave" d="M232 232A104 104 0 0 1 440 232"/>
+<path class="wave" d="M264 232A72 72 0 0 1 408 232"/>
+<path class="wave" d="M296 232A40 40 0 0 1 376 232"/>
+<circle class="dot" cx="336" cy="232" r="16"/>
+</svg>
+</div>
+<div class="words">
+<h1 class="name">MyARC</h1>
+<p class="tag">Club management for amateur radio, readable by everyone.</p>
+</div>
+</div>
+</body>
+</html>

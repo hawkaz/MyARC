@@ -1,0 +1,24 @@
+<!-- @dsCard group="Content" height=340 width=860 subtitle="Members list with sort, status and money" -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>DataTable</title></head>
+<body>
+<div style="padding:var(--space-5)">
+  <div class="ma-table-wrap">
+    <table class="ma-table">
+      <caption class="ma-small ma-muted" style="text-align:left;padding:var(--space-3) var(--space-4)">Members, sorted by name</caption>
+      <thead><tr>
+        <th aria-sort="ascending"><button class="ma-sort" type="button">Name<svg class="ma-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5v14M4.5 8.5L8 5l3.5 3.5M16 19V5M12.5 15.5L16 19l3.5-3.5"/></svg></button></th>
+        <th>Callsign</th><th>License</th><th>Status</th><th class="ma-num">Paid this year</th>
+      </tr></thead>
+      <tbody>
+      <tr><td>Pat Example</td><td class="ma-callsign">N0CALL</td><td>General</td><td><span class="ma-badge ma-badge-success"><svg class="ma-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/></svg>Active</span></td><td class="ma-num">$25.00</td></tr>
+      <tr class="is-hover"><td>Sam Sample</td><td class="ma-callsign">N0CALL/2</td><td>Extra</td><td><span class="ma-badge ma-badge-warning"><svg class="ma-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Grace period</span></td><td class="ma-num">$0.00</td></tr>
+      <tr><td>Lee Placeholder</td><td class="ma-callsign">N0CALL/3</td><td>Technician</td><td><span class="ma-badge ma-badge-danger"><svg class="ma-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></svg>Lapsed</span></td><td class="ma-num">$0.00</td></tr>
+      <tr><td>Robin Demo</td><td class="ma-callsign">N0CALL/4</td><td>Technician</td><td><span class="ma-badge ma-badge-info"><svg class="ma-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.5h.01"/></svg>Pending</span></td><td class="ma-num">$12.50</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,26 @@
+name: Idea or request
+description: Suggest a feature or a change
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem would this solve?
+      description: Describe what your club needs, not the solution yet.
+    validations:
+      required: true
+  - type: textarea
+    id: who
+    attributes:
+      label: Who runs into it?
+      description: Members, officers, the treasurer, an administrator, the public?
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea
+      description: Optional. How you picture it working.
+  - type: textarea
+    id: today
+    attributes:
+      label: How do you handle it today?
+      description: Optional. A spreadsheet, another service, paper?

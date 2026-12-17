@@ -1,0 +1,40 @@
+<!-- @dsCard group="Layout" page height=360 width=960 subtitle="Default teal and two club colors, derived" -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>ClubBranding</title>
+<style>
+.club-maroon { --brand: #8c1d2f; --brand-strong: #74001e; --brand-soft: #ffe4e4; --on-brand: #ffffff; }
+[data-theme="dark"] .club-maroon { --brand: #db676f; --brand-strong: #f78087; --brand-soft: #3b1c1d; --on-brand: #062326; }
+.club-gold { --brand: #836600; --brand-strong: #6b5304; --brand-soft: #f6eace; --on-brand: #ffffff; }
+[data-theme="dark"] .club-gold { --brand: #e8b923; --brand-strong: #ffd460; --brand-soft: #302504; --on-brand: #062326; }
+.cb-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-4); padding: var(--space-5); }
+.cb-swatch { display: flex; align-items: center; gap: var(--space-2); }
+.cb-chip { width: 24px; height: 24px; border-radius: var(--radius-sm); background: var(--brand); border: 1px solid var(--line-strong); }
+.cb-card { display: flex; flex-direction: column; gap: var(--space-3); }
+</style></head>
+<body>
+<div class="cb-grid">
+  <section class="ma-card cb-card" aria-label="Default">
+    <div class="cb-swatch"><span class="cb-chip"></span><strong>Default</strong></div>
+    <div class="ma-small ma-muted">MyARC teal. Default tokens.</div>
+    <div><button class="ma-btn ma-btn-primary" type="button">Renew membership</button></div>
+    <nav class="ma-nav" style="padding:0;border:0" aria-label="Default sample nav"><a href="#" aria-current="page"><svg class="ma-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-4 3-6 6.5-6s6 2 6.5 6"/><path d="M16 4.5a3.5 3.5 0 010 7M18 14c2 .8 3.2 2.8 3.5 6"/></svg>Members</a></nav>
+    <div><a class="ma-link" href="#">View receipt</a> <span class="ma-badge ma-badge-brand">Officer</span></div>
+  </section>
+  <section class="ma-card cb-card club-maroon" aria-label="Maroon">
+    <div class="cb-swatch"><span class="cb-chip"></span><strong>Maroon</strong></div>
+    <div class="ma-small ma-muted">Club picked #8C1D2F. Kept exactly in light; lightened for dark.</div>
+    <div><button class="ma-btn ma-btn-primary" type="button">Renew membership</button></div>
+    <nav class="ma-nav" style="padding:0;border:0" aria-label="Maroon sample nav"><a href="#" aria-current="page"><svg class="ma-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-4 3-6 6.5-6s6 2 6.5 6"/><path d="M16 4.5a3.5 3.5 0 010 7M18 14c2 .8 3.2 2.8 3.5 6"/></svg>Members</a></nav>
+    <div><a class="ma-link" href="#">View receipt</a> <span class="ma-badge ma-badge-brand">Officer</span></div>
+  </section>
+  <section class="ma-card cb-card club-gold" aria-label="Gold">
+    <div class="cb-swatch"><span class="cb-chip"></span><strong>Gold</strong></div>
+    <div class="ma-small ma-muted">Club picked #E8B923. Darkened in light so it reads as text; kept exactly in dark.</div>
+    <div><button class="ma-btn ma-btn-primary" type="button">Renew membership</button></div>
+    <nav class="ma-nav" style="padding:0;border:0" aria-label="Gold sample nav"><a href="#" aria-current="page"><svg class="ma-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-4 3-6 6.5-6s6 2 6.5 6"/><path d="M16 4.5a3.5 3.5 0 010 7M18 14c2 .8 3.2 2.8 3.5 6"/></svg>Members</a></nav>
+    <div><a class="ma-link" href="#">View receipt</a> <span class="ma-badge ma-badge-brand">Officer</span></div>
+  </section>
+</div>
+</body>
+</html>

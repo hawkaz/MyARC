@@ -1,0 +1,42 @@
+# Dependencies and build output
+node_modules/
+.pnpm-store/
+.next/
+out/
+dist/
+build/
+coverage/
+playwright-report/
+test-results/
+*.tsbuildinfo
+
+# Secrets: never commit these
+.env
+.env.*
+!.env.example
+secrets/
+*.pem
+*.key
+
+# Local data from running the app
+data/
+backups/
+*.dump
+*.sql.gz
+
+# Logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# Personal Claude Code files
+CLAUDE.local.md
+.claude/settings.local.json
+
+# Editors and operating systems
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
