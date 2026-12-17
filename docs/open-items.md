@@ -2,13 +2,13 @@
 
 _From the MyARC planning documents, December 2026._
 
-Fourteen questions remain open; the first three must be settled before Phase 0 code is written. Each becomes an issue in the repository, and a decided item becomes an architecture decision.
+The first three items were settled on December 17, 2026, before Phase 0 code. Each becomes an issue in the repository, and a decided item becomes an architecture decision.
 
 | Item | Why it matters | Needed by | Status |
 | --- | --- | --- | --- |
-| Final license: AGPL-3.0 is recommended | Must be set before the repository is public | Phase 0 | Open |
-| Library choices: ORM (Prisma or Drizzle), PostgreSQL job queue (such as pg-boss), sign-in library, PDF generator | Every module depends on them | Phase 0 | Open |
-| Contributor license agreement: yes or no | Decides whether the license can change later; must be settled before outside code is merged | Phase 0 | Open |
+| Final license: AGPL-3.0 is recommended | Must be set before the repository is public | Phase 0 | Decided: [0012](adr/0012-license.md) |
+| Library choices: ORM (Prisma or Drizzle), PostgreSQL job queue (such as pg-boss), sign-in library, PDF generator | Every module depends on them | Phase 0 | Decided: [0014](adr/0014-orm.md), [0015](adr/0015-job-queue.md), [0016](adr/0016-sign-in.md), [0017](adr/0017-pdf.md), [0018](adr/0018-tooling.md) |
+| Contributor license agreement: yes or no | Decides whether the license can change later; must be settled before outside code is merged | Phase 0 | Decided: [0019](adr/0019-contributions.md), none for now |
 | Ham Club Online export format and fields, including household and proxy data | Shapes the import wizard for clubs moving from it | Phase 1 | Open |
 | Current PayPal fee for US charities | Sources conflict; the app shows fee guidance to clubs | Phase 1 | Open |
 | Whether Quicken accepts QIF files into bank accounts | Sources conflict; decides whether QIF export is offered | Phase 2 | Open |
@@ -20,5 +20,7 @@ Fourteen questions remain open; the first three must be settled before Phase 0 c
 | National status of ARES Connect | Decides whether volunteer hours export to it or only to reports | Phase 5 | Open |
 | State verification: Arizona first, since its rules were researched for this plan; then volunteers for the other 49 states and DC | Unverified data limits what clubs can rely on | Phase 6 | Open |
 | Text message notifications | Deferred; revisit with costs and opt-in rules | After Phase 5 | Open |
+| Move to Drizzle ORM 1.0 once it is stable | 0.45.x is pinned ([0014](adr/0014-orm.md)); 1.0 has breaking changes | When 1.0 is stable | Open |
+| Revisit CLA or DCO before Phase 7 | Outside contributions are expected from Phase 7 ([0019](adr/0019-contributions.md)) | Before Phase 7 | Open |
 
 When an item is settled, record the decision as an architecture decision in `docs/adr/`, link it in the item’s row, and set the status to Decided.

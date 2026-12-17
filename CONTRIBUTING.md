@@ -61,7 +61,7 @@ You are responsible for every line you submit, whoever typed it. Read the change
 
 ## License of contributions
 
-MyARC is licensed under the GNU Affero General Public License v3.0. By opening a pull request you agree that your contribution is licensed the same way. Before the first outside code contribution is merged, the maintainers will decide whether contributors also sign a contributor license agreement; see [docs/open-items.md](docs/open-items.md).
+MyARC is licensed under the GNU Affero General Public License v3.0. By opening a pull request you agree that your contribution is licensed the same way. There is no contributor license agreement to sign ([decision 0019](docs/adr/0019-contributions.md)); the maintainers will revisit this before Phase 7.
 
 ## Code of conduct
 
