@@ -1,0 +1,22 @@
+# Development database only. Issue #9 adds the web app, the worker and the init step
+# that generates real passwords and the master key for installs.
+# This password is for a local development database that listens only on this computer.
+services:
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: myarc
+      POSTGRES_PASSWORD: myarc-dev-only
+      POSTGRES_DB: myarc
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - myarc-dev-db:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U myarc -d myarc"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  myarc-dev-db:

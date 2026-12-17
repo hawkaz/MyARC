@@ -8,5 +8,18 @@
       "Read(*.pem)",
       "Read(*.key)"
     ]
+  },
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/stop-check.mjs\"",
+            "timeout": 600
+          }
+        ]
+      }
+    ]
   }
 }

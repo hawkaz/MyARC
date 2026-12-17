@@ -1,0 +1,24 @@
+# Upgrades arrive as their own pull requests, one per ecosystem each week (ADR 0018).
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    ignore:
+      # Held back until typescript-eslint and eslint-config-next support them (ADR 0018).
+      - dependency-name: typescript
+        versions: [">=6.1.0"]
+      - dependency-name: eslint
+        versions: [">=10.0.0"]
+    groups:
+      next-and-react:
+        patterns: ["next", "eslint-config-next", "react", "react-dom", "@types/react", "@types/react-dom"]
+      playwright:
+        patterns: ["@playwright/test", "@axe-core/playwright"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

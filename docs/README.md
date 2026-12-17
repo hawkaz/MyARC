@@ -36,4 +36,4 @@ This folder holds the planning documents, one Markdown file per topic. Claude Co
 - The `frontend-design` plugin, constrained by the design principles in every UI prompt.
 - Branch protection on `main`.
 
-The starter [CLAUDE.md](../CLAUDE.md) is at the repository root. Its commands are placeholders until Phase 0 adds the scripts.
+[CLAUDE.md](../CLAUDE.md) is at the repository root, with the commands that work in bash and PowerShell. Scheduled runs follow [.claude/worker.md](../.claude/worker.md).
