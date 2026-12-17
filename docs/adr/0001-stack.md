@@ -1,6 +1,6 @@
 # 0001. Stack
 
-Status: Proposed (from the planning documents, December 2026)
+Status: Accepted (December 17, 2026)
 
 ## Decision
 
@@ -12,7 +12,7 @@ TypeScript became the most used language on GitHub in 2025; JavaScript, Node.js 
 
 ## Trade-offs
 
-Django was the runner-up and would suit Python developers. The ORM and job queue library are confirmed before Phase 0 starts.
+Django was the runner-up and would suit Python developers. The ORM, job queue, sign-in, PDF and tooling choices are recorded in [0014](0014-orm.md) to [0018](0018-tooling.md).
 
 ## Sources
 

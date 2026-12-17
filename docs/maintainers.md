@@ -49,4 +49,4 @@ Each row of [open-items.md](open-items.md) becomes an issue with the `decision` 
 
 ## Decisions
 
-When an open item is settled, write it in [docs/adr/](adr/README.md), link it from the item's row, and set the status to Decided. Decisions waiting before Phase 0 code: the license (AGPL-3.0 is recommended), the library choices, and whether contributors sign a contributor license agreement.
+When an open item is settled, write it in [docs/adr/](adr/README.md), link it from the item's row, and set the status to Decided. The decisions needed before Phase 0 code (license, library choices and contribution terms) were settled on December 17, 2026; see [ADRs 0012 and 0014 to 0019](adr/README.md).

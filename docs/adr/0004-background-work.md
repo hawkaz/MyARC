@@ -1,6 +1,6 @@
 # 0004. Background work
 
-Status: Proposed (from the planning documents, December 2026)
+Status: Accepted (December 17, 2026)
 
 ## Decision
 
@@ -13,6 +13,10 @@ No extra service such as Redis to install; it runs on a Raspberry Pi.
 ## Trade-offs
 
 Very large clubs may later need a dedicated queue; the interface allows a swap.
+
+## Library
+
+pg-boss, chosen in [0015](0015-job-queue.md).
 
 ## Sources
 
