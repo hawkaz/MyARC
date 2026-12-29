@@ -3,6 +3,7 @@ export { AppShell, type AppShellProps, type NavItem } from "./AppShell";
 export { Button, type ButtonProps, type ButtonVariant } from "./Button";
 export { Checkbox, type CheckboxProps } from "./Checkbox";
 export { ConfirmDialog, type ConfirmDialogProps } from "./ConfirmDialog";
+export { Disclosure, type DisclosureProps } from "./Disclosure";
 export { DataTable, nextSort, type DataTableColumn, type DataTableProps, type SortDescriptor } from "./DataTable";
 export { RadioGroup, type RadioGroupProps, type RadioOption } from "./RadioGroup";
 export { Select, type SelectOption, type SelectProps } from "./Select";
