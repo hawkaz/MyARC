@@ -162,7 +162,11 @@ export {
   updateMemberContact,
   type MemberContact,
   type Roster,
+  type RosterFilter,
   type RosterPreference,
   type RosterRow,
   type RosterVisibility,
 } from "./roster.ts";
+
+// The roster export to CSV and PDF (P1-19, docs/specs/roster-export.md).
+export { rosterCsv } from "./roster-export.ts";

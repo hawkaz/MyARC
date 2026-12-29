@@ -14,6 +14,11 @@ export type RosterPreference = { hideEmail: boolean; hidePhone: boolean; hideAdd
 /** One member as a viewer sees them: only the fields the viewer may see; a hidden or empty value is null. */
 export type RosterRow = Partial<Record<RosterField, string | null>> & { personId?: string };
 export type Roster = { level: RosterLevel; fields: RosterField[]; rows: RosterRow[] };
+/**
+ * Who to list (docs/specs/roster-export.md): the shown membership type, a current status and a
+ * household. Status and household need membership.view; the type needs that or a visible type field.
+ */
+export type RosterFilter = { membershipTypeId?: string; status?: "active" | "grace"; householdId?: string };
 
 const RANK: Record<RosterLevel, number> = { public: 0, members: 1, board: 2 };
 const PREFERENCES = ["hideEmail", "hidePhone", "hideAddress"] as const;
@@ -137,13 +142,14 @@ export async function rosterViewerLevel(tx: ClubTransaction, personId: string | 
  * The current members as this viewer may see them. The query selects only the fields the viewer
  * may see, so nothing else leaves the database, and orders by the first of them.
  */
-export async function rosterFor(tx: ClubTransaction, viewerPersonId: string | null): Promise<Roster> {
+export async function rosterFor(tx: ClubTransaction, viewerPersonId: string | null, filter: RosterFilter = {}): Promise<Roster> {
   const clubId = await currentClub(tx);
   const level = await rosterViewerLevel(tx, viewerPersonId);
   const visibility = await getRosterVisibility(tx);
   const fields = ROSTER_FIELDS.filter((field) => RANK[level] >= RANK[visibility[field]]);
-  if (!fields.length) return { level, fields, rows: [] };
   const withIds = viewerPersonId !== null && (await can(tx, viewerPersonId, "membership.view"));
+  const filters = rosterFilters(clubId, filter, withIds, fields);
+  if (!fields.length) return { level, fields, rows: [] };
   const value = (field: RosterField) => {
     const hide = level === "board" ? undefined : HIDE[field];
     const shown = hide ? sql`case when coalesce(${hide}, false) then null else ${VALUES[field]} end` : VALUES[field];
@@ -160,7 +166,7 @@ export async function rosterFor(tx: ClubTransaction, viewerPersonId: string | nu
   const { rows } = await tx.execute<Record<string, string | null>>(sql`
     with current_members as (${currentMembers(clubId)}),
     types as (
-      select distinct on (t.person_id) t.person_id, mt.name
+      select distinct on (t.person_id) t.person_id, mt.id, mt.name
       from membership_term t
       join membership_type mt on mt.club_id = t.club_id and mt.id = t.membership_type_id
       where t.club_id = ${clubId} and t.status in ('active', 'grace')
@@ -171,11 +177,41 @@ export async function rosterFor(tx: ClubTransaction, viewerPersonId: string | nu
     left join member_record r on r.club_id = ${clubId} and r.person_id = p.id
     left join roster_preference rp on rp.club_id = ${clubId} and rp.person_id = p.id
     left join types ty on ty.person_id = p.id
-    where ${anyValue}
+    where (${anyValue})${filters}
     order by ${value(fields[0]!)} nulls last, p.id`);
   return {
     level,
     fields,
     rows: rows.map(({ personId, ...row }) => (withIds ? { personId: personId!, ...row } : row)),
   };
+}
+
+// The filter as extra conditions on the roster query. A filter the viewer may not use is refused,
+// so it can't tell them anything the roster doesn't show.
+function rosterFilters(clubId: string, filter: RosterFilter, membershipView: boolean, fields: RosterField[]): SQL {
+  const { membershipTypeId, status, householdId } = filter;
+  const conditions: SQL[] = [];
+  if (membershipTypeId !== undefined) {
+    if (!membershipView && !fields.includes("membershipType")) fail("filter", "notAllowed", "Filtering by membership type needs the type on the roster");
+    if (typeof membershipTypeId !== "string" || !UUID.test(membershipTypeId)) fail("filter", "invalid", "Not a membership type");
+    conditions.push(sql`ty.id = ${membershipTypeId}`);
+  }
+  if (status !== undefined || householdId !== undefined) {
+    if (!membershipView) fail("filter", "notAllowed", "Filtering by status or household needs membership.view");
+  }
+  if (status !== undefined) {
+    if (status !== "active" && status !== "grace") fail("filter", "invalid", "Status is active or grace");
+    const active = sql`exists (select 1 from membership_term a where a.club_id = ${clubId} and a.person_id = p.id and a.status = 'active')`;
+    conditions.push(status === "active" ? active : sql`not ${active}`);
+  }
+  if (householdId !== undefined) {
+    if (typeof householdId !== "string" || !UUID.test(householdId)) fail("filter", "invalid", "Not a household");
+    conditions.push(
+      sql`exists (select 1 from household_member hm where hm.club_id = ${clubId} and hm.person_id = p.id and hm.household_id = ${householdId} and hm.removed_at is null)`,
+    );
+  }
+  return sql.join(
+    conditions.map((condition) => sql` and ${condition}`),
+    sql``,
+  );
 }
