@@ -965,6 +965,8 @@
       "membership_term_id": "Term ID",
       "days_before": "Days before expiry",
       "sent_at": "Sent at",
+      "expires_on": "Expires on",
+      "used_at": "Used at",
       "from_applicant": "From the applicant",
       "file_name": "File name",
       "header": "Column names",

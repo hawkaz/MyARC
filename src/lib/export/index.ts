@@ -29,6 +29,7 @@ export const EXPORT_TABLES: readonly PgTable[] = [
   schema.householdMember,
   schema.membershipTerm,
   schema.renewalNotice,
+  schema.renewalLink,
   schema.memberRecord,
   schema.rosterPreference,
   schema.memberImport,
@@ -49,8 +50,9 @@ export const EXPORT_TABLES: readonly PgTable[] = [
 /** Left out: fcc_license, public FCC data shared by every club and not the club's own. Sign-in tables: they hold session tokens, OAuth tokens, passwords and keys, or wrong-code attempts that expire in 15 minutes. */
 export const EXCLUDED_TABLES = ["user", "session", "account", "verification", "passkey", "two_factor", "wrong_code", "fcc_license"] as const;
 
-// club_id is the same on every row; is_secret is always false once secrets are left out.
-const SKIPPED_COLUMNS = new Set(["club_id", "is_secret"]);
+// club_id is the same on every row; is_secret is always false once secrets are left out; a renewal
+// link's token_hash is left out so the file holds nothing that finds a link.
+const SKIPPED_COLUMNS = new Set(["club_id", "is_secret", "token_hash"]);
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const headers: Record<string, string> = messages.dataExport.columns;
 
