@@ -11,3 +11,7 @@
 .form { display: grid; gap: var(--space-4); }
 .actions { display: flex; flex-wrap: wrap; gap: var(--space-3); }
 .separate { padding-top: var(--space-4); border-top: 1px solid var(--line-strong); }
+/* Household members on an application, one group each (docs/specs/application-household-members.md). */
+.household { display: grid; gap: var(--space-5); margin: 0; padding: 0; list-style: none; }
+.householdMember { display: grid; gap: var(--space-3); padding: var(--space-5); border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface-raised); scroll-margin-top: var(--space-5); }
+.household h3 { margin: 0; }
