@@ -1,6 +1,6 @@
 {
-  "id": "be1e2021-3c4a-4b09-ac89-be0dfa84d17f",
-  "prevId": "9db9a2a6-6ab8-4262-8db0-294a6f5de3b9",
+  "id": "0cd68e33-0702-400c-82c8-18ff10a9bbba",
+  "prevId": "5c253c06-6844-45d2-85c1-1708076ea8ec",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -2797,6 +2797,134 @@
           "value": "\"membership_type\".\"renewal_model\" <> 'anniversary' or \"membership_type\".\"proration\" = 'none'"
         }
       },
+      "isRLSEnabled": false
+    },
+    "public.renewal_link": {
+      "name": "renewal_link",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "club_id": {
+          "name": "club_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "nullif(current_setting('app.club_id', true), '')::uuid"
+        },
+        "membership_term_id": {
+          "name": "membership_term_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "token_hash": {
+          "name": "token_hash",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "expires_on": {
+          "name": "expires_on",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "used_at": {
+          "name": "used_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "renewal_link_term_idx": {
+          "name": "renewal_link_term_idx",
+          "columns": [
+            {
+              "expression": "club_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "membership_term_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "renewal_link_club_id_club_id_fk": {
+          "name": "renewal_link_club_id_club_id_fk",
+          "tableFrom": "renewal_link",
+          "tableTo": "club",
+          "columnsFrom": [
+            "club_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "renewal_link_term_fk": {
+          "name": "renewal_link_term_fk",
+          "tableFrom": "renewal_link",
+          "tableTo": "membership_term",
+          "columnsFrom": [
+            "club_id",
+            "membership_term_id"
+          ],
+          "columnsTo": [
+            "club_id",
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "renewal_link_token_hash_unique": {
+          "name": "renewal_link_token_hash_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "token_hash"
+          ]
+        }
+      },
+      "policies": {
+        "club_isolation": {
+          "name": "club_isolation",
+          "as": "PERMISSIVE",
+          "for": "ALL",
+          "to": [
+            "public"
+          ],
+          "using": "\"club_id\" = nullif(current_setting('app.club_id', true), '')::uuid",
+          "withCheck": "\"club_id\" = nullif(current_setting('app.club_id', true), '')::uuid"
+        }
+      },
+      "checkConstraints": {},
       "isRLSEnabled": false
     },
     "public.renewal_notice": {
