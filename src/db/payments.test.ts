@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { beforeAll, describe, expect, it } from "vitest";
 import { closeDb, getPool } from "./client.ts";
 import { migrate } from "./migrate.ts";
-import { club, manualPayment, payment, paymentEvent, payout, person, refund, withClub } from "./index.ts";
+import { club, manualPayment, payment, paymentEvent, payout, person, refund, refundRequest, withClub } from "./index.ts";
 
 // Payment tables are append-only (P1-07, ADR 0008), also for the table owner. Sample data only;
 // the rows stay after the run because they can't be deleted.
@@ -31,12 +31,13 @@ beforeAll(async () => {
     await tx.insert(paymentEvent).values({ provider: "test", providerEventId: "evt_1", eventType: "checkout.completed", outcome: "recorded" });
     const [treasurer] = await tx.insert(person).values({ clubId, name: "Sam Sample", email: "sam@example.org" }).returning({ id: person.id });
     await tx.insert(manualPayment).values({ paymentId, payerName: "Pat Sample", reference: "1042", recordedByPersonId: treasurer!.id });
+    await tx.insert(refundRequest).values({ paymentId, key: randomUUID(), amountCents: 100, method: "processor", providerRefundId: "re_1", requestedByPersonId: treasurer!.id });
   });
   return closeDb;
 });
 
 describe("payment tables", () => {
-  it.each(["payment", "refund", "payout", "payment_event", "manual_payment"])("%s rejects UPDATE, DELETE and TRUNCATE, also for the owner", async (table) => {
+  it.each(["payment", "refund", "payout", "payment_event", "manual_payment", "refund_request"])("%s rejects UPDATE, DELETE and TRUNCATE, also for the owner", async (table) => {
     const where = `where club_id = '${clubId}'`;
     expect(await asOwner(`update ${table} set id = id ${where}`)).toBe("42501");
     expect(await asOwner(`delete from ${table} ${where}`)).toBe("42501");
@@ -72,5 +73,31 @@ describe("payment tables", () => {
       `insert into refund (club_id, payment_id, provider_refund_id, amount_cents, net_cents, refunded_at) values ('${clubId}', '${paymentId}', 're_2', 1, 1, now())`,
     );
     expect(code).toBe("23514");
+  });
+
+  it("refuses a refund_request with another method, a zero amount or a long reference, and hides its rows from another club", async () => {
+    const insert = (method: string, amount: number, reference = "") =>
+      asOwner(
+        `insert into refund_request (club_id, payment_id, key, amount_cents, method, reference, provider_refund_id, requested_by_person_id) select '${clubId}', '${paymentId}', gen_random_uuid(), ${amount}, '${method}', '${reference}', 're_x', id from person where club_id = '${clubId}' limit 1`,
+      );
+    expect(await insert("card", 1)).toBe("23514");
+    expect(await insert("cash", 0)).toBe("23514");
+    expect(await insert("check", 1, "x".repeat(101))).toBe("23514");
+    expect(await insert("check", 1, "1043")).toBe("no error");
+    expect(await withClub(randomUUID(), (tx) => tx.select().from(refundRequest))).toHaveLength(0);
+  });
+
+  it("refuses a refund_request key used twice, or naming another club's person", async () => {
+    const key = randomUUID();
+    const insert = (who: string) =>
+      asOwner(`insert into refund_request (club_id, payment_id, key, amount_cents, method, provider_refund_id, requested_by_person_id) values ('${clubId}', '${paymentId}', '${key}', 1, 'cash', 're_y', '${who}')`);
+    const [own] = await withClub(clubId, (tx) => tx.select({ id: person.id }).from(person).limit(1));
+    expect(await insert(own!.id)).toBe("no error");
+    expect(await insert(own!.id)).toBe("23505");
+    const otherClub = randomUUID();
+    await withClub(otherClub, (tx) => tx.insert(club).values({ id: otherClub, name: "Other Sample Club" }));
+    const outsider = await withClub(otherClub, async (tx) => (await tx.insert(person).values({ clubId: otherClub, name: "Lee Sample", email: "lee@example.org" }).returning({ id: person.id }))[0]!.id);
+    const otherKey = await asOwner(`insert into refund_request (club_id, payment_id, key, amount_cents, method, provider_refund_id, requested_by_person_id) values ('${clubId}', '${paymentId}', gen_random_uuid(), 1, 'cash', 're_z', '${outsider}')`);
+    expect(otherKey).toBe("23503");
   });
 });
