@@ -2009,5 +2009,42 @@
     },
     "emptyTitle": "Nothing to record a payment for",
     "empty": "Applications appear here while they wait for payment, and members while their renewal is due. Nothing is waiting now."
+  },
+  "renewal": {
+    "pageTitle": "Renew your membership · {clubName}",
+    "title": "Renew your membership",
+    "member": "Member",
+    "type": "Membership type",
+    "expires": "Expires on",
+    "expired": "Expired on",
+    "graceText": "Your membership is in its grace period. Renew now to stay a member in good standing.",
+    "graceBadge": "Grace period",
+    "checkoutDescription": "{typeName} membership renewal",
+    "payTitle": "Pay {amount}",
+    "payOnline": "You pay on the payment processor's secure page. The club never sees your card number.",
+    "payWith": "Pay with {provider}",
+    "payBusy": "Opening the payment page…",
+    "otherWays": "Other ways to pay",
+    "noWays": "The club hasn't set up a way to pay online yet. Contact the club to renew.",
+    "manualNext": "If you pay this way, your membership is renewed once the club records your payment.",
+    "confirming": "Waiting for confirmation",
+    "confirmingText": "The club is waiting for the payment processor to confirm your payment. This page updates once it does, usually within a minute.",
+    "slow": "Confirmation is taking longer",
+    "slowText": "The payment processor hasn't confirmed your payment yet. If you paid, don't pay again: your membership is renewed once it's confirmed. If you haven't heard by tomorrow, contact the club.",
+    "paid": "Renewal paid",
+    "paidText": "Thank you. Your membership in {clubName} is renewed, and the club has a record of your payment.",
+    "cancelled": "Payment cancelled",
+    "cancelledText": "Nothing was charged. You can pay when you're ready.",
+    "payFailed": "The payment couldn't be started",
+    "payErrors": {
+      "failed": "The payment page couldn't be opened just now. Try again, or pay another way.",
+      "provider": "That way to pay isn't available any more. Reload this page to see the ways you can pay, or contact the club.",
+      "notDue": "There's nothing to pay for this renewal now. Contact the club if you think that's wrong.",
+      "notFound": "This renewal link can't be used any more. Sign in or contact the club to renew."
+    },
+    "refusedTitle": "This renewal link can't be used",
+    "refusedText": "The link may have expired, been used already, or been copied only in part from the email.",
+    "refusedNext": "To renew, sign in or contact the club.",
+    "signIn": "Sign in"
   }
 }
