@@ -3,6 +3,7 @@
   display: grid;
   grid-template-columns: 1fr;
   gap: var(--space-5);
+  align-items: start;
 }
 
 @media (min-width: 40em) {
@@ -14,5 +15,69 @@
 @media (min-width: 64em) {
   .grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* The membership tiles (docs/specs/membership-dashboard.md). A large count, set with ma-title-1. */
+.figure {
+  margin-block: var(--space-2);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The chart takes a row of its own from 40em, so no card beside it is left with a tall gap. */
+@media (min-width: 40em) {
+  .wide {
+    grid-column: 1 / -1;
+  }
+}
+
+.chart {
+  container-type: inline-size;
+  margin: 0;
+  display: grid;
+  gap: var(--space-4);
+}
+
+/* Bars in ink-muted, a fixed colour with at least 3:1 on the card in both themes. */
+.bars {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--space-1);
+  block-size: calc(var(--control-height) * 3);
+  align-items: end;
+  border-block-end: 2px solid var(--line-strong);
+}
+
+.bar {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  align-items: end;
+  block-size: 100%;
+}
+
+.barFill {
+  display: block;
+  background: var(--ink-muted);
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  min-block-size: 1px;
+}
+
+.barLabel {
+  color: var(--ink-muted);
+  text-align: center;
+}
+
+/* One letter per month in a narrow card, three in a card 36em wide, so the labels never run together. */
+.short {
+  display: none;
+}
+
+@container (min-width: 36em) {
+  .narrow {
+    display: none;
+  }
+
+  .short {
+    display: inline;
   }
 }
