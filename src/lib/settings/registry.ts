@@ -1,9 +1,10 @@
 import { z } from "zod";
 import { defineSetting } from "./define.ts";
-import { ENTITY_TYPES, LOGO_TYPES, ROSTER_LEVELS, UPLOAD_FILE, US_STATES, type RosterField, type RosterLevel } from "./club-values.ts";
+import { DASHBOARD_LEVELS, ENTITY_TYPES, LOGO_TYPES, ROSTER_LEVELS, UPLOAD_FILE, US_STATES, type DashboardLevel, type DashboardTile, type RosterField, type RosterLevel } from "./club-values.ts";
 
 const timeZones = new Set(["UTC", ...Intl.supportedValuesOf("timeZone")]);
 const rosterLevel = z.enum(ROSTER_LEVELS);
+const dashboardLevel = z.enum(DASHBOARD_LEVELS);
 const color = z.union([z.literal(""), z.string().regex(/^#[0-9a-f]{6}$/, "Must be a lowercase #rrggbb color")]);
 
 /**
@@ -146,6 +147,18 @@ export const settingRegistry = {
       address: rosterLevel,
     } satisfies Record<RosterField, typeof rosterLevel>),
     default: { name: "members", callSign: "members", licenseClass: "members", membershipType: "members", email: "members", phone: "board", address: "board" },
+    secret: false,
+  }),
+  /** Who sees each membership dashboard tile (P1-22, docs/specs/membership-dashboard.md): members or the board only. */
+  "dashboard.tiles": defineSetting<Record<DashboardTile, DashboardLevel>>({
+    schema: z.strictObject({
+      members: dashboardLevel,
+      movement: dashboardLevel,
+      history: dashboardLevel,
+      officers: dashboardLevel,
+      arrl: dashboardLevel,
+    } satisfies Record<DashboardTile, typeof dashboardLevel>),
+    default: { members: "members", movement: "board", history: "board", officers: "members", arrl: "board" },
     secret: false,
   }),
   "backup.storageSecretKey": defineSetting({ schema: z.string(), default: "", secret: true }),
