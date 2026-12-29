@@ -10,11 +10,11 @@ import { currentClub } from "./households.ts";
 import { clubDate } from "./rules.ts";
 import { rosterFor, type Roster, type RosterFilter } from "./roster.ts";
 
-const headers: Record<RosterField, string> = messages.roster.fields;
+export const headers: Record<RosterField, string> = messages.roster.fields;
 const classes: Record<string, string> = messages.members.classes;
 
 /** The roster as the viewer sees it, with license classes by name, and the export audited for a signed-in viewer. */
-async function exportedRoster(tx: ClubTransaction, viewerPersonId: string | null, filter: RosterFilter, format: "csv" | "pdf"): Promise<Roster> {
+export async function exportedRoster(tx: ClubTransaction, viewerPersonId: string | null, filter: RosterFilter, format: "csv" | "pdf"): Promise<Roster> {
   const roster = await rosterFor(tx, viewerPersonId, filter);
   if (viewerPersonId) {
     // Only the filter's known keys: rosterFor ignores anything else.
@@ -32,7 +32,7 @@ async function exportedRoster(tx: ClubTransaction, viewerPersonId: string | null
 }
 
 // Today in the club's time zone, for the file name.
-const today = async (tx: ClubTransaction) => clubDate(new Date(), await readSetting(tx, await currentClub(tx), "club.timeZone"));
+export const today = async (tx: ClubTransaction) => clubDate(new Date(), await readSetting(tx, await currentClub(tx), "club.timeZone"));
 
 /** The roster as a CSV file, written like the full data export, so formula-like cells are made safe. */
 export async function rosterCsv(tx: ClubTransaction, viewerPersonId: string | null, filter: RosterFilter = {}): Promise<{ filename: string; csv: string }> {
@@ -40,3 +40,4 @@ export async function rosterCsv(tx: ClubTransaction, viewerPersonId: string | nu
   const csv = fields.length ? toCsv(fields.map((field) => headers[field]), rows.map((row) => fields.map((field) => row[field] ?? null))) : "\uFEFF";
   return { filename: `roster-${await today(tx)}.csv`, csv };
 }
+

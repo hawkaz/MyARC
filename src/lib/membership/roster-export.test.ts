@@ -1,7 +1,7 @@
 // The roster export (P1-19, docs/specs/roster-export.md): filters and the CSV, which must hold exactly
 // what rosterFor lets the viewer see. Sample data only (call signs like N0CALL).
 import { randomUUID } from "node:crypto";
-import { eq } from "drizzle-orm";
+import { desc, eq } from "drizzle-orm";
 import { beforeAll, describe, expect, it } from "vitest";
 import { auditEntry, club, membershipTerm, person, role, roleGrant, rolePermission, withClub, type ClubTransaction } from "@/db";
 import { migrate } from "@/db/migrate";
@@ -25,6 +25,47 @@ import {
   type RosterVisibility,
 } from ".";
 import { parseCsv } from "./import-file.ts";
+import { rosterPdf } from "./roster-pdf.ts";
+
+type StructNode = { role?: string; type?: string; id?: string; scope?: string; headers?: string[]; children?: StructNode[] };
+/**
+ * The PDF read back with pdf.js, as a screen reader would: metadata, the structure's top-level roles,
+ * whether viewers show the title (pdf.js doesn't report it, so from the bytes), the table's rows of tagged cells (each cell's text, spacing removed since cells wrap), page sizes,
+ * and all text, spacing removed.
+ */
+async function readPdf(bytes: Buffer) {
+  const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
+  const task = pdfjs.getDocument({ data: new Uint8Array(bytes), useSystemFonts: false });
+  const pdf = await task.promise;
+  const { info } = (await pdf.getMetadata()) as { info: Record<string, unknown> };
+  let text = "";
+  const roles: string[] = [];
+  const rows: { role: string; text: string; headers: string[] | undefined }[][] = [];
+  const sizes: number[][] = [];
+  for (let n = 1; n <= pdf.numPages; n++) {
+    const page = await pdf.getPage(n);
+    sizes.push(page.view);
+    const marked = new Map<string, string>();
+    let open: string | undefined;
+    for (const item of (await page.getTextContent({ includeMarkedContent: true })).items) {
+      if ("str" in item) {
+        text += item.str;
+        if (open) marked.set(open, (marked.get(open) ?? "") + item.str);
+      } else if (item.type === "beginMarkedContentProps") open = item.id ?? undefined;
+      else if (item.type === "endMarkedContent") open = undefined;
+    }
+    const contentText = (node: StructNode): string => (node.type === "content" ? (marked.get(node.id!) ?? "") : (node.children ?? []).map(contentText).join(""));
+    const tree = ((await page.getStructTree()) as StructNode | null)?.children ?? [];
+    if (n === 1) roles.push(...tree.map((node) => node.role!));
+    for (const tableNode of tree.filter((node) => node.role === "Table")) {
+      for (const tr of tableNode.children ?? []) rows.push((tr.children ?? []).map((cell) => ({ role: cell.role!, text: squash(contentText(cell)), headers: cell.headers })));
+    }
+  }
+  const markInfo = (await pdf.getMarkInfo()) as Map<string, boolean> | null;
+  await task.destroy();
+  return { info, marked: markInfo?.get("Marked"), displayTitle: /\/DisplayDocTitle true/.test(bytes.toString("latin1")), text: squash(text), roles, rows, sizes };
+}
+const squash = (value: string) => value.replace(/\s+/g, "");
 
 const clubA = randomUUID();
 const clubB = randomUUID();
@@ -226,5 +267,70 @@ describe("rosterFor's filter", () => {
     const otherHousehold = await withClub(clubB, (tx) => createHousehold(tx, actor, allowed, member));
     expect(await names(officer, { householdId: otherHousehold })).toEqual([]);
     expect(await names(officer, { membershipTypeId: allowed })).toEqual([]);
+  });
+});
+
+describe("rosterPdf", () => {
+  const cellsOf = (pdf: Awaited<ReturnType<typeof readPdf>>) => pdf.rows.map((row) => row.map((cell) => cell.text));
+  const asShown = (header: string[], rows: string[][]) => [header, ...rows].map((row, n) => row.map((cell) => squash(n && !cell ? messages.roster.notShown : cell)));
+
+  it("is tagged, in en-US, titled with the club's name, in the design system's font, with a heading, a summary and a table", async () => {
+    await inA((tx) => setRosterVisibility(tx, actor, everyone("members")));
+    const { filename, pdf } = await inA((tx) => rosterPdf(tx, viewers[2]!.id));
+    expect(filename).toMatch(/^roster-\d{4}-\d{2}-\d{2}\.pdf$/);
+    const read = await readPdf(pdf);
+    expect(read).toMatchObject({ marked: true, displayTitle: true, info: { Language: "en-US", Title: "Roster · Sample Club" } });
+    expect(read.roles).toEqual(["H1", "P", "Table"]);
+    expect(pdf.toString("latin1")).toMatch(/\/BaseFont \/[A-Z]{6}\+AtkinsonHyperlegibleNext/);
+    const [header, ...body] = read.rows;
+    expect(header!.map((cell) => [cell.role, cell.text])).toEqual(ROSTER_FIELDS.map((field) => ["TH", squash(labels[field])]));
+    expect(body).toHaveLength(2);
+    for (const row of body) expect(row.every((cell, n) => cell.role === "TD" && cell.headers?.length === 1 && cell.headers[0] === `${header![n]!.headers![0]}`)).toBe(true);
+    const [width, height] = read.sizes[0]!.slice(2);
+    expect(width).toBeGreaterThan(height!);
+    await inA((tx) => setRosterVisibility(tx, actor, { ...everyone("board"), name: "members", callSign: "members" }));
+    const [portraitWidth, portraitHeight] = (await readPdf((await inA((tx) => rosterPdf(tx, viewers[2]!.id))).pdf)).sizes[0]!.slice(2);
+    expect(portraitWidth).toBeLessThan(portraitHeight!);
+  });
+
+  it("has the CSV's cells, with Not shown for an empty value, for every viewer and every visibility of every field", async () => {
+    for (const field of ROSTER_FIELDS) {
+      for (const level of ROSTER_LEVELS) {
+        await inA((tx) => setRosterVisibility(tx, actor, { ...everyone("public"), [field]: level }));
+        for (const viewer of viewers) {
+          const { header, rows } = await csvFor(viewer.id);
+          const read = await readPdf((await inA((tx) => rosterPdf(tx, viewer.id))).pdf);
+          expect(cellsOf(read), `${viewer.name}, ${field} ${level}`).toEqual(asShown(header, rows));
+        }
+      }
+    }
+  }, 60_000);
+
+  it("has the CSV's cells for every hide choice and viewer", async () => {
+    await inA((tx) => setRosterVisibility(tx, actor, everyone("public")));
+    for (const choice of ["hideEmail", "hidePhone", "hideAddress"] as const) {
+      await inA((tx) => setRosterPreference(tx, actor, patId, { hideEmail: false, hidePhone: false, hideAddress: false, [choice]: true }));
+      for (const viewer of viewers) {
+        const { header, rows } = await csvFor(viewer.id);
+        const read = await readPdf((await inA((tx) => rosterPdf(tx, viewer.id))).pdf);
+        expect(cellsOf(read), `${viewer.name}, ${choice}`).toEqual(asShown(header, rows));
+        expect(read.text.includes(squash(choice === "hideEmail" ? pat.email : choice === "hidePhone" ? pat.phone : pat.address)), `${viewer.name}, ${choice}`).toBe(viewer.level === "board");
+      }
+    }
+    await inA((tx) => setRosterPreference(tx, actor, patId, { hideEmail: false, hidePhone: false, hideAddress: false }));
+  }, 30_000);
+
+  it("says so when the viewer sees no field or no member matches, and is audited as a PDF", async () => {
+    await inA((tx) => setRosterVisibility(tx, actor, everyone("board")));
+    const none = await readPdf((await inA((tx) => rosterPdf(tx, viewers[2]!.id))).pdf);
+    expect(none.text).toContain(squash(messages.roster.nothingShared));
+    expect(none.roles).toEqual(["H1", "P"]);
+    expect((await readPdf((await inA((tx) => rosterPdf(tx, null))).pdf)).text).toContain(squash(messages.roster.notShared));
+    await inA((tx) => setRosterVisibility(tx, actor, everyone("members")));
+    const empty = await readPdf((await inA((tx) => rosterPdf(tx, officer, { householdId: randomUUID() }))).pdf);
+    expect(empty.text).toContain(squash(messages.roster.pdfNoMembers));
+    expect(empty.roles).toEqual(["H1", "P", "P"]);
+    const [last] = await inA((tx) => tx.select().from(auditEntry).where(eq(auditEntry.action, "roster.export")).orderBy(desc(auditEntry.seq)).limit(1));
+    expect(last).toMatchObject({ actor: officer, after: { format: "pdf", rows: 0 } });
   });
 });
