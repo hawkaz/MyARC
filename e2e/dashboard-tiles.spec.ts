@@ -86,7 +86,7 @@ for (const colorScheme of ["light", "dark"] as const) {
       await choose(page, tiles.history.title, v.levels.members);
       await page.getByRole("button", { name: v.save }).click();
       await expect(page.getByText(v.saved)).toBeVisible();
-      await expect(page.getByText(v.savedShown.replace("{tiles}", [tiles.members.title, tiles.history.title, tiles.officers.title].join(", ")))).toBeVisible();
+      await expect(page.getByText(v.savedShown.replace("{tiles}", `${v.memberCount}, ${tiles.history.title}, and ${tiles.officers.title}`))).toBeVisible();
       expect((await getSetting(clubId, "dashboard.tiles")).history).toBe("members");
       await expectAccessible(page);
 
@@ -99,7 +99,7 @@ for (const colorScheme of ["light", "dark"] as const) {
       // Back to the default for the next run of this test.
       await choose(page, tiles.history.title, v.levels.board);
       await page.getByRole("button", { name: v.save }).click();
-      await expect(page.getByText(v.savedShown.replace("{tiles}", [tiles.members.title, tiles.officers.title].join(", ")))).toBeVisible();
+      await expect(page.getByText(v.savedShown.replace("{tiles}", `${v.memberCount} and ${tiles.officers.title}`))).toBeVisible();
     });
   });
 }

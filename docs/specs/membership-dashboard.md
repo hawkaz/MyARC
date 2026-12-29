@@ -45,7 +45,7 @@ The board sees the club's membership at a glance on the signed-in dashboard, and
   - Officers: each position with its holder or "Vacant"; with no positions, a sentence, and for people with `admin.positions` a link to add them.
   - ARRL members: the share as a percentage and "1 of 2 voting members are ARRL members."; with no voting members, a sentence.
   - Loading: the existing "Loading your dashboard…". Error: a danger alert saying the dashboard couldn't load, with Reload dashboard. Someone who sees no tiles sees only the tasks card.
-- **Dashboard tiles** (`/admin/dashboard`, part 3): heading, who members and the board are, a link to the dashboard, a select per tile and Save dashboard tiles; the result shows above the form. Success: a success alert naming the tiles members see. Error: a danger alert, nothing saved (no permission any more, or a server failure). No loading file: it reads one setting, as the roster visibility screen does.
+- **Dashboard tiles** (`/admin/dashboard`, part 3): heading, a sentence, what each level means (as a list), a link to the dashboard, a select per tile (the member count's is labelled "Member count", so it doesn't read like the level) and Save dashboard tiles; the result shows above the form. Success: a success alert naming the tiles members see. Error: a danger alert, nothing saved (no permission any more, or a server failure). No loading file: it reads one setting, as the roster visibility screen does.
 
 ## Settings
 
@@ -70,5 +70,6 @@ None.
 - Members by month uses term dates, not statuses, because statuses aren't kept by date; a member in their grace period after the month's last day is not counted for that month.
 - The Officers tile lists every position and its holder, as the Officer history page does: positions have no flag saying which the bylaws name as officers.
 - Numbers and month names use the app's default locale, as `src/lib/format.ts` does; there is no club locale setting.
+- "The board" on the tile visibility screen means the officers allowed to view membership records, and the screen says so, as Roster visibility explains its "Board only" level; it may differ from the bylaws' board.
 - The tile visibility screen's end-to-end tests run with the branding tests, one project at a time, because they change a club-wide setting that `e2e/dashboard.spec.ts` reads; they put the default back when they finish.
 - Lapsed uses the expiry date of the lapsed term, so a term that expired just before the period and lapsed after its grace period started counts in the period it expired.

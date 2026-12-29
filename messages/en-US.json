@@ -365,12 +365,17 @@
   },
   "dashboardTiles": {
     "title": "Dashboard tiles",
-    "intro": "Choose which membership tiles members see on their dashboard. Members are people with a current membership. The board, everyone allowed to view membership records, always sees every tile.",
+    "intro": "Choose which membership tiles members see on their dashboard.",
     "viewDashboard": "View the dashboard",
     "levels": {
       "members": "Members and the board",
       "board": "Board only"
     },
+    "levelDetails": {
+      "members": "People with a current membership, including the grace period, and the board.",
+      "board": "Only officers allowed to view membership records. By default these are the Administrator and Membership Manager roles. They always see every tile."
+    },
+    "memberCount": "Member count",
     "save": "Save dashboard tiles",
     "saved": "Dashboard tiles saved",
     "savedShown": "Members see: {tiles}.",

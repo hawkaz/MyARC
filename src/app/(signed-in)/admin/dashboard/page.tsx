@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { withClub } from "@/db";
+import { defaultLocale } from "@/i18n/config";
 import { getDashboardTiles } from "@/lib/membership";
 import { can } from "@/lib/permissions";
 import { DASHBOARD_LEVELS, DASHBOARD_TILES, type DashboardLevel, type DashboardTile } from "@/lib/settings/club-values";
@@ -47,7 +48,8 @@ export default async function DashboardTilesPage({ searchParams }: { searchParam
   const tTiles = await getTranslations("dashboard.tiles");
   // Literal keys, so the message test can check them.
   const tileNames: Record<DashboardTile, string> = {
-    members: tTiles("members.title"),
+    // "Members" alone would read like the level of the same name.
+    members: t("memberCount"),
     movement: tTiles("movement.title"),
     history: tTiles("history.title"),
     officers: tTiles("officers.title"),
@@ -55,7 +57,7 @@ export default async function DashboardTilesPage({ searchParams }: { searchParam
   };
   const levels: Record<DashboardLevel, string> = { members: t("levels.members"), board: t("levels.board") };
   const options = DASHBOARD_LEVELS.map((level) => ({ id: level, label: levels[level] }));
-  const shown = DASHBOARD_TILES.filter((tile) => tiles[tile] === "members").map((tile) => tileNames[tile]);
+  const shown = new Intl.ListFormat(defaultLocale).format(DASHBOARD_TILES.filter((tile) => tiles[tile] === "members").map((tile) => tileNames[tile]));
 
   return (
     <SignedInShell current={path}>
@@ -66,7 +68,7 @@ export default async function DashboardTilesPage({ searchParams }: { searchParam
         {saved && (
           <SaveResult>
             <Alert tone="success" title={t("saved")}>
-              {shown.length ? t("savedShown", { tiles: shown.join(", ") }) : t("savedNone")}
+              {shown ? t("savedShown", { tiles: shown }) : t("savedNone")}
             </Alert>
           </SaveResult>
         )}
@@ -78,6 +80,12 @@ export default async function DashboardTilesPage({ searchParams }: { searchParam
           </SaveResult>
         )}
         <p>{t("intro")}</p>
+        <dl className="ma-facts">
+          <dt>{levels.members}</dt>
+          <dd>{t("levelDetails.members")}</dd>
+          <dt>{levels.board}</dt>
+          <dd>{t("levelDetails.board")}</dd>
+        </dl>
         <p>
           <Link className="ma-link" href="/">
             {t("viewDashboard")}
