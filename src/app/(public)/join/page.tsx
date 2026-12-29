@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { withClub } from "@/db";
 import { formatMoney } from "@/lib/format";
-import { joinFormToken, listApplicationFields, listMembershipTypes, type MembershipType } from "@/lib/membership";
+import { joinFormToken, listApplicationFields, listHouseholdRules, listMembershipTypes, termForClub, type MembershipType } from "@/lib/membership";
 import { isModuleOn } from "@/lib/modules";
 import { Alert } from "@/ui";
 import { clubBranding, PublicPage } from "../../PublicPage";
@@ -33,6 +33,10 @@ export default async function JoinPage() {
     ? await withClub(branding.clubId, async (tx) => {
         if (!(await isModuleOn(tx, "membership"))) return [];
         const list = await listMembershipTypes(tx);
+        // What each costs if the application is sent today: the type's term rules, prorated as it is.
+        const today = new Date();
+        const dueToday = async (type: MembershipType, priceCents: number) => (await termForClub(tx, branding.clubId, { ...type, priceCents }, today)).priceCents;
+        const money = (cents: number) => (cents === 0 ? tTypes("free") : formatMoney(cents));
         return Promise.all(
           list.map(async (type) => ({
             id: type.id,
@@ -44,6 +48,21 @@ export default async function JoinPage() {
               .filter(Boolean)
               .join(" "),
             fields: (await listApplicationFields(tx, type.id)).map(({ id, label, helpText, kind, choices, required }) => ({ id, label, helpText, kind, choices, required })),
+            dueCents: await dueToday(type, type.priceCents),
+            householdKinds: type.householdAllowed
+              ? await Promise.all(
+                  (await listHouseholdRules(tx, type.id)).map(async (rule) => {
+                    const dueCents = await dueToday(type, rule.priceCents);
+                    return {
+                      id: rule.id,
+                      name: rule.name,
+                      maxMembers: rule.maxMembers,
+                      dueCents,
+                      details: t("householdKindDetails", { price: money(dueCents), max: rule.maxMembers, votes: rule.votes ? t("householdVotes") : t("householdNoVote") }),
+                    };
+                  }),
+                )
+              : [],
           })),
         );
       })

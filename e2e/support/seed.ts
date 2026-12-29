@@ -8,7 +8,7 @@ import { club, person, position, role, session, setting, verification, withClub 
 import { migrate } from "../../src/db/migrate.ts";
 import { createUserForPerson } from "../../src/lib/auth/index.ts";
 import { installedClubId } from "../../src/lib/install/index.ts";
-import { createApplicationField, createMembershipType, listApplications, listMembershipTypes, retireMembershipType, type MembershipTypeInput } from "../../src/lib/membership/index.ts";
+import { createApplicationField, createHouseholdRule, createMembershipType, listApplicationHouseholdMembers, listApplications, listMembershipTypes, retireMembershipType, type MembershipTypeInput } from "../../src/lib/membership/index.ts";
 import { setModuleEnabled } from "../../src/lib/modules/index.ts";
 import { grantRole, revokeRole, seedDefaultRoles } from "../../src/lib/permissions/index.ts";
 import { createPosition, movePosition } from "../../src/lib/positions/index.ts";
@@ -242,3 +242,13 @@ export async function retireType(clubId: string, typeId: string): Promise<void> 
 
 /** The club's instructions for paying by hand, the same in every test that writes them, since they share the club. */
 export const SAMPLE_PAYMENT_INSTRUCTIONS = "Zelle to treasurer@example.org, or bring cash or a check to any club meeting.";
+
+/** Adds a kind of household member to a type that allows households. */
+export async function addHouseholdKind(clubId: string, typeId: string, input: { name: string; maxMembers: number; priceCents: number; votes: boolean }): Promise<string> {
+  return withClub(clubId, (tx) => createHouseholdRule(tx, "system", typeId, input));
+}
+
+/** An application's household members, in form order. */
+export async function householdMembersOf(clubId: string, applicationId: string) {
+  return withClub(clubId, (tx) => listApplicationHouseholdMembers(tx, applicationId));
+}

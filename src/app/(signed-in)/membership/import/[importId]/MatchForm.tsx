@@ -8,16 +8,17 @@ import styles from "../import.module.css";
 
 /** A field's column: the column's index in the file, or "-" when the file doesn't have it. */
 export type Choices = Record<string, string>;
-export type MatchGroup = { id: "person" | "record" | "term" | "household"; fields: string[] };
+export type MatchGroup = { id: "person" | "record" | "term" | "household" | "payer" | "payment"; fields: string[] };
 
 const NONE = "-";
-const DATES = new Set(["licenseExpiresOn", "arrlExpiresOn", "startDate", "endDate"]);
+const DATES = new Set(["licenseExpiresOn", "arrlExpiresOn", "startDate", "endDate", "paidOn"]);
 
 /** Step 2's form: a select of the file's columns for each import field, saved column choices to start from, and a name to save these. */
 export function MatchForm(props: {
   importId: string;
   header: string[];
   examples: (string | null)[];
+  kind: "members" | "payments";
   groups: MatchGroup[];
   initial: Choices;
   saved: { id: string; name: string; choices: Choices; missing: string[] }[];
@@ -48,10 +49,16 @@ export function MatchForm(props: {
     status: t("fields.status"),
     household: t("fields.household"),
     householdRule: t("fields.householdRule"),
+    paidOn: t("fields.paidOn"),
+    amount: t("fields.amount"),
+    fee: t("fields.fee"),
+    purpose: t("fields.purpose"),
+    reference: t("fields.reference"),
   };
   const label = (field: string) => labels[field] ?? field;
+  const payments = props.kind === "payments";
   const helps: Record<string, string> = {
-    name: t("nameHelp"),
+    ...(payments ? { callSign: t("payerHelp"), amount: t("amountHelp"), fee: t("feeHelp"), purpose: t("purposeHelp"), reference: t("referenceHelp") } : { name: t("nameHelp") }),
     membershipType: t("membershipTypeHelp"),
     status: t("statusHelp"),
     arrlMember: t("arrlMemberHelp"),
@@ -59,8 +66,19 @@ export function MatchForm(props: {
     household: t("householdHelp"),
     householdRule: t("householdRuleHelp"),
   };
-  const groups: Record<MatchGroup["id"], string> = { person: t("groups.person"), record: t("groups.record"), term: t("groups.term"), household: t("groups.household") };
-  const matchErrors: Record<string, string> = { mapping: t("matchErrors.mapping"), name: t("matchErrors.name"), notDraft: t("matchErrors.notDraft") };
+  const groups: Record<MatchGroup["id"], string> = {
+    person: t("groups.person"),
+    record: t("groups.record"),
+    term: t("groups.term"),
+    household: t("groups.household"),
+    payer: t("groups.payer"),
+    payment: t("groups.payment"),
+  };
+  const mappingError = payments ? t("matchErrors.paymentMapping") : t("matchErrors.mapping");
+  // The link and the error go to the first required field without a column.
+  const missing = (field: string) => (choices[field] ?? NONE) === NONE;
+  const firstField = !payments ? "name" : missing("paidOn") ? "paidOn" : missing("amount") ? "amount" : "callSign";
+  const matchErrors: Record<string, string> = { name: t("matchErrors.name"), notDraft: t("matchErrors.notDraft") };
   // A column with no name can't be matched, so it isn't offered. Each option shows the column's first value.
   const columns = [
     { id: NONE, label: t("notInFile") },
@@ -90,20 +108,20 @@ export function MatchForm(props: {
     for (const [field, choice] of Object.entries(choices)) data.set(field, choice);
     startTransition(() => formAction(data));
   };
-  // The link goes to the Name field's button, which React Aria gives no id of its own.
+  // The link goes to the field's button, which React Aria gives no id of its own.
   const toName = (event: MouseEvent<HTMLAnchorElement>) => {
     event.preventDefault();
-    document.querySelector<HTMLButtonElement>("#match-name button")?.focus();
+    document.querySelector<HTMLButtonElement>(`#match-${firstField} button`)?.focus();
   };
-  const nameError = state?.error === "mapping" ? t("matchErrors.mapping") : undefined;
+  const nameError = state?.error === "mapping" ? mappingError : undefined;
   return (
     <form className={styles.form} onSubmit={submit} noValidate>
       {state && (
         <div ref={summary} tabIndex={-1}>
           <Alert tone="danger" title={t("matchFailed")}>
             {state.error === "mapping" ? (
-              <a className="ma-link" href="#match-name" onClick={toName}>
-                {t("matchErrors.mapping")}
+              <a className="ma-link" href={`#match-${firstField}`} onClick={toName}>
+                {mappingError}
               </a>
             ) : (
               (matchErrors[state.error] ?? t("matchErrors.failed"))
@@ -147,7 +165,7 @@ export function MatchForm(props: {
                 value={choices[field] ?? NONE}
                 onChange={(choice) => setChoices((current) => ({ ...current, [field]: choice ?? NONE }))}
                 {...(description && { description })}
-                {...(field === "name" && nameError && { isInvalid: true, errorMessage: nameError })}
+                {...(field === firstField && nameError && { isInvalid: true, errorMessage: nameError })}
               />
             );
           })}

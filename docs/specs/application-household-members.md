@@ -23,9 +23,9 @@ Applicants (the public, on `/join`) and approvers (the approvals queue from #128
 
 ### Join form (part 2)
 
-6. For a type that allows household members, after the applicant's details the join form has a "Household members" group that adds a member (kind from the type's rules, name, optional call sign, license class and license expiry) up to the total the rules allow, and removes one. Each kind offered says its price and whether it votes. Leaving a member's call sign fills in their name, class and expiry from `lookupCallSign` when empty, and says so in a polite live region, as for the main applicant.
-7. The form shows the total for the main applicant and the household members listed, updated as members are added and removed, and the confirmation for an application waiting for payment states that total.
-8. Errors for a household member's detail show next to that member's field and in the summary; the group's refusals (`full`, `notAllowed`) show at the group.
+6. For a type with household rules, the join form has a "Household members" step after the applicant's details that adds a member (kind from the type's rules as a choice of one, name, optional call sign, license class and license expiry) up to the total the rules allow, and removes one; focus moves to the new member, or to Add household member after a removal. Check your answers lists each member. Each kind offered says its price and whether it votes. Leaving a member's call sign fills in their name, class and expiry from `lookupCallSign` when empty, and says so in a polite live region, as for the main applicant.
+7. The household step and Check your answers show the total for the main applicant and the household members listed, as the page priced them for today with the type's term rules, updated as members are added and removed, and the confirmation for an application waiting for payment states that total.
+8. Errors for a household member's detail show next to that member's field and in the summary; too many of one kind (`householdRuleId:full`) shows at the kind of each member over the rule's limit, and a refusal of the whole list (`householdMembers:notAllowed`) shows at the top of the step.
 
 ### Approvals (part 3)
 
@@ -34,7 +34,7 @@ Applicants (the public, on `/join`) and approvers (the approvals queue from #128
 
 ## Screens and states
 
-- **Join form, household members:** empty state "No household members added" with Add household member; each member a bordered group with Remove; the add button is hidden once the rules' total is reached, with a note saying the limit. Errors as for the rest of the form. The total sits above Send.
+- **Join form, household members step:** empty state "No household members added yet" with Add household member; each member a bordered group with a legend and Remove; the add button is replaced by a note once the rules' total is reached. Errors as for the rest of the form. The total sits above Continue and Send. Loading: Send shows it is busy, as before.
 - **Application page:** a "Household members" section, absent when there are none.
 
 ## Settings
@@ -43,6 +43,8 @@ None new. Household rules are data on the membership type (#122).
 
 ## Out of scope
 
+- A step for a type with no household rules: a type that allows households but has no rules yet takes no members, so the step isn't shown.
+
 - Email addresses for household members: the main applicant receives every email about the application, and a member can add one on their member page later.
 - Adding household members to an existing membership after approval (the member page and #145 cover that).
 - Changing household members while an application needs information: the status page answers with a message only (#128); an approver can ask the applicant to apply again.
@@ -50,6 +52,7 @@ None new. Household rules are data on the membership type (#122).
 
 ## Assumptions
 
+- Remove takes a household member off the form at once, without a confirmation dialog: nothing is stored until the application is sent, so it removes a draft row rather than a record, and Add brings a row back.
 - Three pull requests: storage, price and approval; the join form; the approvals page. Only the last closes the issue.
 - Household members are rows of their own table rather than JSON on `application`, so each gets a foreign key to its rule and, on approval, to its person; rows of a draft are replaced on update, and stay once the application is decided.
 - "Up to the type's limit" is each rule's `max_members`; the type has no total of its own.

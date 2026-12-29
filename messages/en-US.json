@@ -147,12 +147,14 @@
     "steps": {
       "type": "Choose a membership type",
       "details": "Your details",
+      "household": "Household members",
       "questions": "The club's questions",
       "check": "Check your answers"
     },
     "intro": {
       "type": "Choose the membership type you're applying for.",
       "details": "If you have a call sign, enter it first: your name and license details are filled in from the Federal Communications Commission (FCC) records.",
+      "household": "Add the people in your household this membership covers. If they have call signs, enter them first to fill in their details. You can also apply on your own.",
       "questions": "The club asks these questions of everyone applying for this membership.",
       "check": "Check your answers, then send your application. You'll get an email with a link to follow it."
     },
@@ -212,11 +214,34 @@
       "tooLong": "This is too long. Shorten it to 200 characters for a name, or 254 for an email address.",
       "answerRequired": "Answer this question.",
       "answerDate": "Enter the date as year, month and day, such as 2030-06-30.",
-      "answerInvalid": "Check this answer."
+      "answerInvalid": "Check this answer.",
+      "householdKind": "Choose the kind of household member.",
+      "householdName": "Enter the household member's name.",
+      "householdFull": "There are more household members of this kind than the membership allows. Choose another kind, or remove a household member.",
+      "householdDuplicate": "This call sign is already on this application. Check it, or leave it empty.",
+      "householdNotAllowed": "This membership type doesn't cover household members. Remove them, or choose another type."
     },
     "sentPay": "Your membership costs {amount}. The club looks at your application once it's paid. The link in the email also takes you back to pay.",
     "sentPayNoEmail": "Your membership costs {amount}. The club looks at your application once it's paid. No email was sent, so bookmark the next page: it's where you see where your application stands.",
-    "sentPayLink": "Pay {amount}"
+    "sentPayLink": "Pay {amount}",
+    "householdKindDetails": "{price} each, up to {max}. {votes}",
+    "householdVotes": "Can vote.",
+    "householdNoVote": "Can't vote.",
+    "householdEmpty": "No household members added yet.",
+    "householdMember": "Household member {number}",
+    "householdKind": "Kind of household member",
+    "householdCallSignHelp": "Optional. Leave it empty if they don't have a license.",
+    "householdLookupFound": "Found {callSign} in the FCC records and filled in their details. Change anything that's wrong.",
+    "householdLookupFoundKept": "Found {callSign} in the FCC records. Their details are as you typed them.",
+    "householdAdd": "Add household member",
+    "householdRemove": "Remove",
+    "householdRemoveLabel": "Remove household member {number}, {name}",
+    "householdLimit": "You have added the most household members this membership allows ({max}).",
+    "householdNone": "None",
+    "total": "Total for this application: {amount}",
+    "free": "Free",
+    "householdFieldLabel": "Household member {number}, {field}",
+    "householdRemoveUnnamed": "Remove household member {number}"
   },
   "email": {
     "test": {
@@ -306,6 +331,7 @@
     "applicationFields": "Application questions",
     "approvals": "Approvals",
     "membershipTypes": "Membership types",
+    "renewals": "Renewals",
     "payments": "Payments",
     "memberImport": "Import members",
     "roster": "Roster",
@@ -1283,6 +1309,37 @@
     "remove": "Remove",
     "noTypesLink": "Go to membership types"
   },
+  "renewalSettings": {
+    "title": "Renewals",
+    "intro": "Members get a reminder email before their term expires and keep good standing through the grace period. After that their membership lapses and they get the lapse notice. Reminders stop as soon as a member renews.",
+    "reminderDays": "Reminder days",
+    "reminderDaysHelp": "Days before the expiry date to send a reminder, separated by commas, such as 30, 14, 3. Up to 6, each from 1 to 365.",
+    "graceDays": "Grace period in days",
+    "graceDaysHelp": "Days after the expiry date that a member keeps good standing before their membership lapses. Enter 0 to lapse a membership the day after its expiry date.",
+    "lapseNotice": "Lapse notice",
+    "lapseNoticeHelp": "Your text in the email a member gets when their membership lapses, such as how to rejoin. Up to 2,000 characters.",
+    "save": "Save renewal settings",
+    "saving": "Saving…",
+    "saved": "Renewal settings saved",
+    "savedNext": "The next daily run, each morning at 9:05, uses them.",
+    "invalid": "The renewal settings weren't saved",
+    "invalidFix": "Fix these and save again:",
+    "failed": "Nothing was changed. Try again in a moment.",
+    "forbidden": "Nothing was changed: you no longer have permission to change membership settings.",
+    "errors": {
+      "reminderDays": {
+        "required": "Enter at least one reminder day, such as 30.",
+        "outOfRange": "Enter reminder days as whole numbers from 1 to 365, separated by commas.",
+        "tooMany": "Enter up to 6 reminder days."
+      },
+      "graceDays": {
+        "outOfRange": "Enter a grace period from 0 to 365 days."
+      },
+      "lapseNotice": {
+        "tooLong": "Shorten the lapse notice to 2,000 characters."
+      }
+    }
+  },
   "paymentSettings": {
     "title": "Payments",
     "intro": "Connect the club's own payment processor accounts so members can pay dues and application fees online. Members enter their card details on the processor's page; MyARC never sees them.",
@@ -1574,7 +1631,7 @@
     "manualNext": "If you pay this way, your application moves on once the club records your payment."
   },
   "memberImport": {
-    "title": "Import members",
+    "title": "Import members and payments",
     "step": "Step {step} of 4: {name}",
     "steps": {
       "upload": "Upload the file",
@@ -1582,8 +1639,8 @@
       "preview": "Check the preview",
       "result": "Import"
     },
-    "intro": "Bring your members over from the club’s previous system. Export them from it as a CSV file with one row per person and the column names in the first row. Nothing is saved until you check the preview and import.",
-    "fileLabel": "Member file",
+    "intro": "Bring your members, and then their past payments, over from the club’s previous system. Export each as a CSV file with the column names in the first row. Nothing is saved until you check the preview and import.",
+    "fileLabel": "File to import",
     "fileHelp": "A CSV file of up to 2 MB and 5,000 rows.",
     "chooseFile": "Choose CSV file",
     "chosen": "Chosen: {name}",
@@ -1615,7 +1672,9 @@
       "person": "Person",
       "record": "License and ARRL membership",
       "term": "Membership term",
-      "household": "Household"
+      "household": "Household",
+      "payer": "Who paid",
+      "payment": "Payment"
     },
     "notInFile": "Not in the file",
     "nameHelp": "Choose a column for Name, or for First name and Last name.",
@@ -1632,7 +1691,8 @@
       "mapping": "Choose a column for Name, or for First name and Last name.",
       "name": "Give the matching a name of up to 100 characters, or leave it empty.",
       "notDraft": "This import has already started, so its column choices can’t change.",
-      "failed": "The column choices couldn’t be saved. Nothing changed. Try again."
+      "failed": "The column choices couldn’t be saved. Nothing changed. Try again.",
+      "paymentMapping": "Choose columns for Paid on and Amount, and for Call sign, Email or Name."
     },
     "fields": {
       "name": "Name",
@@ -1649,12 +1709,17 @@
       "endDate": "Expiry date",
       "status": "Status",
       "household": "Household",
-      "householdRule": "Household rule"
+      "householdRule": "Household rule",
+      "paidOn": "Paid on",
+      "amount": "Amount",
+      "fee": "Fee",
+      "purpose": "For",
+      "reference": "Reference"
     },
     "uploadFailed": "The file wasn’t uploaded",
     "rowCount": "{count, plural, one {# row} other {# rows}}",
     "matchFailed": "The column choices weren’t saved",
-    "fixFile": "See what to fix under Member file.",
+    "fixFile": "See what to fix under File to import.",
     "stepsLabel": "Steps",
     "columnWithExample": "{name} (first value: {value})",
     "columnEmpty": "{name} (empty)",
@@ -1677,7 +1742,13 @@
       "terms": "Membership terms",
       "households": "New households",
       "householdMembers": "Household members added",
-      "unchanged": "Rows with nothing to add"
+      "unchanged": "Rows with nothing to add",
+      "newPayments": "New payments",
+      "recorded": "Payments already recorded",
+      "payers": "People who paid",
+      "amountCents": "Total paid",
+      "feeCents": "Total fees",
+      "netCents": "Total after fees"
     },
     "countsLabel": "What the import adds",
     "problemsTitle": "{count, plural, one {# problem to fix} other {# problems to fix}}",
@@ -1708,7 +1779,8 @@
     "startErrors": {
       "problems": "The club’s records changed and the file now has problems. Check the preview again.",
       "notDraft": "This import has already started.",
-      "failed": "The import couldn’t be started. Nothing changed. Try again."
+      "failed": "The import couldn’t be started. Nothing changed. Try again.",
+      "empty": "The file has no rows, so there is nothing to import. Upload a file with rows."
     },
     "startFailed": "The import wasn’t started",
     "resultQueued": "The import is running. It usually takes under a minute.",
@@ -1746,7 +1818,22 @@
       "household_primary": "The household needs exactly one primary member. Mark one row Primary (or leave its rule empty).",
       "household_differs": "Already in another household. Change it on the member page, or in the file.",
       "householdRule_unknown": "Not a household rule of the primary member’s membership type. Use a rule’s name as it is on the type.",
-      "householdRule_full": "More household members under this rule than it allows. Remove a member or use another rule."
+      "householdRule_full": "More household members under this rule than it allows. Remove a member or use another rule.",
+      "payer_required": "No call sign, email or name. Add who paid.",
+      "payer_notFound": "No one in the club matches this call sign, email or name. Import the member first, or correct the row.",
+      "name_ambiguous": "More than one person in the club has this name. Add a call sign or email to the row.",
+      "paidOn_required": "No date. Add the date it was paid.",
+      "paidOn_invalid": "Not a date. Use a date like 2027-01-15 or 1/15/2027.",
+      "paidOn_future": "This date is after today. Correct the date.",
+      "amount_required": "No amount. Add the amount paid.",
+      "amount_invalid": "Not an amount. Use dollars and cents, such as 30.00.",
+      "amount_zero": "The amount is 0. Leave the row out, or correct the amount.",
+      "amount_refund": "A negative amount is a refund, and refunds aren’t imported. Leave the row out.",
+      "fee_invalid": "Not an amount. Use dollars and cents, such as 1.17, or leave it empty.",
+      "fee_tooLarge": "The fee is more than the amount. Correct the fee or the amount.",
+      "purpose_unknown": "Not Dues, Donation or Other. Correct it or leave it empty.",
+      "reference_tooLong": "Longer than 200 characters. Shorten it or leave it empty.",
+      "reference_repeated": "An earlier row has the same reference. Each payment needs its own, or leave it empty."
     },
     "value": "Value",
     "emptyValue": "(empty)",
@@ -1759,7 +1846,38 @@
     "backToChoices": "Back: change the column choices",
     "resultUnknown": "The import finished, but its counts weren’t recorded.",
     "noRowsTitle": "No rows to import",
-    "termAndHousehold": "Term and household"
+    "termAndHousehold": "Term and household",
+    "kindLabel": "What’s in the file",
+    "kinds": {
+      "members": "Members and households",
+      "payments": "Payment history"
+    },
+    "kindHelp": {
+      "members": "One row per person, with their membership term and household.",
+      "payments": "One row per past payment. Import the members first, so each payment is matched to the person who paid."
+    },
+    "kindAndRows": "{kind} · {rows} · {started}",
+    "payerHelp": "Choose a column for Call sign, Email or Name. Each payment is matched to a person already in the club: by call sign, then email, then name.",
+    "amountHelp": "Dollars and cents, such as 30, 30.00 or $1,234.56. Refunds and negative amounts aren’t imported.",
+    "feeHelp": "What a processor such as PayPal kept, written the same way. Empty means no fee.",
+    "purposeHelp": "Dues (Membership, Dues or Renewal), Donation (or Gift), or Other. Empty means Other.",
+    "referenceHelp": "Optional. The previous system’s payment or receipt number, so importing the same payment again adds nothing even if other details changed.",
+    "payer": "Who paid",
+    "payment": "Payment",
+    "paymentText": "{amount} on {date}, {purpose}",
+    "feeText": "Fee {fee}",
+    "purposes": {
+      "renewal": "Dues",
+      "donation": "Donation",
+      "other": "Other"
+    },
+    "alreadyRecorded": "Already recorded",
+    "notMatched": "No one in the club matches",
+    "paymentSampleTable": "The first payments as they will be imported",
+    "resultDonePayments": "{count, plural, one {# payment added.} other {# payments added.}} The file’s payments total {amount}. They’re kept as past payments, so no one is charged.",
+    "importPayments": "Import payments",
+    "paymentUnreadable": "Can’t be read: see the problems",
+    "noRowsPayments": "The file has column names but no payments. Export it again with the payments in it."
   },
   "roster": {
     "title": "Roster",

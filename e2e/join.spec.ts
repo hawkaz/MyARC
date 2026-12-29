@@ -53,8 +53,8 @@ for (const colorScheme of ["light", "dark"] as const) {
       // The club's branding, as on the sign-in page.
       await expect(page.getByRole("banner").getByText(clubName)).toBeVisible();
       await expect(page.getByRole("heading", { level: 1, name: j.steps.type })).toBeVisible();
-      // Three steps, or four when some type on offer asks questions (other tests add them).
-      await expect(page.getByText(new RegExp(fill(j.progress, { step: "1", total: "[34]" })))).toBeVisible();
+      // Three steps, or more when some type on offer asks questions or takes household members (other tests add them).
+      await expect(page.getByText(new RegExp(fill(j.progress, { step: "1", total: "[345]" })))).toBeVisible();
 
       // Continue without a choice: the summary and the group name the problem. The first page of
       // a fresh server can still be hydrating, so the press is tried again until the form takes it.

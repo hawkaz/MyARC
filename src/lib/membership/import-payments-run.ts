@@ -13,7 +13,7 @@ import { clubDate } from "./rules.ts";
 export const IMPORT_PROVIDER = "import";
 
 export type PaymentImportCounts = PaymentTotals & { newPayments: number; recorded: number; payers: number };
-type PlannedPayment = { row: PaymentImportRow; personId: string | null; key: string | null; isNew: boolean };
+type PlannedPayment = { row: PaymentImportRow; personId: string | null; personName: string | null; key: string | null; isNew: boolean };
 export type PaymentImportPlan = { rows: PlannedPayment[]; problems: PaymentImportProblem[]; counts: PaymentImportCounts };
 
 const key = (text: string) => text.trim().toLowerCase();
@@ -75,15 +75,17 @@ export async function planPaymentImport(tx: ClubTransaction, importId: string): 
     }
     const hasPayer = row.name || row.email || row.callSign;
     if (!match && !ambiguous && hasPayer) problem(row, "payer", "notFound");
-    if (!match || !row.paidOn || row.amountCents === null) return { row, personId: match?.id ?? null, key: null, isNew: false };
+    const personName = match?.name ?? null;
+    if (!match || !row.paidOn || row.amountCents === null) return { row, personId: match?.id ?? null, personName, key: null, isNew: false };
     // The same payment on a later run, or in a new upload of the file, gets the same key.
     let paymentKey = row.reference ? `ref:${row.reference}` : `row:${match.id}:${row.paidOn}:${row.amountCents}`;
     if (!row.reference) {
-      const n = (occurrences.get(paymentKey) ?? 0) + 1;
-      occurrences.set(paymentKey, n);
+      // n counts identical payments earlier in the file, so the first is 0.
+      const n = occurrences.get(paymentKey) ?? 0;
+      occurrences.set(paymentKey, n + 1);
       paymentKey = `${paymentKey}:${n}`;
     }
-    return { row, personId: match.id, key: paymentKey, isNew: !recorded.has(paymentKey) };
+    return { row, personId: match.id, personName, key: paymentKey, isNew: !recorded.has(paymentKey) };
   });
 
   const order = (field: PaymentImportProblem["field"]) => (field === "payer" ? -1 : PAYMENT_IMPORT_FIELDS.indexOf(field));

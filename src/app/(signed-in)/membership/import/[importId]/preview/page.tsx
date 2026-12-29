@@ -3,7 +3,8 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { withClub } from "@/db";
-import { getMemberImport, planImport } from "@/lib/membership";
+import { formatCalendarDate, formatMoney } from "@/lib/format";
+import { getMemberImport, planImport, planPaymentImport } from "@/lib/membership";
 import { can } from "@/lib/permissions";
 import { Alert } from "@/ui";
 import { SignedInShell } from "../../../../SignedInShell";
@@ -11,6 +12,7 @@ import { viewer } from "../../../../viewer";
 import styles from "../../import.module.css";
 import { problemRows, termText } from "../../labels";
 import { ProblemsTable } from "../../ProblemsTable";
+import { PaymentSampleTable } from "../../PaymentSampleTable";
 import { SampleTable } from "../../SampleTable";
 import { Steps } from "../../Steps";
 import { StartForm } from "./StartForm";
@@ -26,7 +28,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: `${t("steps.preview")} – ${t("title")}` };
 }
 
-// Step 3 of the member import wizard: what the import would add, and every problem by line. Needs membership.manage.
+// Step 3 of the import wizard: what the import would add (members, or payments with the file's totals), and every problem by line. Needs membership.manage.
 export default async function PreviewPage({ params }: { params: Promise<{ importId: string }> }) {
   const { clubId, person } = await viewer();
   const { importId } = await params;
@@ -35,16 +37,36 @@ export default async function PreviewPage({ params }: { params: Promise<{ import
     const found = await getMemberImport(tx, importId);
     // A draft with no column choices yet has no preview: its plan would refuse the empty matching.
     const ready = found?.status === "draft" && Object.keys(found.mapping).length > 0;
-    return found && { found, plan: ready ? await planImport(tx, importId) : null };
+    if (!found || !ready) return found && { found, plan: null, payments: null };
+    return found.kind === "payments"
+      ? { found, plan: null, payments: await planPaymentImport(tx, importId) }
+      : { found, plan: await planImport(tx, importId), payments: null };
   });
   if (!data) notFound();
-  const { found, plan } = data;
-  if (!plan) redirect(found.status === "draft" ? `${importPath}/${importId}` : `${importPath}/${importId}/result`);
+  const { found, plan, payments } = data;
+  const either = plan ?? payments;
+  if (!either) redirect(found.status === "draft" ? `${importPath}/${importId}` : `${importPath}/${importId}/result`);
   const t = await getTranslations("memberImport");
-  const problems = await problemRows(plan.problems, found);
-  const withProblems = new Set(plan.problems.map((problem) => problem.row));
+  const problems = await problemRows(either.problems, found);
+  const withProblems = new Set(either.problems.map((problem) => problem.row));
+  const purposes: Record<string, string> = { renewal: t("purposes.renewal"), donation: t("purposes.donation"), other: t("purposes.other") };
+  const paymentSample = (payments?.rows ?? []).slice(0, SAMPLE_ROWS).map(({ row, personId, personName, key, isNew }) => ({
+    id: String(row.line),
+    line: row.line,
+    // The club's name for the matched person, so the manager sees who the payment goes to.
+    payer: personName ?? (row.name || row.email || ""),
+    callSign: row.callSign,
+    matched: personId !== null,
+    problems: withProblems.has(row.line),
+    payment:
+      row.amountCents !== null && row.paidOn && row.purpose
+        ? t("paymentText", { amount: formatMoney(row.amountCents), date: formatCalendarDate(row.paidOn), purpose: purposes[row.purpose]! })
+        : t("paymentUnreadable"),
+    fee: row.feeCents ? t("feeText", { fee: formatMoney(row.feeCents) }) : null,
+    recorded: key !== null && !isNew,
+  }));
   const sample = await Promise.all(
-    plan.rows.slice(0, SAMPLE_ROWS).map(async ({ row, personId, term }) => ({
+    (plan?.rows ?? []).slice(0, SAMPLE_ROWS).map(async ({ row, personId, term }) => ({
       id: String(row.line),
       line: row.line,
       name: row.name,
@@ -68,10 +90,10 @@ export default async function PreviewPage({ params }: { params: Promise<{ import
       <div className={styles.page}>
         <Steps step={3} />
         <p>{t("previewIntro", { file: found.fileName })}</p>
-        {plan.rows.length === 0 ? (
+        {either.rows.length === 0 ? (
           <>
             <Alert tone="danger" title={t("noRowsTitle")}>
-              {t("noRows")}
+              {payments ? t("noRowsPayments") : t("noRows")}
             </Alert>
             <div className={styles.actions}>
               <Link className="ma-btn" href={importPath}>
@@ -86,7 +108,7 @@ export default async function PreviewPage({ params }: { params: Promise<{ import
                 {t("countsLabel")}
               </h3>
               {problems.length > 0 && <p className="ma-muted">{t("countsNote")}</p>}
-              <Counts counts={plan.counts} />
+              <Counts counts={either.counts} kind={found.kind} />
             </section>
             {problems.length > 0 && (
               <section className={styles.section} aria-labelledby="problems-heading">
@@ -103,8 +125,8 @@ export default async function PreviewPage({ params }: { params: Promise<{ import
               <h3 id="sample-heading" className="ma-title-3">
                 {t("sampleTitle")}
               </h3>
-              {plan.rows.length > SAMPLE_ROWS && <p className="ma-muted">{t("sampleMore", { shown: SAMPLE_ROWS, total: plan.rows.length })}</p>}
-              <SampleTable rows={sample} />
+              {either.rows.length > SAMPLE_ROWS && <p className="ma-muted">{t("sampleMore", { shown: SAMPLE_ROWS, total: either.rows.length })}</p>}
+              {payments ? <PaymentSampleTable rows={paymentSample} /> : <SampleTable rows={sample} />}
             </section>
             {problems.length > 0 ? (
               <div className={styles.actions}>
@@ -114,7 +136,7 @@ export default async function PreviewPage({ params }: { params: Promise<{ import
                 {back}
               </div>
             ) : (
-              <StartForm importId={importId} back={back} />
+              <StartForm importId={importId} back={back} payments={payments !== null} />
             )}
           </>
         )}

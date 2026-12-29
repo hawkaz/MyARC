@@ -35,6 +35,7 @@ export async function SignedInShell({ current, children, allowWeak }: { current:
     about: tNav("about"),
     strongSignIn: tNav("strongSignIn"),
     membershipTypes: tNav("membershipTypes"),
+    renewals: tNav("renewals"),
     applicationFields: tNav("applicationFields"),
     approvals: tNav("approvals"),
     memberImport: tNav("memberImport"),

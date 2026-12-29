@@ -6,11 +6,11 @@ import { startMemberImport, type StartState } from "../../actions";
 import styles from "../../import.module.css";
 
 /** Step 3's one primary action: start the import. A refusal says why, and nothing changes. */
-export function StartForm({ importId, back }: { importId: string; back: ReactNode }) {
+export function StartForm({ importId, back, payments = false }: { importId: string; back: ReactNode; payments?: boolean }) {
   const t = useTranslations("memberImport");
   const [state, formAction, pending] = useActionState<StartState, FormData>(startMemberImport, null);
   const summary = useRef<HTMLDivElement>(null);
-  const errors = { problems: t("startErrors.problems"), notDraft: t("startErrors.notDraft"), failed: t("startErrors.failed") };
+  const errors = { problems: t("startErrors.problems"), notDraft: t("startErrors.notDraft"), empty: t("startErrors.empty"), failed: t("startErrors.failed") };
   useEffect(() => {
     if (state) summary.current?.focus();
   }, [state]);
@@ -26,7 +26,7 @@ export function StartForm({ importId, back }: { importId: string; back: ReactNod
       <input type="hidden" name="importId" value={importId} />
       <div className={styles.actions}>
         <Button type="submit" variant="primary" isUnavailable={pending}>
-          {pending ? t("importing") : t("import")}
+          {pending ? t("importing") : payments ? t("importPayments") : t("import")}
         </Button>
         {back}
       </div>

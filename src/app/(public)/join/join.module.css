@@ -23,3 +23,12 @@
 }
 /* A link drawn as the confirmation's primary button. */
 .buttonLink { text-decoration: none; }
+/* Household members: one bordered group each (docs/specs/application-household-members.md). */
+.household { display: flex; flex-direction: column; gap: var(--space-4); }
+.household:focus { outline: none; }
+.household:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; }
+.member { display: flex; flex-direction: column; gap: var(--space-4); margin: 0; padding: var(--space-5); border: 1px solid var(--line); border-radius: var(--radius-lg); min-width: 0; }
+.legend { padding: 0 var(--space-2); margin-inline-start: calc(-1 * var(--space-2)); }
+.legend:focus { outline: none; }
+.legend:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; }
+.total { margin: 0; }

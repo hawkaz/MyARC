@@ -13,7 +13,7 @@ The membership manager and anyone with `membership.manage`, in the same wizard a
 
 ## The model
 
-- **Payment import fields**: Name, or First name and Last name, Email and Call sign (who paid; at least one of them is required), Paid on (required), Amount (required), Fee, For, and Reference (the previous system's payment number).
+- **Payment import fields**: Name, or First name and Last name, Email and Call sign (who paid; at least one of them is required), Paid on (required), Amount (required), Fee (what a processor kept), For, and Reference (the previous system's payment number).
 - **A row** is one payment by one person. Refunds are not imported.
 - **`member_import.kind`**: `members` or `payments`. A payment import is a `member_import` row with kind `payments`: the same upload, column matching, status, counts, problems and job as a member import. `import_mapping.kind` keeps saved column choices apart, and a name is unique per kind.
 - **Amounts** are read as text into integer cents, never through a floating-point number: `25`, `25.5`, `25.00`, `$1,234.56` and `1234.56` are accepted; more than two decimals, letters or a minus sign are not.
@@ -40,7 +40,7 @@ Part 2 (the import kinds, planning and running):
 
 Part 3 (the wizard):
 
-11. The upload step asks what the file holds: members, or payment history. Step 2 lists the payment import fields for a payment import, with format help for dates, amounts and For. The preview shows the counts and the totals (amount, fee and net, in dollars and cents), the problems table and the first 20 rows; the result shows the counts and totals. The wizard's steps, headings and rules are those of the member import, and the screens pass the same accessibility checks.
+11. The upload step asks what the file holds: members, or payment history, and recent imports show their kind. Step 2 lists the payment import fields for a payment import, with format help for dates, amounts, fees, For and Reference, and a refused matching marks the first required field without a column. The preview shows each payment with the club's name for the person it matched. The preview shows the counts and the totals (amount, fee and net, in dollars and cents), the problems table and the first 20 rows; a file with no payments says so and can't be imported (`startImport` also refuses it); the result shows the counts and totals. The wizard's steps, headings and rules are those of the member import, and the screens pass the same accessibility checks.
 
 ## Screens and states
 
@@ -65,6 +65,7 @@ None.
 
 - Built in three pull requests: part 1 (this spec, reading and checking the file), part 2 (the kinds, planning and the job), part 3 (the screens).
 - Payment imports reuse `member_import`, `import_mapping`, the upload checks and the job rather than new tables, so the wizard, its limits and its audit stay one; so this issue adds no new table, and the `kind` columns go into the export with the rest of those tables.
+- The wizard's title becomes "Import members and payments"; the officers menu item stays "Import members", where the wizard starts.
 - Provider `import` is the mark that a payment was imported; it fits the payment table's provider format, so no migration of `payment` is needed. The payment method from the old system is not kept, because the payment table has no column for it.
 - A payment whose payer isn't in the club is refused (`payer:notFound`) rather than stored without a payer, because the history is for members; the manager imports the members first.
 - Name matching, unlike the member import, compares with every person in the club, because a payment adds no one and a wrong match is refused only when the name is ambiguous.

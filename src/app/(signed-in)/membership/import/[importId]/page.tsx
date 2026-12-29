@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { withClub } from "@/db";
-import { getMemberImport, IMPORT_FIELDS, listImportMappings, suggestMapping, type ImportMapping } from "@/lib/membership";
+import { getMemberImport, IMPORT_FIELDS, listImportMappings, PAYMENT_IMPORT_FIELDS, suggestMapping, suggestPaymentMapping } from "@/lib/membership";
 import { can } from "@/lib/permissions";
 import { SignedInShell } from "../../../SignedInShell";
 import { viewer } from "../../../viewer";
@@ -20,6 +20,10 @@ const GROUPS: MatchGroup[] = [
   { id: "term", fields: ["membershipType", "startDate", "endDate", "status"] },
   { id: "household", fields: ["household", "householdRule"] },
 ];
+const PAYMENT_GROUPS: MatchGroup[] = [
+  { id: "payer", fields: ["callSign", "email", "name", "firstName", "lastName"] },
+  { id: "payment", fields: ["paidOn", "amount", "fee", "purpose", "reference"] },
+];
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("memberImport");
@@ -27,23 +31,24 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /** A matching as each field's column index in this file; a column the file doesn't have is left out. */
-function choicesFor(header: string[], mapping: ImportMapping): Choices {
+function choicesFor(header: string[], mapping: Record<string, string | undefined>, fields: readonly string[]): Choices {
   const choices: Choices = {};
-  for (const field of IMPORT_FIELDS) {
-    const index = mapping[field] ? header.indexOf(mapping[field]) : -1;
+  for (const field of fields) {
+    const column = mapping[field];
+    const index = column ? header.indexOf(column) : -1;
     choices[field] = index < 0 ? "-" : String(index);
   }
   return choices;
 }
 
-// Step 2 of the member import wizard: match each column of the file to an import field. Needs membership.manage.
+// Step 2 of the import wizard: match each column of the file to an import field (members or payments). Needs membership.manage.
 export default async function MatchPage({ params }: { params: Promise<{ importId: string }> }) {
   const { clubId, person } = await viewer();
   const { importId } = await params;
   const data = await withClub(clubId, async (tx) => {
     if (!(await can(tx, person.id, "membership.manage"))) return null;
     const found = await getMemberImport(tx, importId);
-    return found && { found, saved: await listImportMappings(tx) };
+    return found && { found, saved: await listImportMappings(tx, found.kind) };
   });
   if (!data) notFound();
   const { found, saved } = data;
@@ -51,7 +56,13 @@ export default async function MatchPage({ params }: { params: Promise<{ importId
   if (found.status !== "draft") redirect(`/membership/import/${importId}/result`);
   const t = await getTranslations("memberImport");
   const examples = found.header.map((_, index) => found.rows.find((row) => row.cells[index])?.cells[index] ?? null);
-  const mapping = Object.keys(found.mapping).length ? found.mapping : suggestMapping(found.header);
+  const payments = found.kind === "payments";
+  const fields = payments ? PAYMENT_IMPORT_FIELDS : IMPORT_FIELDS;
+  const mapping: Record<string, string | undefined> = Object.keys(found.mapping).length
+    ? found.mapping
+    : payments
+      ? suggestPaymentMapping(found.header)
+      : suggestMapping(found.header);
   return (
     <SignedInShell current={importPath}>
       <div className="ma-pagehead">
@@ -64,12 +75,13 @@ export default async function MatchPage({ params }: { params: Promise<{ importId
           importId={importId}
           header={found.header}
           examples={examples}
-          groups={GROUPS}
-          initial={choicesFor(found.header, mapping)}
+          kind={found.kind}
+          groups={payments ? PAYMENT_GROUPS : GROUPS}
+          initial={choicesFor(found.header, mapping, fields)}
           saved={saved.map(({ id, name, mapping: savedMapping }) => ({
             id,
             name,
-            choices: choicesFor(found.header, savedMapping),
+            choices: choicesFor(found.header, savedMapping, fields),
             missing: [...new Set(Object.values(savedMapping))].filter((column) => !found.header.includes(column)),
           }))}
           backHref={importPath}

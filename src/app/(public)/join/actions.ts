@@ -30,6 +30,7 @@ export type JoinInput = {
   licenseClass: string;
   licenseExpiresOn: string;
   answers: Record<string, string | boolean>;
+  householdMembers?: { householdRuleId: string; name: string; callSign: string; licenseClass: string; licenseExpiresOn: string }[];
   token: string;
   website: string;
 };
@@ -59,6 +60,11 @@ export async function sendApplication(given: JoinInput): Promise<JoinResult> {
       licenseClass: text(input.licenseClass),
       licenseExpiresOn: text(input.licenseExpiresOn),
       answers: input.answers && typeof input.answers === "object" && !Array.isArray(input.answers) ? input.answers : {},
+      // Each member's details read as text; a lookup result from the browser is never taken.
+      householdMembers: (Array.isArray(input.householdMembers) ? input.householdMembers : []).map((member: unknown) => {
+        const m = (member && typeof member === "object" ? member : {}) as Record<string, unknown>;
+        return { householdRuleId: text(m.householdRuleId), name: text(m.name), callSign: text(m.callSign), licenseClass: text(m.licenseClass), licenseExpiresOn: text(m.licenseExpiresOn) };
+      }),
     });
     recordJoinAccepted(ip);
     // An application waiting for payment links straight to its status page to pay (docs/specs/application-checkout.md).

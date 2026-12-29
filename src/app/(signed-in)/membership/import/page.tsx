@@ -45,7 +45,7 @@ export default async function ImportPage() {
             {t("recent")}
           </h2>
           <ImportsTable
-            rows={imports.map((row) => ({ id: row.id, fileName: row.fileName, rows: row.rowCount, status: row.status, started: formatDateTime(row.createdAt, { timeZone }) }))}
+            rows={imports.map((row) => ({ id: row.id, kind: row.kind, fileName: row.fileName, rows: row.rowCount, status: row.status, started: formatDateTime(row.createdAt, { timeZone }) }))}
           />
         </section>
       </div>

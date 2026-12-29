@@ -133,6 +133,8 @@ export function checkPaymentRows(
 
     const amountText = get("amount");
     let amountCents = importCents(amountText);
+    // Read before a zero amount is refused, so a row of 0 still counts its fee.
+    const readAmount = amountCents;
     if (!amountText) problem("amount", "required");
     else if (isRefund(amountText)) problem("amount", "refund");
     else if (amountCents === null) problem("amount", "invalid");
@@ -143,8 +145,8 @@ export function checkPaymentRows(
     const feeText = get("fee");
     let feeCents = feeText ? importCents(feeText) : 0;
     // Totals count each row whose amount and fee can both be read, so they come from the same rows.
-    if (amountCents !== null && feeCents !== null) {
-      totals.amountCents += amountCents;
+    if (readAmount !== null && feeCents !== null) {
+      totals.amountCents += readAmount;
       totals.feeCents += feeCents;
     }
     if (feeCents === null) problem("fee", "invalid");

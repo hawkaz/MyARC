@@ -1,7 +1,7 @@
 "use server";
 import { notFound, redirect } from "next/navigation";
 import { withClub } from "@/db";
-import { createMemberImport, getMemberImport, IMPORT_FIELDS, ImportFileError, MembershipError, saveImportMapping, setImportMapping, startImport, type ImportMapping } from "@/lib/membership";
+import { createMemberImport, getMemberImport, IMPORT_FIELDS, ImportFileError, MembershipError, PAYMENT_IMPORT_FIELDS, saveImportMapping, setImportMapping, startImport } from "@/lib/membership";
 import { can } from "@/lib/permissions";
 import { viewer } from "../../viewer";
 
@@ -12,13 +12,14 @@ export type MatchState = { error: string } | null;
 export async function uploadImport(_previous: UploadState, form: FormData): Promise<UploadState> {
   const { clubId, person } = await viewer();
   const file = form.get("file");
+  const kind = form.get("kind") === "payments" ? "payments" : "members";
   let id: string | null;
   try {
     id = await withClub(clubId, async (tx) => {
       if (!(await can(tx, person.id, "membership.manage"))) return null;
       if (!(file instanceof File)) throw new ImportFileError("empty", "No file was sent");
       // An empty file has no header row; parseCsv refuses it as "empty".
-      return createMemberImport(tx, person.id, file.name, Buffer.from(await file.arrayBuffer()));
+      return createMemberImport(tx, person.id, file.name, Buffer.from(await file.arrayBuffer()), kind);
     });
   } catch (error) {
     if (error instanceof ImportFileError) return { error: error.code, ...(error.line !== undefined && { line: error.line }) };
@@ -43,14 +44,14 @@ export async function saveMatching(_previous: MatchState, form: FormData): Promi
       if (!(await can(tx, person.id, "membership.manage"))) return "forbidden";
       const found = await getMemberImport(tx, importId);
       if (!found) return "missing";
-      const mapping: ImportMapping = {};
-      for (const field of IMPORT_FIELDS) {
+      const mapping: Record<string, string> = {};
+      for (const field of found.kind === "payments" ? PAYMENT_IMPORT_FIELDS : IMPORT_FIELDS) {
         const choice = String(form.get(field) ?? "-");
         const column = choice === "-" ? undefined : found.header[Number(choice)];
         if (column) mapping[field] = column;
       }
       await setImportMapping(tx, importId, mapping);
-      if (saveAs) await saveImportMapping(tx, person.id, saveAs, mapping);
+      if (saveAs) await saveImportMapping(tx, person.id, saveAs, mapping, found.kind);
       return "saved";
     });
   } catch (error) {
@@ -64,7 +65,7 @@ export async function saveMatching(_previous: MatchState, form: FormData): Promi
   redirect(`/membership/import/${importId}/preview`);
 }
 
-export type StartState = { error: "problems" | "notDraft" | "failed" } | null;
+export type StartState = { error: "problems" | "notDraft" | "empty" | "failed" } | null;
 
 /** Step 3: starts the import (startImport refuses one with problems) and goes on to its result; needs membership.manage. */
 export async function startMemberImport(_previous: StartState, form: FormData): Promise<StartState> {
@@ -80,6 +81,7 @@ export async function startMemberImport(_previous: StartState, form: FormData): 
   } catch (error) {
     if (error instanceof MembershipError && error.field === "id") notFound();
     if (error instanceof MembershipError && (error.code === "exist" || error.code === "notDraft")) return { error: error.code === "exist" ? "problems" : "notDraft" };
+    if (error instanceof MembershipError && error.code === "empty") return { error: "empty" };
     console.error("Starting a member import failed:", error instanceof Error ? error.name : "unknown error");
     return { error: "failed" };
   }
