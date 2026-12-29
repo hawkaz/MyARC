@@ -51,6 +51,8 @@ export type RecordOutcome = "recorded" | "duplicate" | "ignored";
 export const PROVIDER_NAME = /^[a-z][a-z0-9_]{0,31}$/;
 
 export type RecordOptions = {
+  /** Who the audit entries name; `payments:<provider>` unless a person recorded the payment by hand. */
+  actor?: string;
   /** Called with an application this payment approved (automatic approval), so the caller can tell the applicant once the transaction commits. */
   onApproved?: (applicationId: string) => void;
 };
@@ -74,7 +76,7 @@ export async function recordEvent(tx: ClubTransaction, provider: string, input: 
     .where(and(eq(paymentEvent.provider, provider), eq(paymentEvent.providerEventId, event.eventId)));
   if (seen) return "duplicate";
 
-  const actor = `payments:${provider}`;
+  const actor = options.actor ?? `payments:${provider}`;
   let stored: { id: string; after: Record<string, unknown> } | undefined;
   if (event.kind === "ignored") {
     // Nothing to store but the event row.

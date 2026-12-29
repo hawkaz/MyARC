@@ -29,7 +29,7 @@ Applicants (the public, on `/join`) and approvers (the approvals queue from #128
 
 ### Approvals (part 3)
 
-9. The application's page in the approvals queue lists the household members with their kind, call sign and license details and the FCC note for an unknown call sign; the queue shows how many household members an application has. After approval each member links to their new person.
+9. The application's page in the approvals queue lists the household members with their kind, call sign and license details and the FCC note for an unknown call sign; the queue shows how many household members an application has. After approval each member links to their new person, and the FCC note goes. Approval refused for a household member's call sign on file or a type that stopped allowing households says so and that nothing was changed.
 10. All interface text comes from `messages/en-US.json`; the screens use only `src/ui` components, work by keyboard alone and pass the axe WCAG 2.2 AA checks on phone and desktop in light and dark themes.
 
 ## Screens and states

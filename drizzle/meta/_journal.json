@@ -178,9 +178,16 @@
       "breakpoints": true
     },
     {
+      "idx": 25,
+      "version": "7",
+      "when": 1798570571657,
+      "tag": "0025_manual_payments",
+      "breakpoints": true
+    },
+    {
       "idx": 26,
       "version": "7",
-      "when": 1798575278380,
+      "when": 1798578482687,
       "tag": "0026_renewal_links",
       "breakpoints": true
     }

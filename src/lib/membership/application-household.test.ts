@@ -7,6 +7,7 @@ import { EXPORT_TABLES } from "@/lib/export";
 import {
   ApplicationError,
   approveApplication,
+  countApplicationHouseholdMembers,
   createApplication,
   createHouseholdRule,
   createMembershipType,
@@ -74,6 +75,9 @@ describe("storing household members", () => {
       [1, "Alex Sample", null, null, null, child],
     ]);
     expect(await withClub(clubB, (tx) => listApplicationHouseholdMembers(tx, id))).toEqual([]);
+    const alone = await apply(typeId, []);
+    expect([...(await inA((tx) => countApplicationHouseholdMembers(tx, [id, alone])))]).toEqual([[id, 2]]);
+    expect([...(await withClub(clubB, (tx) => countApplicationHouseholdMembers(tx, [id])))]).toEqual([]);
     expect(EXPORT_TABLES).toContain(applicationHouseholdMember);
     const sqlState = await inA((tx) => tx.update(applicationHouseholdMember).set({ licenseLookup: "maybe" as never })).then(
       () => "no error",

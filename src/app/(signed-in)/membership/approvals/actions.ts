@@ -14,7 +14,7 @@ const PATH = "/membership/approvals";
 const INTENTS = { approve: "approved", reject: "rejected", ask: "needsInformation", message: "message" } as const satisfies Record<string, ApplicantNotice>;
 type Intent = keyof typeof INTENTS;
 /** Refusals the page explains; anything else says nothing was changed. */
-const EXPLAINED = ["message.required", "message.tooLong", "callSign.taken", "membershipTypeId.retired", "status.notAllowed"];
+const EXPLAINED = ["message.required", "message.tooLong", "callSign.taken", "householdMembers.callSign.taken", "householdMembers.notAllowed", "membershipTypeId.retired", "status.notAllowed"];
 
 class Forbidden extends Error {}
 
@@ -45,7 +45,11 @@ export async function decideApplication(form: FormData): Promise<void> {
     });
   } catch (caught) {
     if (caught instanceof Forbidden) error = "forbidden";
-    else if (caught instanceof ApplicationError && EXPLAINED.includes(`${caught.field}.${caught.code}`)) error = `${caught.field}.${caught.code}`;
+    // A household member's refusal names the member by index; the page explains it for any of them.
+    else if (caught instanceof ApplicationError && EXPLAINED.includes(`${caught.field.replace(/\.\d+\./, ".")}.${caught.code}`)) {
+      // The index stays in the address, so the page can name the member and link to them.
+      error = `${caught.field}.${caught.code}`;
+    }
     else error = "failed";
   }
   revalidatePath(page);

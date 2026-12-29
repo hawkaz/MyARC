@@ -42,12 +42,22 @@ export default async function ApplicationPage({ params, searchParams }: Params &
   const t = await getTranslations("approvals");
   const labels = await approvalLabels();
   const timeZone = await getSetting(clubId, "club.timeZone");
-  const { application: app, typeName, answers, history, paidCents } = data;
+  const { application: app, typeName, answers, history, paidCents, householdMembers } = data;
   const savedKey = SAVED.find((key) => key === saved);
   const savedTitle = { approve: t("saved.approve"), reject: t("saved.reject"), ask: t("saved.ask"), message: t("saved.message") };
   const decided = app.status === "approved" || app.status === "rejected";
   // Only the messages the page knows: the address can hold anything.
-  const errorText = error ? (Object.hasOwn(labels.errors, error) ? labels.errors[error] : labels.errors.failed) : undefined;
+  // A household member's call sign on file names that member and links to them.
+  const takenAt = /^householdMembers\.(\d+)\.callSign\.taken$/.exec(error ?? "");
+  const takenMember = takenAt ? householdMembers[Number(takenAt[1])] : undefined;
+  const errorText = takenMember
+    ? t("errors.householdMembers.callSign.taken", { name: takenMember.name, callSign: takenMember.callSign ?? "" })
+    : error
+      ? Object.hasOwn(labels.errors, error)
+        ? labels.errors[error]
+        : labels.errors.failed
+      : undefined;
+  const errorTarget = takenMember ? `#household-member-${takenAt![1]}` : error?.startsWith("message.") ? `#${MESSAGE_FIELD}` : "#decide";
   const money = (cents: number) => (cents === 0 ? t("free") : formatMoney(cents));
   const details: [string, ReactNode][] = [
     [t("email"), app.email],
@@ -94,7 +104,7 @@ export default async function ApplicationPage({ params, searchParams }: Params &
         {errorText && (
           <SaveResult>
             <Alert tone="danger" title={t("failedTitle")}>
-              <a href={error?.startsWith("message.") ? `#${MESSAGE_FIELD}` : "#decide"} className="ma-link">
+              <a href={errorTarget} className="ma-link">
                 {errorText}
               </a>
             </Alert>
@@ -116,6 +126,53 @@ export default async function ApplicationPage({ params, searchParams }: Params &
             ))}
           </dl>
         </section>
+        {householdMembers.length > 0 && (
+          <section className={styles.section} aria-labelledby="household">
+            <h2 id="household" className="ma-title-2">
+              {t("householdMembers")}
+            </h2>
+            <ul className={styles.household}>
+              {householdMembers.map((member, index) => (
+                <li key={member.id} id={`household-member-${index}`} className={styles.householdMember}>
+                  <h3 className="ma-title-3">
+                    {member.personId ? (
+                      <Link className="ma-link" href={`/membership/members/${member.personId}`}>
+                        {member.name}
+                      </Link>
+                    ) : (
+                      member.name
+                    )}
+                  </h3>
+                  <dl className={styles.details}>
+                    {(
+                      [
+                        [t("householdKind"), member.kind || t("notGiven")],
+                        [
+                          t("callSign"),
+                          member.callSign ? (
+                            <span className={styles.stack}>
+                              <span className="ma-callsign">{member.callSign}</span>
+                              {member.licenseLookup === "not_found" && !decided && <Alert tone="warning" title={t("notFound")} />}
+                            </span>
+                          ) : (
+                            t("noCallSign")
+                          ),
+                        ],
+                        [t("licenseClass"), member.licenseClass ?? t("notGiven")],
+                        [t("licenseExpiresOn"), member.licenseExpiresOn ? formatCalendarDate(member.licenseExpiresOn) : t("notGiven")],
+                      ] as [string, ReactNode][]
+                    ).map(([term, value]) => (
+                      <div key={term}>
+                        <dt className="ma-label">{term}</dt>
+                        <dd>{value}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
         <section className={styles.section} aria-labelledby="answers">
           <h2 id="answers" className="ma-title-2">
             {t("answers")}
@@ -159,7 +216,9 @@ export default async function ApplicationPage({ params, searchParams }: Params &
             <>
               <p>
                 {app.status === "approved"
-                  ? t("decidedApproved", { date: formatDate(app.decidedAt!, { timeZone }) })
+                  ? householdMembers.length > 0
+                    ? t("decidedApprovedHousehold", { date: formatDate(app.decidedAt!, { timeZone }), count: householdMembers.length })
+                    : t("decidedApproved", { date: formatDate(app.decidedAt!, { timeZone }) })
                   : t("decidedRejected", { date: formatDate(app.decidedAt!, { timeZone }) })}
               </p>
               {app.personId && (
@@ -176,6 +235,7 @@ export default async function ApplicationPage({ params, searchParams }: Params &
               applicationId={app.id}
               name={app.name}
               waiting={app.status === "needs_information"}
+              householdCount={householdMembers.length}
               error={error?.startsWith("message.") ? errorText : undefined}
             />
           )}
