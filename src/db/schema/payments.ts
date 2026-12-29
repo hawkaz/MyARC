@@ -110,3 +110,25 @@ export const paymentEvent = pgTable(
     clubPolicy(),
   ],
 );
+
+/** What a processor would otherwise know about a Zelle, cash or check payment (P1-08, docs/specs/manual-payments.md). Append-only. */
+export const manualPayment = pgTable(
+  "manual_payment",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    clubId: clubId(),
+    paymentId: uuid("payment_id").notNull(),
+    payerName: text("payer_name").notNull(),
+    reference: text("reference").notNull().default(""),
+    recordedByPersonId: uuid("recorded_by_person_id").notNull(),
+    createdAt: at("created_at").defaultNow(),
+  },
+  (t) => [
+    unique("manual_payment_payment_unique").on(t.clubId, t.paymentId),
+    check("manual_payment_payer_name", sql`char_length(${t.payerName}) between 1 and 200`),
+    check("manual_payment_reference", sql`char_length(${t.reference}) <= 100`),
+    foreignKey({ name: "manual_payment_payment_fk", columns: [t.clubId, t.paymentId], foreignColumns: [payment.clubId, payment.id] }).onDelete("restrict"),
+    foreignKey({ name: "manual_payment_recorded_by_fk", columns: [t.clubId, t.recordedByPersonId], foreignColumns: [person.clubId, person.id] }).onDelete("restrict"),
+    clubPolicy(),
+  ],
+);
