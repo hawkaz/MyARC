@@ -26,9 +26,9 @@ test.afterAll(async () => {
   await setSetting(clubId, "dashboard.tiles", defaults);
 });
 
-/** Picks a level for a tile in its select. */
+/** Picks a level for a tile in its select, whose name is its value, then its label. */
 async function choose(page: Page, tile: string, level: string) {
-  await page.getByRole("button", { name: new RegExp(`^${tile} `) }).click();
+  await page.getByRole("button", { name: new RegExp(`${tile}$`) }).click();
   await page.getByRole("option", { name: level }).click();
 }
 
@@ -80,7 +80,7 @@ for (const colorScheme of ["light", "dark"] as const) {
       await signIn(page, await addMember(clubId, "membershipManager", `Dashboard Tiles Manager ${colorScheme}`));
       await page.goto("/admin/dashboard");
       await expect(page.getByRole("heading", { level: 1, name: v.title })).toBeVisible();
-      await expect(page.getByRole("button", { name: new RegExp(`^${tiles.history.title} `) })).toContainText(v.levels.board);
+      await expect(page.getByRole("button", { name: new RegExp(`${tiles.history.title}$`) })).toContainText(v.levels.board);
       await expectAccessible(page);
       await page.screenshot({ path: `screenshots/dashboard-tiles-settings-${info.project.name}-${colorScheme}.png`, fullPage: true });
       await choose(page, tiles.history.title, v.levels.members);
