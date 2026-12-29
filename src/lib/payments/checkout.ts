@@ -31,7 +31,8 @@ export class CheckoutError extends Error {
 const connected = (provider: PaymentProvider, saved: ProviderCredentials | undefined) =>
   Boolean(saved) && provider.credentialFields.every(({ key }) => Boolean(Object.hasOwn(saved!, key) && saved![key]));
 
-async function connectedCredentials(tx: ClubTransaction, clubId: string, list: Readonly<Record<string, PaymentProvider>>) {
+/** Each processor in list whose keys are all saved, with its keys; none while the finance module is off. */
+export async function connectedCredentials(tx: ClubTransaction, clubId: string, list: Readonly<Record<string, PaymentProvider>>) {
   if (!(await isModuleOn(tx, "finance"))) return [];
   const all = await readSetting(tx, clubId, "payments.credentials");
   return Object.values(list).flatMap((provider) => {
