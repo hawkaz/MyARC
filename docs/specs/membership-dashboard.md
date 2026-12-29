@@ -32,10 +32,18 @@ The board sees the club's membership at a glance on the signed-in dashboard, and
 5. `membershipHistory(tx, today)` returns 12 `{ month: "YYYY-MM", members }` entries, oldest first, ending with today's month, counted as in the model, for this club only.
 6. `dashboardViewerLevel(tx, personId)` returns `board` with `membership.view`, else `members` with a current term, else null; null for everyone while the membership module is off.
 7. `dashboardFor(tx, personId, today)` returns `{ level, tiles }` where `tiles` holds only the tiles the viewer may see, each with its data, in tile order; nothing is read for a tile the viewer may not see. A null level gives no tiles.
+8. Part 2: the dashboard shows the tiles `dashboardFor` returns, as in "Screens and states". The board sees all five, a member with the default setting sees the member count and officers, and someone without a current term sees none. The chart's table is reachable by keyboard and screen reader, and the page passes the axe WCAG 2.2 AA checks on phone and desktop in light and dark themes.
 
 ## Screens and states
 
-Parts 2 and 3 fill this in: the dashboard's tiles and the tile visibility screen.
+- **Dashboard** (`/`, part 2): after the existing tasks card, one card per tile the viewer may see, in tile order.
+  - Member count: the number and a sentence ("Nobody has a current membership yet." for none).
+  - This membership year: the period's dates, then new members, renewed and lapsed.
+  - Members by month: a card of its own full row from 40em. A sentence comparing this month with 12 months ago, 12 bars (hidden from screen readers, `ink-muted` on the card) and a "Show members for each month" disclosure (new `Disclosure` in `src/ui`) holding the table that is the chart's text equivalent.
+  - Officers: each position with its holder or "Vacant"; with no positions, a sentence, and for people with `admin.positions` a link to add them.
+  - ARRL members: the share as a percentage and "1 of 2 voting members are ARRL members."; with no voting members, a sentence.
+  - Loading: the existing "Loading your dashboard…". Error: a danger alert saying the dashboard couldn't load, with Reload dashboard. Someone who sees no tiles sees only the tasks card.
+- **Tile visibility** (part 3).
 
 ## Settings
 
@@ -58,4 +66,6 @@ None.
 - The board is `membership.view`, because the tiles are membership data; the membership manager sets visibility with `membership.manage`, as for the roster.
 - "This period" is the membership year from `club.fiscalYearStart`, the year terms are dated by. New and renewed use a term's start date, so a renewal paid early counts in the period it starts.
 - Members by month uses term dates, not statuses, because statuses aren't kept by date; a member in their grace period after the month's last day is not counted for that month.
+- The Officers tile lists every position and its holder, as the Officer history page does: positions have no flag saying which the bylaws name as officers.
+- Numbers and month names use the app's default locale, as `src/lib/format.ts` does; there is no club locale setting.
 - Lapsed uses the expiry date of the lapsed term, so a term that expired just before the period and lapsed after its grace period started counts in the period it expired.

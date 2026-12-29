@@ -509,7 +509,44 @@
     "emptyTitle": "Nothing needs you yet",
     "emptyBody": "Renewals, payments and other tasks will show here when your club has them.",
     "chooseModules": "Choose your club's modules",
-    "loading": "Loading your dashboard…"
+    "loading": "Loading your dashboard…",
+    "tiles": {
+      "members": {
+        "title": "Members",
+        "body": "{count, plural, one {# person has} other {# people have}} a current membership, including the grace period.",
+        "empty": "Nobody has a current membership yet."
+      },
+      "movement": {
+        "title": "This membership year",
+        "period": "{start} to {end}",
+        "new": "New members",
+        "renewed": "Renewed",
+        "lapsed": "Lapsed"
+      },
+      "history": {
+        "title": "Members by month",
+        "summary": "{members, plural, one {# member} other {# members}} in {month}, compared with {first} in {firstMonth}.",
+        "table": "Members at the end of each month",
+        "month": "Month",
+        "members": "Members",
+        "empty": "No months to show yet.",
+        "show": "Show members for each month"
+      },
+      "officers": {
+        "title": "Officers",
+        "vacant": "Vacant",
+        "empty": "Your club hasn't added any positions yet.",
+        "addPositions": "Add your club's positions"
+      },
+      "arrl": {
+        "title": "ARRL members",
+        "body": "{arrl} of {voting, plural, one {# voting member is an ARRL member} other {# voting members are ARRL members}}.",
+        "empty": "No voting members yet."
+      }
+    },
+    "errorTitle": "The dashboard couldn't load",
+    "errorBody": "Nothing was changed. Try again in a few minutes.",
+    "tryAgain": "Reload dashboard"
   },
   "admin": {
     "title": "Settings",
