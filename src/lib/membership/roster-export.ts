@@ -1,8 +1,11 @@
 // The roster export (P1-19, docs/specs/roster-export.md). Built only from rosterFor, the function the
 // roster screen uses, so a file never holds a field or value the viewer couldn't see there.
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 import type { ClubTransaction } from "../../db/index.ts";
 import messages from "../../../messages/en-US.json" with { type: "json" };
 import { recordAudit } from "../audit/index.ts";
+import { findJob, type JobSummary, type RetryPolicy } from "../jobs/index.ts";
 import { toCsv } from "../export/index.ts";
 import { readSetting } from "../settings/index.ts";
 import type { RosterField } from "../settings/club-values.ts";
@@ -41,3 +44,31 @@ export async function rosterCsv(tx: ClubTransaction, viewerPersonId: string | nu
   return { filename: `roster-${await today(tx)}.csv`, csv };
 }
 
+
+/** The worker makes a person's roster PDF (ADR 0017); the payload is { personId, filter }. */
+export const ROSTER_PDF_JOB = "roster.pdf";
+export const ROSTER_PDF_RETRY: RetryPolicy = { limit: 1, delaySeconds: 10 };
+export type RosterPdfPayload = { personId: string; filter: RosterFilter };
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** Each person's roster PDFs have a folder of their own on the uploads volume, so one can't read another's. */
+export async function rosterPdfPath(tx: ClubTransaction, clubId: string, personId: string, jobId: string): Promise<string> {
+  if (!UUID.test(personId) || !UUID.test(jobId)) throw new TypeError("A roster PDF needs a person and a job that are UUIDs");
+  return join(await readSetting(tx, clubId, "uploads.path"), clubId, "roster-pdfs", personId, `${jobId}.pdf`);
+}
+
+/** The person's newest roster PDF job, whatever its state. */
+export function latestRosterPdfJob(clubId: string, personId: string): Promise<JobSummary | undefined> {
+  return findJob(clubId, ROSTER_PDF_JOB, { personId });
+}
+
+/** The PDF a person's job wrote, or null when it is gone. */
+export async function readRosterPdf(tx: ClubTransaction, clubId: string, personId: string, jobId: string): Promise<Buffer | null> {
+  try {
+    return await readFile(await rosterPdfPath(tx, clubId, personId, jobId));
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") return null;
+    throw error;
+  }
+}

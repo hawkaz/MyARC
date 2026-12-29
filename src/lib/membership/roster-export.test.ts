@@ -26,7 +26,12 @@ import {
   type RosterVisibility,
 } from ".";
 import { parseCsv } from "./import-file.ts";
-import { rosterPdf } from "./roster-pdf.ts";
+import { readdirSync, mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { setSetting } from "@/lib/settings";
+import { readRosterPdf, rosterPdfPath } from "./roster-export.ts";
+import { rosterPdf, rosterPdfJob } from "./roster-pdf.ts";
 
 type StructNode = { role?: string; type?: string; id?: string; scope?: string; headers?: string[]; children?: StructNode[] };
 /**
@@ -66,6 +71,7 @@ async function readPdf(bytes: Buffer) {
   await task.destroy();
   return { info, marked: markInfo?.get("Marked"), displayTitle: /\/DisplayDocTitle true/.test(bytes.toString("latin1")), text: squash(text), roles, rows, sizes };
 }
+const cellsOf = (pdf: Awaited<ReturnType<typeof readPdf>>) => pdf.rows.map((row) => row.map((cell) => cell.text));
 const squash = (value: string) => value.replace(/\s+/g, "");
 
 const clubA = randomUUID();
@@ -298,7 +304,6 @@ describe("rosterFor's filter", () => {
 });
 
 describe("rosterPdf", () => {
-  const cellsOf = (pdf: Awaited<ReturnType<typeof readPdf>>) => pdf.rows.map((row) => row.map((cell) => cell.text));
   const asShown = (header: string[], rows: string[][]) => [header, ...rows].map((row, n) => row.map((cell) => squash(n && !cell ? messages.roster.notShown : cell)));
 
   it("is tagged, in en-US, titled with the club's name, in the design system's font, with a heading, a summary and a table", async () => {
@@ -359,5 +364,25 @@ describe("rosterPdf", () => {
     expect(empty.roles).toEqual(["H1", "P", "P"]);
     const [last] = await inA((tx) => tx.select().from(auditEntry).where(eq(auditEntry.action, "roster.export")).orderBy(desc(auditEntry.seq)).limit(1));
     expect(last).toMatchObject({ actor: officer, after: { format: "pdf", rows: 0 } });
+  });
+});
+
+describe("rosterPdfJob", () => {
+  it("writes the PDF in the person's own folder, keeps only their newest, and refuses a filter they may not use", async () => {
+    await inA((tx) => setRosterVisibility(tx, actor, everyone("members")));
+    await setSetting(clubA, "uploads.path", mkdtempSync(join(tmpdir(), "myarc-roster-pdf-")));
+    const member = viewers[2]!.id!;
+    const run = (id: string, filter: RosterFilter = {}) => inA((tx) => rosterPdfJob({ id, name: "roster.pdf", clubId: clubA, attempt: 1, tx, payload: { personId: member, filter } }));
+    const [first, second] = [randomUUID(), randomUUID()];
+    await run(first);
+    await run(second, { membershipTypeId: full });
+    const bytes = await inA((tx) => readRosterPdf(tx, clubA, member, second));
+    expect(cellsOf(await readPdf(bytes!)).slice(1)).toEqual([ROSTER_FIELDS.map((field) => squash(pat[field]))]);
+    expect(await inA((tx) => readRosterPdf(tx, clubA, member, first))).toBeNull();
+    expect(readdirSync(join(await inA((tx) => rosterPdfPath(tx, clubA, member, second)), ".."))).toEqual([`${second}.pdf`]);
+    // Another person's folder holds nothing of it.
+    expect(await inA((tx) => readRosterPdf(tx, clubA, officer, second))).toBeNull();
+    expect(await fieldError(run(randomUUID(), { status: "active" }))).toBe("filter:notAllowed");
+    await expect(inA((tx) => rosterPdfPath(tx, clubA, member, "../../etc"))).rejects.toThrow(TypeError);
   });
 });

@@ -172,7 +172,7 @@ export {
 } from "./roster.ts";
 
 // The roster export to CSV and PDF (P1-19, docs/specs/roster-export.md).
-export { rosterCsv } from "./roster-export.ts";
+export { latestRosterPdfJob, readRosterPdf, ROSTER_PDF_JOB, ROSTER_PDF_RETRY, rosterCsv, type RosterPdfPayload } from "./roster-export.ts";
 
 // The membership dashboard's numbers and who sees each tile (P1-22, docs/specs/membership-dashboard.md).
 export {

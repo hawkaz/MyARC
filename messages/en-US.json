@@ -621,7 +621,8 @@
       "exportCreate": "Make data export",
       "fccImport": "Update FCC license data",
       "paypalPayouts": "Read PayPal payouts",
-      "renewals": "Send renewal reminders and lapse members"
+      "renewals": "Send renewal reminders and lapse members",
+      "rosterPdf": "Make a roster PDF"
     },
     "empty": "No jobs yet. Jobs appear here when the club sends email or makes a backup.",
     "emptyFiltered": "No jobs in this state. Choose All states to see every job.",
@@ -1985,6 +1986,8 @@
     "downloadsIntro": "A spreadsheet file (CSV) of the members listed below, with only what you see on this page.",
     "downloadCsv": "Download spreadsheet (CSV)",
     "showAll": "Show all members",
+    "createPdf": "Create PDF",
+    "pdfIntro": "Or a PDF to print or share, made in a moment for the members listed below.",
     "fields": {
       "name": "Name",
       "callSign": "Call sign",
@@ -2082,5 +2085,20 @@
     "refusedText": "The link may have expired, been used already, or been copied only in part from the email.",
     "refusedNext": "To renew, sign in or contact the club.",
     "signIn": "Sign in"
+  },
+  "rosterPdf": {
+    "title": "Roster PDF",
+    "intro": "Your PDF of the roster holds the members you listed, with only what you see on the roster.",
+    "none": "You haven’t asked for a roster PDF yet. Choose Create PDF on the roster.",
+    "waiting": "Making your PDF. This page updates by itself; it usually takes a few seconds.",
+    "failed": "Your PDF couldn’t be made",
+    "failedHelp": "Go back to the roster and choose Create PDF again. If it keeps failing, tell the club’s administrator.",
+    "ready": "Your PDF is ready",
+    "readyAt": "Made {at}.",
+    "download": "Download PDF",
+    "gone": "Your PDF is no longer here. Go back to the roster and choose Create PDF again.",
+    "backToRoster": "Back to the roster",
+    "notStarted": "Nothing was started",
+    "notStartedHelp": "Something went wrong on the server. Try again in a moment."
   }
 }

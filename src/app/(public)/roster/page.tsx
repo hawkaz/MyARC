@@ -12,6 +12,7 @@ import { Button, Select } from "@/ui";
 import { clubBranding, PublicPage } from "../../PublicPage";
 import { memberLabels } from "../../(signed-in)/membership/members/labels";
 import { SignedInShell } from "../../(signed-in)/SignedInShell";
+import { createRosterPdf } from "./actions";
 import { rosterFilter, rosterQuery, type RosterSearch } from "./filter";
 import { RosterTable, type RosterTableRow } from "./RosterTable";
 import styles from "./roster.module.css";
@@ -73,6 +74,13 @@ export default async function RosterPage({ searchParams }: { searchParams: Promi
         <Download className="ma-icon" aria-hidden />
         {t("downloadCsv")}
       </a>
+      <p>{t("pdfIntro")}</p>
+      <form action={createRosterPdf}>
+        {filter.membershipTypeId && <input type="hidden" name="type" value={filter.membershipTypeId} />}
+        {filter.status && <input type="hidden" name="status" value={filter.status} />}
+        {filter.householdId && <input type="hidden" name="household" value={filter.householdId} />}
+        <Button type="submit">{t("createPdf")}</Button>
+      </form>
     </section>
   );
   const rows: RosterTableRow[] = roster.rows.map((row, index) => ({

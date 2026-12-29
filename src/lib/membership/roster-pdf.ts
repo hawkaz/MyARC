@@ -1,4 +1,6 @@
 // The roster as a tagged PDF (P1-19, docs/specs/roster-export.md), made by the worker (ADR 0017).
+import { mkdir, readdir, rename, rm, writeFile } from "node:fs/promises";
+import { basename, dirname, join } from "node:path";
 import { sql } from "drizzle-orm";
 import { createTranslator } from "next-intl";
 import type { ClubTransaction } from "../../db/index.ts";
@@ -7,7 +9,8 @@ import messages from "../../../messages/en-US.json" with { type: "json" };
 import { finish, heading, paragraph, table, taggedPdf } from "../pdf/index.ts";
 import { currentClub } from "./households.ts";
 import type { RosterFilter } from "./roster.ts";
-import { exportedRoster, headers, today } from "./roster-export.ts";
+import type { JobHandler } from "../jobs/index.ts";
+import { exportedRoster, headers, rosterPdfPath, today, type RosterPdfPayload } from "./roster-export.ts";
 
 /**
  * The roster as a tagged PDF (ADR 0017): a heading, a summary and a table with header cells, holding
@@ -32,3 +35,16 @@ export async function rosterPdf(tx: ClubTransaction, viewerPersonId: string | nu
   }
   return { filename: `roster-${date}.pdf`, pdf: await finish(doc) };
 }
+
+/**
+ * The roster PDF job: makes the PDF as the person sees the roster now and writes it in their folder,
+ * removing their older ones. A filter they may no longer use fails the job.
+ */
+export const rosterPdfJob: JobHandler<RosterPdfPayload> = async ({ id, clubId, tx, payload }) => {
+  const path = await rosterPdfPath(tx, clubId, payload.personId, id);
+  const { pdf } = await rosterPdf(tx, payload.personId, payload.filter);
+  await mkdir(dirname(path), { recursive: true });
+  await writeFile(`${path}.partial`, pdf);
+  await rename(`${path}.partial`, path);
+  for (const name of await readdir(dirname(path))) if (name !== basename(path)) await rm(join(dirname(path), name), { force: true });
+};
