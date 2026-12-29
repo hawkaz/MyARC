@@ -57,6 +57,7 @@ export default async function ApprovalsPage({
               name: row.name,
               callSign: row.callSign,
               type: row.typeName,
+              householdCount: row.householdCount,
               status: labels.statuses[row.status],
               tone: STATUS_TONES[row.status],
               submitted: row.submittedAt

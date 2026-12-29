@@ -1560,8 +1560,19 @@
         "notAllowed": "The application changed while you were looking at it. Check its status and try again."
       },
       "forbidden": "You no longer have permission to decide applications.",
-      "failed": "Something went wrong. Try again."
-    }
+      "failed": "Something went wrong. Try again.",
+      "householdMembers": {
+        "callSign": {
+          "taken": "Another person already has {callSign}, the call sign of household member {name}. Check the member records, or ask the applicant."
+        },
+        "notAllowed": "This membership type no longer allows household members. Ask the applicant to apply again, or reject the application."
+      }
+    },
+    "householdMembers": "Household members",
+    "householdKind": "Kind of household member",
+    "householdCount": "{count, plural, one {# household member} other {# household members}}",
+    "approveHelpHousehold": "Creates the member and {count, plural, one {# household member} other {# household members}} from this application, each with their record and term, in one household. If you write a message, the applicant sees it.",
+    "decidedApprovedHousehold": "Approved on {date}. The records of the member and {count, plural, one {# household member} other {# household members}} have been created, in one household."
   },
   "applicationStatus": {
     "pageTitle": "Your application to {clubName}",

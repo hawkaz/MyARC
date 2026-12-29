@@ -1,7 +1,7 @@
 // Household members listed on an application (P1-02, docs/specs/application-household-members.md).
 // Checked and stored inside the caller's withClub transaction, priced at submission and made into
 // people, household places and terms on approval (approvals.ts).
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, count, eq, inArray } from "drizzle-orm";
 import { applicationHouseholdMember, householdRule, LICENSE_LOOKUPS, type ClubTransaction } from "@/db";
 import { checkAnswers } from "./fields.ts";
 import { currentClub } from "./households.ts";
@@ -103,3 +103,15 @@ export async function storeHouseholdMembers(tx: ClubTransaction, clubId: string,
 /** The details compared to tell whether the list changed. */
 export const householdMemberKey = (members: CheckedHouseholdMember[]) =>
   JSON.stringify(members.map((m) => [m.householdRuleId, m.name, m.callSign, m.licenseClass, m.licenseExpiresOn, m.licenseLookup]));
+
+/** How many household members each of these applications lists, by application ID (none are left out). */
+export async function countApplicationHouseholdMembers(tx: ClubTransaction, applicationIds: string[]): Promise<Map<string, number>> {
+  if (applicationIds.length === 0) return new Map();
+  const clubId = await currentClub(tx);
+  const rows = await tx
+    .select({ applicationId: applicationHouseholdMember.applicationId, n: count() })
+    .from(applicationHouseholdMember)
+    .where(and(eq(applicationHouseholdMember.clubId, clubId), inArray(applicationHouseholdMember.applicationId, applicationIds)))
+    .groupBy(applicationHouseholdMember.applicationId);
+  return new Map(rows.map((row) => [row.applicationId, row.n]));
+}
