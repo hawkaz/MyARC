@@ -4,4 +4,4 @@ export type { CheckoutRequest, ConnectionTest, CredentialField, PaymentProvider,
 export { webhookUrlFor } from "./provider.ts";
 export { providers } from "./providers.ts";
 export { createRateLimiter, handleWebhook, MAX_BODY_BYTES, RATE_LIMIT, type WebhookOptions } from "./webhook.ts";
-export { CHECKOUT_CURRENCY, CheckoutError, checkoutProviders, startApplicationCheckout } from "./checkout.ts";
+export { CHECKOUT_CURRENCY, CheckoutError, checkoutProviders, startApplicationCheckout, startRenewalCheckout } from "./checkout.ts";
