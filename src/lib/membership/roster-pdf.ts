@@ -8,7 +8,7 @@ import { defaultLocale } from "../../i18n/config.ts";
 import messages from "../../../messages/en-US.json" with { type: "json" };
 import { finish, heading, paragraph, table, taggedPdf } from "../pdf/index.ts";
 import { currentClub } from "./households.ts";
-import type { RosterFilter } from "./roster.ts";
+import { rosterViewerLevel, type RosterFilter } from "./roster.ts";
 import type { JobHandler } from "../jobs/index.ts";
 import { exportedRoster, headers, latestRosterPdfJob, rosterPdfPath, today, type RosterPdfPayload } from "./roster-export.ts";
 
@@ -38,17 +38,20 @@ export async function rosterPdf(tx: ClubTransaction, viewerPersonId: string | nu
 
 /**
  * The roster PDF job: makes the PDF as the person sees the roster now and writes it in their folder,
- * where only the file of their newest job stays. The page and the download offer a file only for a
- * completed job, so a file left by a job whose transaction then failed is never sent. A filter they may no longer use fails the job.
+ * named with their roster level, where only the file of their newest job stays. Someone who now has
+ * only the public roster gets no PDF: the job fails. The page and the download offer a file only for
+ * a completed job, so a file left by a job whose transaction then failed is never sent.
  */
 export const rosterPdfJob: JobHandler<RosterPdfPayload> = async ({ id, clubId, tx, payload }) => {
-  const path = await rosterPdfPath(tx, clubId, payload.personId, id);
+  const level = await rosterViewerLevel(tx, payload.personId);
+  if (level === "public") throw new Error("The person may no longer download the roster");
+  const path = await rosterPdfPath(tx, clubId, payload.personId, id, level);
   const { pdf } = await rosterPdf(tx, payload.personId, payload.filter);
   await mkdir(dirname(path), { recursive: true });
   await writeFile(`${path}.partial`, pdf);
   await rename(`${path}.partial`, path);
   // Only the person's newest job keeps its file: a late retry of an older job must not replace a newer PDF.
   const newest = await latestRosterPdfJob(clubId, payload.personId);
-  const keep = newest && newest.id !== id ? `${newest.id}.pdf` : basename(path);
+  const keep = newest && newest.id !== id ? `${newest.id}.${level}.pdf` : basename(path);
   for (const name of await readdir(dirname(path))) if (name !== keep) await rm(join(dirname(path), name), { force: true });
 };

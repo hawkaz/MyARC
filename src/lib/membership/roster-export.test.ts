@@ -1,8 +1,8 @@
 // The roster export (P1-19, docs/specs/roster-export.md): filters and the CSV, which must hold exactly
 // what rosterFor lets the viewer see. Sample data only (call signs like N0CALL).
 import { randomUUID } from "node:crypto";
-import { desc, eq } from "drizzle-orm";
-import { beforeAll, describe, expect, it } from "vitest";
+import { and, desc, eq } from "drizzle-orm";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { auditEntry, club, membershipTerm, membershipType, person, role, roleGrant, rolePermission, withClub, type ClubTransaction } from "@/db";
 import { migrate } from "@/db/migrate";
 import type { Permission } from "@/lib/permissions";
@@ -26,12 +26,12 @@ import {
   type RosterVisibility,
 } from ".";
 import { parseCsv } from "./import-file.ts";
-import { readdirSync, mkdtempSync } from "node:fs";
+import { existsSync, mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { setSetting } from "@/lib/settings";
-import { enqueue, stopJobs } from "@/lib/jobs";
-import { readRosterPdf, ROSTER_PDF_JOB, rosterPdfPath } from "./roster-export.ts";
+import { enqueue, registerHandler, startJobs, stopJobs } from "@/lib/jobs";
+import { currentRosterPdf, latestRosterPdfJob, ROSTER_PDF_HOURS, ROSTER_PDF_JOB, rosterPdfPath } from "./roster-export.ts";
 import { rosterPdf, rosterPdfJob } from "./roster-pdf.ts";
 
 type StructNode = { role?: string; type?: string; id?: string; scope?: string; headers?: string[]; children?: StructNode[] };
@@ -368,34 +368,66 @@ describe("rosterPdf", () => {
   });
 });
 
-describe("rosterPdfJob", () => {
-  it("writes the PDF in the person's own folder, keeps only their newest, and refuses a filter they may not use", async () => {
-    await inA((tx) => setRosterVisibility(tx, actor, everyone("members")));
+describe("rosterPdfJob and currentRosterPdf", () => {
+  // A real worker runs the jobs, so their state is what the page and the download see.
+  const made = async (personId: string, filter: RosterFilter = {}) => {
+    const id = await enqueue(clubA, ROSTER_PDF_JOB, { personId, filter }, { retry: { limit: 0 } });
+    for (let i = 0; i < 100; i++) {
+      const job = await latestRosterPdfJob(clubA, personId);
+      if (job?.id === id && ["completed", "failed"].includes(job.state)) return job;
+      await new Promise((resolve) => setTimeout(resolve, 200));
+    }
+    throw new Error("The roster PDF job didn't finish");
+  };
+  const current = (personId: string, now?: Date) => inA((tx) => currentRosterPdf(tx, clubA, personId, now));
+
+  beforeAll(async () => {
     await setSetting(clubA, "uploads.path", mkdtempSync(join(tmpdir(), "myarc-roster-pdf-")));
+    await startJobs({ worker: true, pollingIntervalSeconds: 0.5 });
+    await registerHandler(ROSTER_PDF_JOB, rosterPdfJob, { limit: 0 });
+  });
+  afterAll(() => stopJobs());
+
+  it("makes the person's PDF with their filter, in their own folder, and offers it for a day only", async () => {
+    await inA((tx) => setRosterVisibility(tx, actor, everyone("members")));
     const member = viewers[2]!.id!;
-    const run = (id: string, filter: RosterFilter = {}) => inA((tx) => rosterPdfJob({ id, name: "roster.pdf", clubId: clubA, attempt: 1, tx, payload: { personId: member, filter } }));
-    const [first, second] = [randomUUID(), randomUUID()];
-    await run(first);
-    await run(second, { membershipTypeId: full });
-    const bytes = await inA((tx) => readRosterPdf(tx, clubA, member, second));
-    expect(cellsOf(await readPdf(bytes!)).slice(1)).toEqual([ROSTER_FIELDS.map((field) => squash(pat[field]))]);
-    expect(await inA((tx) => readRosterPdf(tx, clubA, member, first))).toBeNull();
-    expect(readdirSync(join(await inA((tx) => rosterPdfPath(tx, clubA, member, second)), ".."))).toEqual([`${second}.pdf`]);
-    // Another person's folder holds nothing of it.
-    expect(await inA((tx) => readRosterPdf(tx, clubA, officer, second))).toBeNull();
-    expect(await fieldError(run(randomUUID(), { status: "active" }))).toBe("filter:notAllowed");
-    await expect(inA((tx) => rosterPdfPath(tx, clubA, member, "../../etc"))).rejects.toThrow(TypeError);
+    expect(await current(member)).toEqual({ job: undefined, pdf: null });
+    const job = await made(member, { membershipTypeId: full });
+    expect(job.state).toBe("completed");
+    const { pdf } = (await current(member))!;
+    expect(cellsOf(await readPdf(pdf!)).slice(1)).toEqual([ROSTER_FIELDS.map((field) => squash(pat[field]))]);
+    const path = await inA((tx) => rosterPdfPath(tx, clubA, member, job.id, "members"));
+    expect(path).toContain(join("roster-pdfs", member, `${job.id}.members.pdf`));
+    // Another person has no PDF, and a day later this one is gone from the server.
+    expect((await current(viewers[3]!.id!))!.pdf).toBeNull();
+    expect((await current(member, new Date(Date.now() + (ROSTER_PDF_HOURS + 1) * 3600_000)))!.pdf).toBeNull();
+    expect(existsSync(dirname(path))).toBe(false);
+    await expect(inA((tx) => rosterPdfPath(tx, clubA, member, "../../etc", "members"))).rejects.toThrow(TypeError);
+    await expect(inA((tx) => rosterPdfPath(tx, clubA, member, job.id, "public"))).rejects.toThrow(TypeError);
+  });
+
+  it("offers a PDF only at the level it was made at, and fails the job for a refused filter or the public roster", async () => {
+    await inA((tx) => setRosterVisibility(tx, actor, everyone("members")));
+    const demoted = await addViewer(["directory.view", "directory.viewAll"]);
+    await made(demoted);
+    expect((await current(demoted))!.pdf).not.toBeNull();
+    // No longer the board: the board's PDF, with hidden values, is not offered and is removed.
+    await inA((tx) => tx.delete(rolePermission).where(and(eq(rolePermission.roleId, tx.select({ id: roleGrant.roleId }).from(roleGrant).where(eq(roleGrant.personId, demoted)).limit(1)), eq(rolePermission.permission, "directory.viewAll"))));
+    expect((await current(demoted))!.pdf).toBeNull();
+    expect((await made(demoted, { status: "active" })).state).toBe("failed");
+    const guest = viewers[1]!.id!;
+    const audits = () => inA(async (tx) => (await tx.select().from(auditEntry).where(and(eq(auditEntry.action, "roster.export"), eq(auditEntry.actor, guest)))).length);
+    const before = await audits();
+    expect(await current(guest)).toBeNull();
+    expect((await made(guest)).state).toBe("failed");
+    expect(await audits()).toBe(before);
   });
 
   it("leaves a newer job's PDF alone when an older job finishes late", async () => {
     const member = viewers[3]!.id!;
-    const late = randomUUID();
-    const newest = await enqueue(clubA, ROSTER_PDF_JOB, { personId: member, filter: {} });
-    const run = (id: string) => inA((tx) => rosterPdfJob({ id, name: ROSTER_PDF_JOB, clubId: clubA, attempt: 2, tx, payload: { personId: member, filter: {} } }));
-    await run(newest);
-    await run(late);
-    expect(await inA((tx) => readRosterPdf(tx, clubA, member, newest))).not.toBeNull();
-    expect(await inA((tx) => readRosterPdf(tx, clubA, member, late))).toBeNull();
-    await stopJobs();
+    const newest = await made(member);
+    await inA((tx) => rosterPdfJob({ id: randomUUID(), name: ROSTER_PDF_JOB, clubId: clubA, attempt: 2, tx, payload: { personId: member, filter: {} } }));
+    expect((await current(member))!.job?.id).toBe(newest.id);
+    expect((await current(member))!.pdf).not.toBeNull();
   });
 });

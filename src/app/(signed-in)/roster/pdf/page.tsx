@@ -9,7 +9,7 @@ import { club, withClub } from "@/db";
 import { installedClubId } from "@/lib/install";
 import { formatDateTime } from "@/lib/format";
 import type { JobSummary } from "@/lib/jobs";
-import { latestRosterPdfJob, readRosterPdf, rosterViewerLevel } from "@/lib/membership";
+import { currentRosterPdf, ROSTER_PDF_HOURS } from "@/lib/membership";
 import { readSetting } from "@/lib/settings";
 import { Alert } from "@/ui";
 import { Refresh } from "../../../Refresh";
@@ -40,10 +40,8 @@ const isSlow = (job: JobSummary) => Date.now() - job.createdAt.getTime() > SLOW_
 export default async function RosterPdfPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   const { clubId, person } = await viewer();
   const loaded = await withClub(clubId, async (tx) => {
-    if ((await rosterViewerLevel(tx, person.id)) === "public") return null;
-    const job = await latestRosterPdfJob(clubId, person.id);
-    const ready = job?.state === "completed" && (await readRosterPdf(tx, clubId, person.id, job.id)) !== null;
-    return { job, ready, timeZone: await readSetting(tx, clubId, "club.timeZone") };
+    const current = await currentRosterPdf(tx, clubId, person.id);
+    return current && { job: current.job, ready: current.pdf !== null, timeZone: await readSetting(tx, clubId, "club.timeZone") };
   });
   if (!loaded) notFound();
   const { job, ready, timeZone } = loaded;
@@ -67,7 +65,7 @@ export default async function RosterPdfPage({ searchParams }: { searchParams: Pr
   else
     state = (
       <Alert tone="success" title={t("ready")}>
-        {job.finishedAt && t("readyAt", { at: formatDateTime(job.finishedAt, { timeZone }), zone: timeZone })}
+        {job.finishedAt && t("readyAt", { at: formatDateTime(job.finishedAt, { timeZone }), zone: timeZone, hours: ROSTER_PDF_HOURS })}
       </Alert>
     );
   return (
