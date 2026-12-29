@@ -63,6 +63,10 @@ None.
 - The amount is capped at $100,000 to catch typing mistakes.
 - A payment can't be dated in the future or before 2000.
 - A term already renewed takes no renewal payment, so money isn't recorded against nothing; an application not waiting for payment takes none either.
+- The purpose is one list of every application waiting for payment and every renewal that is due, by name; choosing one fills in the payer (the applicant's or member's name) and the amount (the amount due, or the type's price for a renewal), both of which the treasurer can change.
+- A renewal's amount offered is the type's current price, which is what `renewTerm` checks against for a whole-year term.
+- The screen is at `/finance/payments/record`, next to where the payment list (#137) goes, with its own menu item, Record a payment.
+- The applicant is emailed after the payment approves an application, as after a webhook; a failed email doesn't undo the payment.
 - The audit entry carries amounts and IDs only, as for processor payments; the payer's name and reference are in `manual_payment`, not the audit log.
 
 ## Open questions
