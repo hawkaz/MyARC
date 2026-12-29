@@ -57,3 +57,16 @@ export async function findRenewalLink(tx: ClubTransaction, token: unknown, today
   return rows[0] ?? null;
 }
 
+
+/**
+ * True when the token's link was used up (its term renewed) within the last `minutes`, so the
+ * page can say the renewal is paid straight after checkout; an older used link is simply refused.
+ */
+export async function renewalLinkUsedRecently(tx: ClubTransaction, token: unknown, minutes = 60): Promise<boolean> {
+  if (typeof token !== "string" || !TOKEN.test(token)) return false;
+  const clubId = await currentClub(tx);
+  const { rows } = await tx.execute(sql`
+    select 1 from renewal_link where club_id = ${clubId} and token_hash = ${hashRenewalToken(token)}
+      and used_at > now() - make_interval(mins => ${minutes}::int)`);
+  return rows.length > 0;
+}

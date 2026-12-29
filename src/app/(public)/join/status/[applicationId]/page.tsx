@@ -7,6 +7,7 @@ import { getSetting } from "@/lib/settings";
 import { Alert, StatusBadge, type StatusTone } from "@/ui";
 import { SaveResult } from "../../../../(signed-in)/admin/SaveResult";
 import { clubBranding, PublicPage } from "../../../../PublicPage";
+import { payApplication } from "./actions";
 import { AnswerForm } from "./AnswerForm";
 import { PayForm } from "./PayForm";
 import { Refresh } from "./Refresh";
@@ -162,7 +163,13 @@ export default async function ApplicationStatusPage({ params, searchParams }: Pr
             {providers.length > 0 && !(confirming || slow) && (
               <>
                 <p className={styles.text}>{t("payOnline")}</p>
-                <PayForm key={at ?? ""} applicationId={applicationId} statusKey={key!} providers={providers} />
+                <PayForm
+                  key={at ?? ""}
+                  action={payApplication}
+                  fields={{ applicationId, key: key! }}
+                  providers={providers.map((provider) => ({ name: provider.name, label: t("payWith", { provider: provider.label }) }))}
+                  busyLabel={t("payBusy")}
+                />
               </>
             )}
             {found.manualInstructions && providers.length > 0 && !(confirming || slow) && <h3 className={`ma-title-3 ${styles.heading}`}>{t("otherWays")}</h3>}
