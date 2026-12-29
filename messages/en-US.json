@@ -337,7 +337,8 @@
     "roster": "Roster",
     "rosterVisibility": "Roster visibility",
     "rosterPrivacy": "Roster privacy",
-    "recordPayment": "Record a payment"
+    "recordPayment": "Record a payment",
+    "dashboardTiles": "Dashboard tiles"
   },
   "rosterVisibility": {
     "title": "Roster visibility",
@@ -360,6 +361,22 @@
     "savedNothingPublic": "Nothing on the roster is shown to the public.",
     "error": "Nothing was saved",
     "forbidden": "You no longer have permission to change roster visibility.",
+    "failed": "Something went wrong on the server. Try again."
+  },
+  "dashboardTiles": {
+    "title": "Dashboard tiles",
+    "intro": "Choose which membership tiles members see on their dashboard. Members are people with a current membership. The board, everyone allowed to view membership records, always sees every tile.",
+    "viewDashboard": "View the dashboard",
+    "levels": {
+      "members": "Members and the board",
+      "board": "Board only"
+    },
+    "save": "Save dashboard tiles",
+    "saved": "Dashboard tiles saved",
+    "savedShown": "Members see: {tiles}.",
+    "savedNone": "Members see no membership tiles.",
+    "error": "Nothing was saved",
+    "forbidden": "You no longer have permission to change the dashboard tiles.",
     "failed": "Something went wrong on the server. Try again."
   },
   "rosterPrivacy": {
