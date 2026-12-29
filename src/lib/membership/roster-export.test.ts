@@ -30,7 +30,8 @@ import { readdirSync, mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { setSetting } from "@/lib/settings";
-import { readRosterPdf, rosterPdfPath } from "./roster-export.ts";
+import { enqueue, stopJobs } from "@/lib/jobs";
+import { readRosterPdf, ROSTER_PDF_JOB, rosterPdfPath } from "./roster-export.ts";
 import { rosterPdf, rosterPdfJob } from "./roster-pdf.ts";
 
 type StructNode = { role?: string; type?: string; id?: string; scope?: string; headers?: string[]; children?: StructNode[] };
@@ -384,5 +385,17 @@ describe("rosterPdfJob", () => {
     expect(await inA((tx) => readRosterPdf(tx, clubA, officer, second))).toBeNull();
     expect(await fieldError(run(randomUUID(), { status: "active" }))).toBe("filter:notAllowed");
     await expect(inA((tx) => rosterPdfPath(tx, clubA, member, "../../etc"))).rejects.toThrow(TypeError);
+  });
+
+  it("leaves a newer job's PDF alone when an older job finishes late", async () => {
+    const member = viewers[3]!.id!;
+    const late = randomUUID();
+    const newest = await enqueue(clubA, ROSTER_PDF_JOB, { personId: member, filter: {} });
+    const run = (id: string) => inA((tx) => rosterPdfJob({ id, name: ROSTER_PDF_JOB, clubId: clubA, attempt: 2, tx, payload: { personId: member, filter: {} } }));
+    await run(newest);
+    await run(late);
+    expect(await inA((tx) => readRosterPdf(tx, clubA, member, newest))).not.toBeNull();
+    expect(await inA((tx) => readRosterPdf(tx, clubA, member, late))).toBeNull();
+    await stopJobs();
   });
 });

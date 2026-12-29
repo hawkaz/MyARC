@@ -10,7 +10,7 @@ import { finish, heading, paragraph, table, taggedPdf } from "../pdf/index.ts";
 import { currentClub } from "./households.ts";
 import type { RosterFilter } from "./roster.ts";
 import type { JobHandler } from "../jobs/index.ts";
-import { exportedRoster, headers, rosterPdfPath, today, type RosterPdfPayload } from "./roster-export.ts";
+import { exportedRoster, headers, latestRosterPdfJob, rosterPdfPath, today, type RosterPdfPayload } from "./roster-export.ts";
 
 /**
  * The roster as a tagged PDF (ADR 0017): a heading, a summary and a table with header cells, holding
@@ -38,7 +38,8 @@ export async function rosterPdf(tx: ClubTransaction, viewerPersonId: string | nu
 
 /**
  * The roster PDF job: makes the PDF as the person sees the roster now and writes it in their folder,
- * removing their older ones. A filter they may no longer use fails the job.
+ * where only the file of their newest job stays. The page and the download offer a file only for a
+ * completed job, so a file left by a job whose transaction then failed is never sent. A filter they may no longer use fails the job.
  */
 export const rosterPdfJob: JobHandler<RosterPdfPayload> = async ({ id, clubId, tx, payload }) => {
   const path = await rosterPdfPath(tx, clubId, payload.personId, id);
@@ -46,5 +47,8 @@ export const rosterPdfJob: JobHandler<RosterPdfPayload> = async ({ id, clubId, t
   await mkdir(dirname(path), { recursive: true });
   await writeFile(`${path}.partial`, pdf);
   await rename(`${path}.partial`, path);
-  for (const name of await readdir(dirname(path))) if (name !== basename(path)) await rm(join(dirname(path), name), { force: true });
+  // Only the person's newest job keeps its file: a late retry of an older job must not replace a newer PDF.
+  const newest = await latestRosterPdfJob(clubId, payload.personId);
+  const keep = newest && newest.id !== id ? `${newest.id}.pdf` : basename(path);
+  for (const name of await readdir(dirname(path))) if (name !== keep) await rm(join(dirname(path), name), { force: true });
 };

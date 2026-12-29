@@ -7,6 +7,9 @@
 .ma-check[data-selected] .ma-check-mark { visibility: visible; }
 .ma-check[data-focus-visible] .ma-check-box { outline: 3px solid var(--focus-ring); outline-offset: 2px; }
 
+/* A link drawn as a button isn't underlined, like a button. */
+a.ma-btn { text-decoration: none; }
+
 /* bundle.css lets .ma-btn:hover override the danger fill; keep the fill so the text stays readable. */
 .ma-btn-danger:hover { background: var(--danger); border-color: var(--danger); }
 

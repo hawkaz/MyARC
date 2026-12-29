@@ -38,7 +38,7 @@ A member downloads the roster as a CSV file or a tagged PDF, filtered by members
 ## Screens and states
 
 - **Roster** (`/roster`): a Filter form above the table (membership type when allowed, status and household with `membership.view`), "Show members" to apply it, then the count and "Download spreadsheet (CSV)" (and, from part 4, "Create PDF") for the list shown, above the list so a phone needn't scroll past it. Empty after filtering: "No current members match this filter." with a "Show all members" link. A refused filter shows the not-found page (its status is 200, since the page streams after its loading state; the CSV address answers 404).
-- **Roster PDF** (`/roster/pdf`): the signed-in person's newest roster PDF. Empty: they haven't asked for one. Loading: "Making your PDF", refreshing every few seconds. Error: a danger alert saying to choose Create PDF again (or, when queueing failed, that nothing was started). Success: "Your PDF is ready" with when it was made and "Download PDF"; if the file is gone, a sentence saying to create it again.
+- **Roster PDF** (`/roster/pdf`): the signed-in person's newest roster PDF, each state an alert with a link back to the roster where there is something to do. Empty: they haven't asked for one. Loading: "Making your PDF", refreshing every few seconds; after two minutes, "This is taking longer than usual" with what to do. Error: the PDF couldn't be made, or (when queueing failed) nothing was started, shown alone so an older PDF isn't mistaken for the new one. Success: "Your PDF is ready" with when it was made in the club's time zone, and "Download PDF"; if the file is gone, how to create it again. "Create PDF" on the roster is pending while its form is sent, so a second press queues nothing.
 
 ## Settings
 
@@ -64,7 +64,8 @@ None.
 - An empty or hidden value is an empty cell in the CSV (the screen's "Not shown" would get in the way in a spreadsheet); it still can't tell hidden from empty.
 - The CSV has no person IDs, even for viewers with `membership.view`: it is for reading, not for importing.
 - Exports are audited because they copy members' personal details out of MyARC. A PDF is audited when the worker makes it, not when it is downloaded.
-- A person keeps only their newest roster PDF; asking again replaces it.
+- A person keeps only their newest roster PDF; asking again replaces it, and an older job that finishes late (a retry) doesn't.
+- A PDF job whose filter the person may no longer use fails (and is retried once, with the same result); the page then says the PDF couldn't be made.
 - The PDF is US Letter, landscape when it has more than four columns, with a heading ("Roster"), a line with the club's name, the date and the member count, and the table; its header row repeats on each page. With no field shared it holds the roster screen's not-shared sentence; with no member matching, "No current members match."
 - The PDF's fonts are the design system's Atkinson Hyperlegible Next as TrueType (ADR 0030), with the same characters as the screens' WOFF2 files (Latin letters and common punctuation). A character outside them, such as Ł, shows as an empty box in the PDF where a browser would borrow another font; the fields and values are still exactly the viewer's.
 - In the PDF an empty or hidden value reads "Not shown", as on the screen, so a screen reader doesn't announce a blank cell; in the CSV it is an empty cell.

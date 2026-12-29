@@ -1987,7 +1987,7 @@
     "downloadCsv": "Download spreadsheet (CSV)",
     "showAll": "Show all members",
     "createPdf": "Create PDF",
-    "pdfIntro": "Or a PDF to print or share, made in a moment for the members listed below.",
+    "pdfIntro": "Or create a PDF of the same members to print or share. It takes a few seconds, and you download it on the next page.",
     "fields": {
       "name": "Name",
       "callSign": "Call sign",
@@ -2088,17 +2088,23 @@
   },
   "rosterPdf": {
     "title": "Roster PDF",
-    "intro": "Your PDF of the roster holds the members you listed, with only what you see on the roster.",
-    "none": "You haven’t asked for a roster PDF yet. Choose Create PDF on the roster.",
-    "waiting": "Making your PDF. This page updates by itself; it usually takes a few seconds.",
+    "intro": "Your roster PDF has the members you chose with the filter, and only what you see on the roster.",
+    "none": "You haven’t asked for a roster PDF yet",
+    "noneHelp": "Choose Create PDF on the roster.",
+    "waiting": "Making your PDF",
+    "waitingHelp": "It usually takes a few seconds, and this page updates by itself.",
+    "slow": "This is taking longer than usual",
+    "slowHelp": "Try again later, or tell the club’s administrator.",
     "failed": "Your PDF couldn’t be made",
     "failedHelp": "Go back to the roster and choose Create PDF again. If it keeps failing, tell the club’s administrator.",
     "ready": "Your PDF is ready",
-    "readyAt": "Made {at}.",
+    "readyAt": "Made {at} ({zone} time).",
     "download": "Download PDF",
-    "gone": "Your PDF is no longer here. Go back to the roster and choose Create PDF again.",
+    "gone": "Your PDF is no longer here",
+    "goneHelp": "Go back to the roster and choose Create PDF again.",
     "backToRoster": "Back to the roster",
     "notStarted": "Nothing was started",
-    "notStartedHelp": "Something went wrong on the server. Try again in a moment."
+    "notStartedHelp": "Your PDF wasn’t started. Go back to the roster and choose Create PDF again.",
+    "pageTitle": "Roster PDF · {clubName}"
   }
 }
