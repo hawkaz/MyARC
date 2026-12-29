@@ -923,6 +923,8 @@
       "payer_name": "Payer name",
       "reference": "Reference",
       "recorded_by_person_id": "Recorded by ID",
+      "requested_by_person_id": "Requested by ID",
+      "method": "Method",
       "event_type": "Event type",
       "outcome": "Outcome",
       "received_at": "Received at",
