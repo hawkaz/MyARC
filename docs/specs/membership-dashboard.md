@@ -1,0 +1,61 @@
+# Membership dashboard
+
+Requirements: P1-22, P1-14
+Issue: #148
+
+## The job
+
+The board sees the club's membership at a glance on the signed-in dashboard, and chooses which of those tiles members see too.
+
+## Who uses it
+
+- The board: anyone with `membership.view` (the Administrator and Membership manager roles have it). Sees every tile.
+- Members: a signed-in person with a current term (active or grace, as `rosterCounts` counts them). Sees the tiles the board shows to members.
+- The membership manager (`membership.manage`): chooses each tile's visibility.
+- Anyone else signed in (an applicant, a lapsed member without `membership.view`) sees no membership tiles.
+
+## The model
+
+- **Tiles**, in order: `members` (member count, from `rosterCounts`), `movement` (new, renewed and lapsed this period), `history` (members by month), `officers` (today's position holders, from `currentHolders`) and `arrl` (the share of voting members who are ARRL members, from `arrlShare`).
+- **Tile visibility** is `members` or `board`, kept in the `dashboard.tiles` setting.
+- **This period** is the club's current membership year: from the first day of the `club.fiscalYearStart` month on or before today, for one year. Today is the club's date in `club.timeZone`.
+- A **counted term** has status `active`, `grace` or `lapsed`: it was a real membership. Pending and cancelled terms never count.
+- **New**: people whose first counted term starts in the period. **Renewed**: people with a counted term starting in the period who have an earlier counted term. **Lapsed**: people with a lapsed term ending in the period and no current term now. Each is a count of people.
+- **Members by month**: for each of the last 12 months, ending with this one, the people with a counted term covering the month's last day (today for this month): started on or before it and ending on or after it, or never ending.
+
+## Acceptance criteria
+
+1. The `dashboard.tiles` setting maps each of the five tiles to `members` or `board`. Its default is `members` for `members` and `officers` and `board` for the rest. A map with a missing tile or an unknown level is refused.
+2. `setDashboardTiles(tx, actor, tiles)` saves the setting (audited as `setting.update`) and throws `MembershipError` (`tiles:invalid`) for a bad map; `getDashboardTiles(tx)` returns it.
+3. `membershipPeriod(fiscalYearStart, today)` returns `{ start, end }`: with the year starting in July, 2026-12-29 gives 2026-07-01 to 2027-06-30, and 2026-03-01 gives 2025-07-01 to 2026-06-30.
+4. `membershipMovement(tx, today)` returns `{ period, new, renewed, lapsed }` as in the model. A person whose only earlier term was cancelled or pending is new, not renewed; a lapsed person who renewed later is not lapsed; another club's terms are never counted.
+5. `membershipHistory(tx, today)` returns 12 `{ month: "YYYY-MM", members }` entries, oldest first, ending with today's month, counted as in the model, for this club only.
+6. `dashboardViewerLevel(tx, personId)` returns `board` with `membership.view`, else `members` with a current term, else null; null for everyone while the membership module is off.
+7. `dashboardFor(tx, personId, today)` returns `{ level, tiles }` where `tiles` holds only the tiles the viewer may see, each with its data, in tile order; nothing is read for a tile the viewer may not see. A null level gives no tiles.
+
+## Screens and states
+
+Parts 2 and 3 fill this in: the dashboard's tiles and the tile visibility screen.
+
+## Settings
+
+- `dashboard.tiles`: `{ members, movement, history, officers, arrl }`, each `members` or `board`. Default: `members` for the member count and officers, `board` for the rest.
+
+## Out of scope
+
+- Choosing a period other than the current membership year.
+- Membership history beyond 12 months, or by membership type.
+- Financial tiles (Phase 2).
+
+## Open questions
+
+None.
+
+## Assumptions
+
+- Built in three pull requests: the setting and counting functions; the dashboard tiles; the tile visibility screen.
+- No new table: tile visibility is one setting, like `roster.visibility`, and settings are already in the full data export.
+- The board is `membership.view`, because the tiles are membership data; the membership manager sets visibility with `membership.manage`, as for the roster.
+- "This period" is the membership year from `club.fiscalYearStart`, the year terms are dated by. New and renewed use a term's start date, so a renewal paid early counts in the period it starts.
+- Members by month uses term dates, not statuses, because statuses aren't kept by date; a member in their grace period after the month's last day is not counted for that month.
+- Lapsed uses the expiry date of the lapsed term, so a term that expired just before the period and lapsed after its grace period started counts in the period it expired.

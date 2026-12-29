@@ -336,7 +336,8 @@
     "memberImport": "Import members",
     "roster": "Roster",
     "rosterVisibility": "Roster visibility",
-    "rosterPrivacy": "Roster privacy"
+    "rosterPrivacy": "Roster privacy",
+    "recordPayment": "Record a payment"
   },
   "rosterVisibility": {
     "title": "Roster visibility",
@@ -964,6 +965,8 @@
       "membership_term_id": "Term ID",
       "days_before": "Days before expiry",
       "sent_at": "Sent at",
+      "expires_on": "Expires on",
+      "used_at": "Used at",
       "from_applicant": "From the applicant",
       "file_name": "File name",
       "header": "Column names",
@@ -1916,5 +1919,56 @@
       "phone": "Phone",
       "address": "Address"
     }
+  },
+  "manualPayment": {
+    "title": "Record a payment",
+    "intro": "Record a payment made by Zelle, cash or check. It moves the application or renewal on, as a card payment does.",
+    "fields": {
+      "purpose": "What it's for",
+      "purposeHelp": "An application waiting for payment, or a member's renewal.",
+      "purposePlaceholder": "Choose an application or renewal",
+      "method": "How it was paid",
+      "payerName": "Paid by",
+      "payerNameHelp": "The name on the check or Zelle payment, or of the person who paid cash.",
+      "reference": "Reference",
+      "referenceHelp": "The check number or Zelle confirmation. Not needed for cash.",
+      "paidOn": "Date paid",
+      "amount": "Amount",
+      "amountHelp": "In dollars, such as 25 or 25.00."
+    },
+    "methods": {
+      "check": "Check",
+      "cash": "Cash",
+      "zelle": "Zelle"
+    },
+    "applicationOption": "Application: {name}, {type}, {due} due",
+    "renewalOption": "Renewal: {name}, {type}, expires {date}",
+    "record": "Record payment",
+    "recording": "Recording…",
+    "invalid": "The payment wasn't recorded",
+    "invalidFix": "Fix these and record it again:",
+    "errors": {
+      "purpose": "Choose an application waiting for payment or a renewal that is due",
+      "method": "Choose how it was paid",
+      "payerName": "Enter who paid, up to 200 characters",
+      "reference": "Enter the check number or Zelle confirmation, up to 100 characters",
+      "paidOn": "Enter the date it was paid, not after today and not before 2000",
+      "amountCents": "Enter an amount in dollars from $0.01 to $100,000, such as 25.00",
+      "form": "Reload the page and try again"
+    },
+    "notRecorded": "The payment wasn't recorded",
+    "forbidden": "You no longer have permission to record payments.",
+    "failed": "The payment wasn't saved. Try again, and if it keeps failing, tell your club's administrator.",
+    "recorded": "Recorded {amount} {method, select, cash {in cash} zelle {by Zelle} other {by check}} from {name}",
+    "duplicate": "This payment was already recorded, so nothing new was recorded",
+    "effects": {
+      "approved": "The application is approved and the membership has started.",
+      "waitingForApproval": "The application is paid and waits for approval.",
+      "waitingForPayment": "The application still has an amount due.",
+      "renewed": "The membership is renewed.",
+      "notRenewed": "The payments so far don't cover the renewal yet, so the membership isn't renewed."
+    },
+    "emptyTitle": "Nothing to record a payment for",
+    "empty": "Applications appear here while they wait for payment, and members while their renewal is due. Nothing is waiting now."
   }
 }

@@ -170,3 +170,20 @@ export {
 
 // The roster export to CSV and PDF (P1-19, docs/specs/roster-export.md).
 export { rosterCsv } from "./roster-export.ts";
+
+// The membership dashboard's numbers and who sees each tile (P1-22, docs/specs/membership-dashboard.md).
+export {
+  dashboardFor,
+  dashboardViewerLevel,
+  getDashboardTiles,
+  membershipHistory,
+  membershipMovement,
+  membershipPeriod,
+  setDashboardTiles,
+  type Dashboard,
+  type DashboardTileData,
+  type DashboardTiles,
+  type MembershipMovement,
+  type MembershipPeriod,
+  type MonthCount,
+} from "./dashboard.ts";
