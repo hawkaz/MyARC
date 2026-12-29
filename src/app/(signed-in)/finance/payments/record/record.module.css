@@ -1,0 +1,5 @@
+/* The recording screen (P1-08): running text kept to a readable width. */
+.intro {
+  margin: 0;
+  max-width: var(--measure);
+}
