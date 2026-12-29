@@ -97,6 +97,8 @@ export async function renewTerm(tx: ClubTransaction, actor: string, termId: stri
       const { rows: created } = await sp.execute<{ price_cents: number }>(sql`select price_cents from membership_term where club_id = ${clubId} and id = ${id}`);
       if (paidCents < created[0]!.price_cents) throw new ShortPayment();
       if (term.status === "grace") await setMembershipTermStatus(sp, actor, termId, "active");
+      // The term's one-click renewal links are used up with the renewal (docs/specs/renewal-links.md).
+      await sp.execute(sql`update renewal_link set used_at = now() where club_id = ${clubId} and membership_term_id = ${termId} and used_at is null`);
       return id;
     });
   } catch (error) {

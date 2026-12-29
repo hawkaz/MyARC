@@ -192,6 +192,29 @@ export const renewalNotice = pgTable(
   ],
 );
 
+/**
+ * A one-click renewal link for one term (P1-12, docs/specs/renewal-links.md). Only the token's
+ * SHA-256 hash is stored; the link works until expires_on and is used up when the term is renewed.
+ */
+export const renewalLink = pgTable(
+  "renewal_link",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    clubId: clubIdColumn().default(sql.raw(CURRENT_CLUB_ID)),
+    membershipTermId: uuid("membership_term_id").notNull(),
+    tokenHash: text("token_hash").notNull(),
+    expiresOn: date("expires_on").notNull(),
+    usedAt: timestamp("used_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    unique("renewal_link_token_hash_unique").on(t.tokenHash),
+    index("renewal_link_term_idx").on(t.clubId, t.membershipTermId),
+    foreignKey({ name: "renewal_link_term_fk", columns: [t.clubId, t.membershipTermId], foreignColumns: [membershipTerm.clubId, membershipTerm.id] }),
+    clubPolicy(),
+  ],
+);
+
 /** FCC operator class codes, as in fcc_license: Technician, General, Amateur Extra, Advanced, Novice, Technician Plus. */
 export const LICENSE_CLASSES = ["T", "G", "E", "A", "N", "P"] as const;
 
