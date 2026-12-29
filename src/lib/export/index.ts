@@ -43,6 +43,7 @@ export const EXPORT_TABLES: readonly PgTable[] = [
   schema.refund,
   schema.payout,
   schema.paymentEvent,
+  schema.manualPayment,
 ];
 
 /** Left out: fcc_license, public FCC data shared by every club and not the club's own. Sign-in tables: they hold session tokens, OAuth tokens, passwords and keys, or wrong-code attempts that expire in 15 minutes. */

@@ -48,7 +48,7 @@ export async function downloadFile(url: string, dest: string): Promise<void> {
   const etag = response.headers.get("etag");
   const validator = etag && !etag.startsWith("W/") ? etag : (response.headers.get("last-modified") ?? "");
   await writeFile(infoPath, JSON.stringify({ url, validator } satisfies PartInfo));
-  // Each chunk is written before the next is read, so a break keeps every byte received for the next try.
+  // Each chunk is written before the next is read, so a break keeps every byte read so far for the next try.
   const out = await open(part, appending ? "a" : "w");
   try {
     for await (const chunk of response.body) await out.write(chunk);
