@@ -103,7 +103,7 @@
 }
 
 /* Disclosure (with .ma-sort for the inherited font): a quiet button that shows detail one level down; the chevron turns when it is open. */
-.ma-disclosure-trigger { display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--control-height); padding: 0; border: 0; background: none; color: var(--brand); font-weight: 600; cursor: pointer; }
+.ma-disclosure-trigger { display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--control-height); padding: 0 var(--space-1); border: 0; background: none; color: var(--brand); font-weight: 600; cursor: pointer; }
 .ma-disclosure-trigger[data-focus-visible] { outline: 3px solid var(--focus-ring); outline-offset: 2px; border-radius: var(--radius-sm); }
 .ma-disclosure-icon { width: var(--icon-md); height: var(--icon-md); flex: none; }
 .ma-disclosure[data-expanded] .ma-disclosure-icon { transform: rotate(180deg); }
