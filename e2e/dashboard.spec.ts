@@ -86,6 +86,7 @@ for (const colorScheme of ["light", "dark"] as const) {
       await signIn(page, await addMember(clubId, undefined, "Applicant Sample"));
       await expect(page.getByRole("heading", { level: 2, name: messages.dashboard.emptyTitle })).toBeVisible();
       expect((await tileHeadings(page)).filter((heading) => titles.includes(heading))).toEqual([]);
+      await expectAccessible(page);
     });
   });
 }

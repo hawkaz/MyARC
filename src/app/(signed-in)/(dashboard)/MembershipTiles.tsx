@@ -15,8 +15,13 @@ const monthName = (month: string, style: "long" | "short" | "narrow") =>
 
 // The membership tiles the viewer may see (P1-22, docs/specs/membership-dashboard.md), in tile order. Month
 // names are formatted in UTC because a month here is a calendar value, as formatCalendarDate does for dates.
-export async function MembershipTiles({ tiles, canManagePositions }: { tiles: DashboardTileData[]; canManagePositions: boolean }) {
+export async function MembershipTiles(props: { tiles: DashboardTileData[]; canManagePositions: boolean }) {
   const t = await getTranslations("dashboard.tiles");
+  return <TileCards {...props} t={t} />;
+}
+
+/** The tiles' cards, given the dashboard.tiles messages; separate from MembershipTiles so a unit test can render it. */
+export function TileCards({ tiles, canManagePositions, t }: { tiles: DashboardTileData[]; canManagePositions: boolean; t: Translate }) {
   return tiles.map((data) => {
     const id = `tile-${data.tile}`;
     const head = (title: string) => (
@@ -100,7 +105,7 @@ export async function MembershipTiles({ tiles, canManagePositions }: { tiles: Da
   });
 }
 
-type Translate = Awaited<ReturnType<typeof getTranslations<"dashboard.tiles">>>;
+export type Translate = Awaited<ReturnType<typeof getTranslations<"dashboard.tiles">>>;
 
 // A bar per month, hidden from screen readers: the sentence and the table below say the same.
 function History({ history, t }: { history: MonthCount[]; t: Translate }) {
