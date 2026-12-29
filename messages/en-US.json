@@ -331,6 +331,7 @@
     "applicationFields": "Application questions",
     "approvals": "Approvals",
     "membershipTypes": "Membership types",
+    "renewals": "Renewals",
     "payments": "Payments",
     "memberImport": "Import members",
     "roster": "Roster",
@@ -1304,6 +1305,37 @@
     "failedChange": "The question couldn't be changed.",
     "remove": "Remove",
     "noTypesLink": "Go to membership types"
+  },
+  "renewalSettings": {
+    "title": "Renewals",
+    "intro": "Members get a reminder email before their term expires and keep good standing through the grace period. After that their membership lapses and they get the lapse notice. Reminders stop as soon as a member renews.",
+    "reminderDays": "Reminder days",
+    "reminderDaysHelp": "Days before the expiry date to send a reminder, separated by commas, such as 30, 14, 3. Up to 6, each from 1 to 365.",
+    "graceDays": "Grace period in days",
+    "graceDaysHelp": "Days after the expiry date that a member keeps good standing before their membership lapses. Enter 0 to lapse a membership the day after its expiry date.",
+    "lapseNotice": "Lapse notice",
+    "lapseNoticeHelp": "Your text in the email a member gets when their membership lapses, such as how to rejoin. Up to 2,000 characters.",
+    "save": "Save renewal settings",
+    "saving": "Saving…",
+    "saved": "Renewal settings saved",
+    "savedNext": "The next daily run, each morning at 9:05, uses them.",
+    "invalid": "The renewal settings weren't saved",
+    "invalidFix": "Fix these and save again:",
+    "failed": "Nothing was changed. Try again in a moment.",
+    "forbidden": "Nothing was changed: you no longer have permission to change membership settings.",
+    "errors": {
+      "reminderDays": {
+        "required": "Enter at least one reminder day, such as 30.",
+        "outOfRange": "Enter reminder days as whole numbers from 1 to 365, separated by commas.",
+        "tooMany": "Enter up to 6 reminder days."
+      },
+      "graceDays": {
+        "outOfRange": "Enter a grace period from 0 to 365 days."
+      },
+      "lapseNotice": {
+        "tooLong": "Shorten the lapse notice to 2,000 characters."
+      }
+    }
   },
   "paymentSettings": {
     "title": "Payments",
