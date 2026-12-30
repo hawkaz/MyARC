@@ -40,6 +40,7 @@ export async function SignedInShell({ current, children, allowWeak }: { current:
     approvals: tNav("approvals"),
     memberImport: tNav("memberImport"),
     payments: tNav("payments"),
+    paymentList: tNav("paymentList"),
     recordPayment: tNav("recordPayment"),
     roster: tNav("roster"),
     rosterVisibility: tNav("rosterVisibility"),

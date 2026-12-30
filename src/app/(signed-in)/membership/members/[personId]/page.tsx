@@ -4,15 +4,17 @@ import type { ReactNode } from "react";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { withClub } from "@/db";
-import { formatCalendarDate, formatDateTime } from "@/lib/format";
+import { formatCalendarDate, formatDate, formatDateTime } from "@/lib/format";
+import { LIST_LIMIT } from "@/lib/payments/refunds";
 import { getSetting } from "@/lib/settings";
 import { Alert, type StatusTone } from "@/ui";
 import { SaveResult } from "../../../admin/SaveResult";
 import { SignedInShell } from "../../../SignedInShell";
 import { viewer } from "../../../viewer";
+import { paymentWords } from "../../../finance/payments/words";
 import { memberLabels } from "../labels";
 import { loadMember } from "../load";
-import { HouseholdTable, TermsTable } from "../MemberTables";
+import { HouseholdTable, MemberPaymentsTable, TermsTable } from "../MemberTables";
 import styles from "../members.module.css";
 
 export const dynamic = "force-dynamic";
@@ -39,7 +41,8 @@ export default async function MemberPage({ params, searchParams }: { params: Pro
   const t = await getTranslations("members");
   const labels = await memberLabels();
   const timeZone = await getSetting(clubId, "club.timeZone");
-  const { name, record, terms, household, canManage, contact } = data;
+  const { name, record, terms, household, canManage, contact, payments } = data;
+  const words = await paymentWords();
   const date = (value: string | null, empty: string) => (value ? formatCalendarDate(value) : empty);
   const callSign = record.callSign && <span className="ma-callsign">{record.callSign}</span>;
   const details: [string, ReactNode][] = [
@@ -134,6 +137,21 @@ export default async function MemberPage({ params, searchParams }: { params: Pro
           ) : (
             <p>{t("noHousehold")}</p>
           )}
+        </section>
+        <section className={styles.section} aria-labelledby="payments">
+          <h2 id="payments" className="ma-title-2">
+            {t("payments")}
+          </h2>
+          {payments.length > LIST_LIMIT && <p>{t("morePayments", { count: LIST_LIMIT })}</p>}
+          <MemberPaymentsTable
+            rows={payments.slice(0, LIST_LIMIT).map((p) => ({
+              id: p.id,
+              date: formatDate(p.paidAt, { timeZone }),
+              method: words.provider(p.provider),
+              gross: words.money(p.grossCents, p.currency),
+              ...words.status(p),
+            }))}
+          />
         </section>
       </div>
     </SignedInShell>
