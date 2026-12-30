@@ -4,7 +4,7 @@ import { withClub } from "../../db/index.ts";
 import { scheduleClubJob, type JobHandler, type RetryPolicy } from "../../lib/jobs/index.ts";
 import { deleteExpiredConsentRequests } from "../../lib/membership/youth.ts";
 
-export const YOUTH_CONSENT_JOB = "youthConsent.expire";
+export const YOUTH_CONSENT_JOB = "youth-consent.expire";
 export const YOUTH_CONSENT_RETRY: RetryPolicy = { limit: 3, delaySeconds: 15 * 60 };
 /** Daily at 03:40 UTC, away from the backup and the morning emails. */
 export const YOUTH_CONSENT_CRON = "40 3 * * *";
