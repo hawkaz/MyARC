@@ -10,19 +10,27 @@ import { listPayments } from "@/lib/payments/refunds";
  */
 export async function loadMember(tx: ClubTransaction, clubId: string, viewerId: string, personId: string) {
   if (!(await can(tx, viewerId, "membership.view"))) return null;
+  const [canManage, seesContact] = await Promise.all([
+    can(tx, viewerId, "membership.manage"),
+    // Contact details follow the roster's rule: only viewers who see every roster field see them here.
+    can(tx, viewerId, "directory.viewAll"),
+  ]);
+  const details = await loadMemberDetails(tx, clubId, personId, seesContact);
+  return details && { ...details, canManage };
+}
+
+/**
+ * One person's name, record, terms, household and payments, with contact details when asked for:
+ * no permission check, so callers decide who may see whom (the member page, or a member's own My membership page).
+ */
+export async function loadMemberDetails(tx: ClubTransaction, clubId: string, personId: string, seesContact: boolean) {
   const record = await getMemberRecord(tx, personId);
   if (!record) return null;
   const [found] = await tx
     .select({ name: person.name, email: person.email, phone: person.phone, address: person.address })
     .from(person)
     .where(and(eq(person.clubId, clubId), eq(person.id, personId)));
-  const [terms, types, canManage, seesContact] = await Promise.all([
-    listMembershipTerms(tx, personId),
-    listMembershipTypes(tx, { includeRetired: true }),
-    can(tx, viewerId, "membership.manage"),
-    // Contact details follow the roster's rule: only viewers who see every roster field see them here.
-    can(tx, viewerId, "directory.viewAll"),
-  ]);
+  const [terms, types] = await Promise.all([listMembershipTerms(tx, personId), listMembershipTypes(tx, { includeRetired: true })]);
   const contact = seesContact ? { email: found!.email, phone: found!.phone, address: found!.address, hidden: (await getRosterPreference(tx, personId))! } : null;
   const [membership] = await tx
     .select({ householdId: householdMember.householdId })
@@ -43,7 +51,6 @@ export async function loadMember(tx: ClubTransaction, clubId: string, viewerId: 
     name: found!.name,
     record,
     contact,
-    canManage,
     terms: terms.map((term) => ({ ...term, typeName: typeName(term.membershipTypeId) })),
     household: household && { typeName: typeName(household.membershipTypeId), members },
     // The member's own payments and whether each was refunded (P1-09, docs/specs/refunds.md).

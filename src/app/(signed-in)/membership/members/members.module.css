@@ -83,3 +83,8 @@
   display: block;
   white-space: normal;
 }
+
+/* Running text on My membership stays within a readable line length. */
+.measure {
+  max-width: var(--measure);
+}

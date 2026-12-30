@@ -1,4 +1,4 @@
-import { CalendarClock, ClipboardList, FileUp, Inbox, CreditCard, HandCoins, ReceiptText, DatabaseBackup, Download, History, House, IdCard, Info, KeyRound, ListChecks, Mail, Palette, Settings, ShieldCheck, ShieldUser, UsersRound, Contact, Eye, EyeOff, LayoutDashboard } from "lucide-react";
+import { CalendarClock, ClipboardList, FileUp, Inbox, CreditCard, HandCoins, ReceiptText, DatabaseBackup, Download, History, House, IdCard, Info, KeyRound, ListChecks, Mail, Palette, Settings, ShieldCheck, ShieldUser, UsersRound, Contact, Eye, EyeOff, LayoutDashboard, BadgeCheck } from "lucide-react";
 import { defineModule, definePermissions, ModuleError, type ModuleDefinition } from "./define.ts";
 
 /**
@@ -42,6 +42,8 @@ export const builtinModules = [
     key: "membership",
     permissions: definePermissions("membership", ["view", "manage", "approve"]),
     menu: [
+      // Every signed-in person sees their own membership (docs/specs/my-membership.md).
+      { href: "/membership/me", label: "myMembership", icon: BadgeCheck },
       { href: "/admin/membership/types", label: "membershipTypes", icon: IdCard, group: "officers", permission: "membership.manage" },
       { href: "/admin/membership/renewals", label: "renewals", icon: CalendarClock, group: "officers", permission: "membership.manage" },
       { href: "/admin/application-fields", label: "applicationFields", icon: ClipboardList, group: "officers", permission: "membership.manage" },
