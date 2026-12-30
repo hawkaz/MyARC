@@ -34,10 +34,15 @@ A signed-in member sees their terms, household, roster privacy choices and payme
 9. Part 2: `/membership/me` (menu: My membership, for everyone signed in while the membership module is on) shows the signed-in person's own record: license and ARRL, contact details (email, phone and address, each with "Hidden from other members" when they hide it), terms, household and payments, the same sections as the member page, and a Roster privacy section saying what they hide, with a link to `/account/roster` (only while the directory module is on). It reads only the signed-in person's data: no address or form value chooses whose record it shows, and the page's HTML holds no other member's details beyond their household's names. With the membership module off it answers not found.
 10. An end-to-end test signs in as a primary member with a term, a spouse, a payment and a hidden email, reaches the page from the menu, sees each section, and finds another member's phone, address and name nowhere in the page; another signs in as someone with no terms and sees the empty states. Both pass the axe WCAG 2.2 AA checks on phone and desktop, light and dark.
 
+11. Part 3: My membership has a "Change my details" button and, for a primary member, a "Change details for <name>" link per other current household member. `/membership/me/edit` (with `?person=<id>` for a household member) shows Name, Phone, Address and Call sign filled from what is stored, says which details the membership manager checks first (and says so on each such field), and lists that person's changes waiting for review. It answers not found for anyone not in `selfServicePeople` of the signed-in person, and with the membership module off.
+12. Saving calls `changeOwnDetails` for the signed-in person, so a forged person ID changes nothing and comes back to the member's own form saying nothing was saved. Success returns to My membership with a message naming what was saved and what was sent for review, and My membership lists changes waiting for the membership manager (with the person's name when it is a household member's). A refused value shows an error summary linking to the field and the field's error, says nothing was changed, and starts the form again from what is stored: no detail is put in the page's address.
+13. End-to-end tests: a member saves a phone at once and sends a new name for review (checked in the database); a primary member changes their spouse's phone, and the spouse gets not found on the primary's form; a forged person ID and a refused call sign change and queue nothing. Both screens pass the axe WCAG 2.2 AA checks on phone and desktop, light and dark.
+
 ## Screens and states
 
 - **My membership** (`/membership/me`): heading, one sentence naming the person, then the member page's sections (License and ARRL, Contact, Terms, Household, Payments) and Roster privacy. Empty states as on the member page ("No terms yet", "Not in a household", no payments) and "You don't hide anything". Error: an alert with a retry. No loading file, as on the member page, so the not-found answer keeps its status.
-- Parts 3 and 4 add the edit page for oneself and one's household, and the manager's queue with the reviewed-details setting.
+- **Change my details** (`/membership/me/edit`): heading (naming the household member when it isn't the member), what is reviewed, waiting changes, four fields, Cancel and Save details. Error: a danger alert with the field's link. Success: back on My membership with a success alert. No loading file, so not found keeps its status.
+- Part 4 adds the manager's queue with the reviewed-details setting.
 
 ## Settings
 
@@ -67,4 +72,5 @@ None.
 - The error page draws no menu, as the dashboard's doesn't: the menu reads the database too, which may be what failed.
 - Payment dates keep the member page's long format ("March 1, 2026"), as on the payment list, so the two pages agree.
 - The module-off case isn't covered end to end: switching the membership module off is club-wide and would disturb other specs; the page checks `isModuleOn` like the roster privacy page.
+- The edit form is a plain server form; after a refused save it starts again from what is stored, as the member edit page does for phone and address, since every detail here is personal.
 - `changeOwnDetails` takes the details as the member typed them; the caller passes only the details on its form.

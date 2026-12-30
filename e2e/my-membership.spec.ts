@@ -78,7 +78,7 @@ for (const colorScheme of ["light", "dark"] as const) {
       await expect(page.getByRole("heading", { level: 1, name: m.title })).toBeVisible();
       await expect(page).toHaveURL(/\/membership\/me$/);
       await expect(page.getByRole("region", { name: members.terms }).getByText(members.statuses.active)).toBeVisible();
-      const household = page.getByRole("region", { name: members.household });
+      const household = page.getByRole("region", { name: members.household, exact: true });
       await expect(household.getByText(`Sam Own ${label}`)).toBeVisible();
       await expect(household.getByText(members.primary)).toBeVisible();
       const contact = page.getByRole("region", { name: members.contact });
@@ -102,7 +102,7 @@ test("someone with no terms or household sees the empty states", async ({ page }
   await signIn(page, await addMember(clubId, undefined, "Nell New Applicant"));
   await page.goto("/membership/me");
   await expect(page.getByText(m.noTerms)).toBeVisible();
-  await expect(page.getByRole("region", { name: members.household }).getByText(members.noHousehold)).toBeVisible();
+  await expect(page.getByRole("region", { name: members.household, exact: true }).getByText(members.noHousehold)).toBeVisible();
   await expect(page.getByText(m.noPayments)).toBeVisible();
   await expect(page.getByText(m.nothingHidden)).toBeVisible();
   await expectAccessible(page);
