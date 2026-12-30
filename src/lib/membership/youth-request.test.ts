@@ -11,6 +11,7 @@ import { generateMasterKey } from "@/lib/secrets";
 import { setSetting } from "@/lib/settings";
 import { createMembershipType } from ".";
 import { hashLinkToken } from "./link-token.ts";
+import { createConsentRequest } from "./youth.ts";
 
 // The queue is replaced: each test sees the emails it would have sent. Sample data only.
 const email = vi.hoisted(() => ({ sent: [] as { to: string | string[]; template: string; values?: Record<string, string> }[], configured: true }));
@@ -26,7 +27,7 @@ vi.mock("@/lib/email", async (original) => {
   };
 });
 
-const { askGuardianConsent } = await import("./youth-request.ts");
+const { askGuardianConsent, confirmConsent, openConsent } = await import("./youth-request.ts");
 const { submitJoinApplication } = await import("./join.ts");
 
 const clubId = randomUUID();
@@ -49,6 +50,8 @@ beforeAll(async () => {
   await migrate();
   await inClub((tx) => tx.insert(club).values({ id: clubId, name: "Sample Radio Club" }));
   await setSetting(clubId, "club.address", "https://club.example.org");
+  // The queue is mocked; confirming consent checks only that a transport is chosen.
+  await setSetting(clubId, "email.transport", "smtp");
   typeId = await inClub((tx) =>
     createMembershipType(tx, "system", { name: "Individual", priceCents: 0, termMonths: 12, renewalModel: "anniversary", proration: "none", votes: true, eligibilityNotes: "", householdAllowed: false }),
   );
@@ -114,5 +117,59 @@ describe("submitJoinApplication with youth membership on", () => {
   it("asks no date of birth with youth membership off", async () => {
     await setSetting(clubId, "membership.youth", false);
     expect((await apply()).id).toBeTruthy();
+  });
+});
+
+describe("consent from the link", () => {
+  const newRequest = () => inClub((tx) => createConsentRequest(tx, { dateOfBirth: born(10), ...guardian }));
+  const apply = (consentToken: string) => submitJoinApplication(clubId, { membershipTypeId: typeId, name: "Kim Sample", email: "sam@example.org", consentToken });
+
+  it("opens a working link only while youth membership is on", async () => {
+    const { id, token } = await newRequest();
+    expect(await openConsent(clubId, token)).toMatchObject({ id, consentedAt: null });
+    expect(await openConsent(clubId, "not a token")).toBeNull();
+    await setSetting(clubId, "membership.youth", false);
+    expect(await openConsent(clubId, token)).toBeNull();
+    expect(await confirmConsent(clubId, token)).toBeNull();
+  });
+
+  it("records consent and emails the guardian a confirmation once", async () => {
+    const { token } = await newRequest();
+    const given = await confirmConsent(clubId, token);
+    expect(given).toMatchObject({ consentedAt: expect.any(Date) });
+    expect(email.sent).toMatchObject([{ to: "sam@example.org", template: "youthConsentGiven", values: { guardianName: "Sam Sample", days: "30" } }]);
+    expect(renderEmail("youthConsentGiven", email.sent[0]!.values).text).toContain("withdraw it");
+    await confirmConsent(clubId, token);
+    expect(email.sent).toHaveLength(1);
+  });
+
+  it("records nothing when the club has no email set up, so the confirmation can't be skipped", async () => {
+    const other = await newRequest();
+    await setSetting(clubId, "email.transport", "none");
+    try {
+      expect(await confirmConsent(clubId, other.token)).toBe("noEmail");
+      expect((await openConsent(clubId, other.token))?.consentedAt).toBeNull();
+    } finally {
+      await setSetting(clubId, "email.transport", "smtp");
+    }
+  });
+
+  it("sends one confirmation for two presses at once", async () => {
+    const { token } = await newRequest();
+    await Promise.all([confirmConsent(clubId, token), confirmConsent(clubId, token)]);
+    expect(email.sent.filter((sent) => sent.template === "youthConsentGiven")).toHaveLength(1);
+  });
+
+  it("sends the application with the consent and uses the link up", async () => {
+    const { id: consentId, token } = await newRequest();
+    await expect(apply(token)).rejects.toMatchObject({ field: "consent", code: "notFound" });
+    await confirmConsent(clubId, token);
+    const { id } = await apply(token);
+    const [row] = await inClub((tx) => tx.select().from(application).where(eq(application.id, id)));
+    expect(row).toMatchObject({ youthConsentId: consentId, status: "waiting_for_approval" });
+    const [consent] = await inClub((tx) => tx.select().from(youthConsent).where(eq(youthConsent.id, consentId)));
+    expect(consent!.usedAt).toBeInstanceOf(Date);
+    expect(await openConsent(clubId, token)).toBeNull();
+    await expect(apply(token)).rejects.toMatchObject({ field: "consent", code: "notFound" });
   });
 });

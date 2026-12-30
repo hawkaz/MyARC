@@ -138,6 +138,34 @@
     "passkeyFailedTitle": "Your passkey couldn't be used",
     "passkeyFailedBody": "It may have been removed, or the connection failed. Send a code to sign in instead."
   },
+  "youthConsent": {
+    "pageTitle": "Parental consent · {clubName}",
+    "title": "Consent for your child's application",
+    "intro": "Hello {guardianName}. Someone under 13 has started an application to join {clubName} and gave your name and email address as their parent or guardian. Read what the club collects, then give your consent if you agree.",
+    "collectedTitle": "What the club collects",
+    "collectedNow": "So far the club has only the child's date of birth, which shows they are under 13, and your name and email address. It collected these only to ask for your consent.",
+    "collectedNext": "If you give consent, the application asks for the child's name, an email address, their call sign and license details if they have a license, any household members the membership covers, and the club's own questions.",
+    "useTitle": "How the club uses it",
+    "use": "{clubName} uses this information only to decide on the application and to run the membership. It doesn't sell it. It shares it only with the club's members as its roster settings allow, and with the services it uses to send email and take payments.",
+    "rightsTitle": "Your choices",
+    "rights": "If you don't give consent within 7 days of the request, the club deletes the date of birth and your details. Whatever you decide, you can contact {clubName} at any time to see what it holds about your child, to withdraw consent, or to have the information deleted.",
+    "contact": "Contact {clubName}:",
+    "confirm": "I'm this child's parent or legal guardian, and I give my consent for {clubName} to collect and use their information as described above.",
+    "give": "Give consent",
+    "giving": "Giving consent…",
+    "unticked": "Tick the box to confirm you're the child's parent or guardian and give consent.",
+    "failed": "This link no longer works: it may have run out or been used for an application. Consent wasn't recorded.",
+    "reload": "Load this page again",
+    "network": "Consent couldn't be recorded. Check your connection and try again.",
+    "noEmail": "The club can't send email right now, so it can't confirm your consent and nothing was recorded. Try again later, or contact the club.",
+    "given": "Consent given",
+    "givenText": "Thank you. The club has recorded your consent, and we've emailed you a confirmation. Fill in the rest of the application below, with your child if you like.",
+    "closed": "The club isn't taking applications online right now. Ask a club officer how to join.",
+    "refusedTitle": "This link can't be used",
+    "refusedText": "It may have run out, been used already for an application, or been copied wrongly from the email.",
+    "refusedNext": "To apply, start again from the join page, or contact {clubName}.",
+    "startAgain": "Go to the join page"
+  },
   "youthJoin": {
     "ageTitle": "Your date of birth",
     "ageIntro": "The club asks everyone applying for their date of birth before anything else.",
@@ -212,7 +240,8 @@
       "closed": "The club isn't taking applications online right now. Nothing was sent.",
       "network": "Your application couldn't be sent. Check your connection and send it again: your answers are still here.",
       "retired": "That membership type is no longer offered. Load this page again to see the types on offer: nothing was sent.",
-      "changed": "The club changed this form since you opened it. Load this page again to see it as it is now: nothing was sent."
+      "changed": "The club changed this form since you opened it. Load this page again to see it as it is now: nothing was sent.",
+      "consent": "This consent link no longer works, so nothing was sent. Load this page again to see why."
     },
     "type": "Membership type",
     "typeDetails": "{price}. {term}.",
@@ -310,6 +339,10 @@
       "subject": "{clubName} needs your consent for a membership application",
       "body": "Hello {guardianName},\n\nSomeone under 13 has started an application to join {clubName}, an amateur radio club, and gave your name and this email address as their parent or guardian. The club needs your consent before it collects anything else about them.\n\nSo far the club has only the child's date of birth, which shows they are under 13, and your name and email address. It collected these only to ask for your consent.\n\nIf you give consent, the application asks for the child's name, an email address, their call sign and license details if they have a license, any household members the membership covers, and the club's own questions. The club uses these only to decide on the application and to run the membership. It doesn't sell them. It shares them only with the club's members as its roster settings allow, and with the services it uses to send email and take payments.\n\nRead more and give consent here within {days} days:\n{consentUrl}\n\nIf you don't give consent within {days} days, the club deletes the date of birth and your details. Whatever you decide, you can contact {clubName} at {contact} at any time to see what it holds about your child, to withdraw consent, or to have the information deleted.\n\nIf you don't know about this application, you can ignore this email."
     },
+    "youthConsentGiven": {
+      "subject": "You gave consent for an application to {clubName}",
+      "body": "Hello {guardianName},\n\nThank you. You gave consent for your child to apply for membership of {clubName}, and the club has recorded it with your name and the date.\n\nThe rest of the application opens from the same link for {days} days:\n{consentUrl}\n\nIf you didn't give this consent, or you want to withdraw it, contact {clubName} at {contact}. You can also ask the club at any time to show you what it holds about your child, or to delete it."
+    },
     "applicationReceived": {
       "subject": "Your application to {clubName}",
       "body": "Hello {name},\n\nThank you for applying for membership of {clubName}. We have your application.\n\nSee where it stands, and answer any questions from the club, on your application's page:\n{statusUrl}\n\nKeep this email: the link is how you get back to that page."
@@ -341,6 +374,14 @@
     "applicationRejected": {
       "subject": "Your application to {clubName}",
       "body": "Hello {name},\n\n{clubName} has decided on your membership application. Read the decision on your application's page:\n{statusUrl}"
+    },
+    "paymentReceived": {
+      "subject": "Payment received by {clubName}",
+      "body": "{clubName} received a payment:\n\n{details}\n\nSee it in the payment list:\n{listUrl}\n\nTo get one summary a day instead of an email per payment, choose here:\n{choiceUrl}"
+    },
+    "paymentSummary": {
+      "subject": "Payments received by {clubName} on {date}",
+      "body": "{clubName} received {count, plural, one {# payment} other {# payments}} on {date}, {total} in all:\n\n{lines}\n\nSee them in the payment list:\n{listUrl}\n\nTo get an email per payment instead of this summary, choose here:\n{choiceUrl}"
     }
   },
   "permissions": {
@@ -760,7 +801,9 @@
       "fccLicenseCheck": "Check members' FCC licenses",
       "paypalPayouts": "Read PayPal payouts",
       "renewals": "Send renewal reminders and lapse members",
-      "rosterPdf": "Make a roster PDF"
+      "rosterPdf": "Make a roster PDF",
+      "paymentNotices": "Email officers about payments",
+      "paymentSummary": "Email the daily payment summary"
     },
     "empty": "No jobs yet. Jobs appear here when the club sends email or makes a backup.",
     "emptyFiltered": "No jobs in this state. Choose All states to see every job.",
@@ -2415,5 +2458,10 @@
     "failed": "The processor refused the refund or couldn't be reached. Nothing was refunded. Try again, or check the payment in the processor's dashboard.",
     "notFound": "This payment isn't in the club's records. Go back to the payment list and choose the payment again.",
     "error": "The refund couldn't be saved. Check the payment list before trying again: if the payment was refunded through a processor, the processor may already have it."
+  },
+  "paymentNotice": {
+    "line": "{amount} from {payer} for {purpose, select, application {a membership application} renewal {a membership renewal} other {something else}}, paid by {method, select, stripe {Stripe} square {Square} paypal {PayPal} zelle {Zelle} cash {cash} check {check} other {{method}}} on {paidOn}",
+    "unknownPayer": "a payer MyARC doesn't know",
+    "totalSeparator": " and "
   }
 }
