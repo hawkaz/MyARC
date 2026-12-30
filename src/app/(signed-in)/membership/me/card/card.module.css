@@ -1,0 +1,82 @@
+/* The digital membership card: a band with the club's name, then the member's name and details. Tokens only. */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.page p {
+  margin: 0;
+}
+
+.measure {
+  max-width: var(--measure);
+}
+
+/* A card: surface-raised with a 1px line border, no shadow (design system README). */
+.card {
+  max-width: 28rem;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface-raised);
+}
+
+.band,
+.brandBand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+}
+
+.band {
+  background: var(--header);
+  color: var(--on-header);
+}
+
+.brandBand {
+  background: var(--brand);
+  color: var(--on-brand);
+}
+
+.logo {
+  flex: none;
+  width: var(--icon-lg);
+  height: var(--icon-lg);
+  object-fit: contain;
+}
+
+.page .club {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.body {
+  padding: var(--space-5);
+}
+
+/* Each detail is its label then its value: stacked on a narrow screen or with enlarged text, side by side once there is room. */
+.facts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-bottom: 0;
+}
+
+.fact {
+  display: flex;
+  flex-direction: column;
+}
+
+@media (min-width: 40em) {
+  .fact {
+    display: grid;
+    grid-template-columns: 9em 1fr;
+    gap: var(--space-4);
+  }
+}
+
+.wrap {
+  overflow-wrap: anywhere;
+}

@@ -72,6 +72,11 @@ export default async function MyMembershipPage({ searchParams }: { searchParams:
           </SaveResult>
         )}
         <p className={styles.measure}>{t("intro", { name: details.name })}</p>
+        <p>
+          <Link className="ma-link" href="/membership/me/card">
+            {t("card")}
+          </Link>
+        </p>
         {waiting.length > 0 && (
           <Alert tone="info" title={t("waitingTitle")}>
             <ul>
