@@ -1,4 +1,4 @@
-import { CalendarClock, ClipboardList, FileUp, Inbox, CreditCard, HandCoins, ReceiptText, DatabaseBackup, Download, History, House, IdCard, Info, KeyRound, ListChecks, Mail, Palette, Settings, ShieldCheck, ShieldUser, UsersRound, Contact, Eye, EyeOff } from "lucide-react";
+import { CalendarClock, ClipboardList, FileUp, Inbox, CreditCard, HandCoins, ReceiptText, DatabaseBackup, Download, History, House, IdCard, Info, KeyRound, ListChecks, Mail, Palette, Settings, ShieldCheck, ShieldUser, UsersRound, Contact, Eye, EyeOff, LayoutDashboard } from "lucide-react";
 import { defineModule, definePermissions, ModuleError, type ModuleDefinition } from "./define.ts";
 
 /**
@@ -48,6 +48,7 @@ export const builtinModules = [
       { href: "/membership/approvals", label: "approvals", icon: Inbox, group: "officers", permission: "membership.approve" },
       { href: "/membership/import", label: "memberImport", icon: FileUp, group: "officers", permission: "membership.manage" },
       { href: "/admin/roster", label: "rosterVisibility", icon: Eye, group: "officers", permission: "membership.manage" },
+      { href: "/admin/dashboard", label: "dashboardTiles", icon: LayoutDashboard, group: "officers", permission: "membership.manage" },
     ],
   }),
   defineModule({

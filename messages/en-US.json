@@ -338,7 +338,8 @@
     "rosterVisibility": "Roster visibility",
     "rosterPrivacy": "Roster privacy",
     "recordPayment": "Record a payment",
-    "paymentList": "Payment list"
+    "paymentList": "Payment list",
+    "dashboardTiles": "Dashboard tiles"
   },
   "rosterVisibility": {
     "title": "Roster visibility",
@@ -361,6 +362,27 @@
     "savedNothingPublic": "Nothing on the roster is shown to the public.",
     "error": "Nothing was saved",
     "forbidden": "You no longer have permission to change roster visibility.",
+    "failed": "Something went wrong on the server. Try again."
+  },
+  "dashboardTiles": {
+    "title": "Dashboard tiles",
+    "intro": "Choose which membership tiles members see on their dashboard.",
+    "viewDashboard": "View the dashboard",
+    "levels": {
+      "members": "Members and the board",
+      "board": "Board only"
+    },
+    "levelDetails": {
+      "members": "People with a current membership, including the grace period, and the board.",
+      "board": "Only officers allowed to view membership records. By default these are the Administrator and Membership Manager roles. They always see every tile."
+    },
+    "memberCount": "Member count",
+    "save": "Save dashboard tiles",
+    "saved": "Dashboard tiles saved",
+    "savedShown": "Members see: {tiles}.",
+    "savedNone": "Members see no membership tiles.",
+    "error": "Nothing was saved",
+    "forbidden": "You no longer have permission to change the dashboard tiles.",
     "failed": "Something went wrong on the server. Try again."
   },
   "rosterPrivacy": {
@@ -1958,6 +1980,9 @@
     "errorBody": "Something went wrong on the server, and nothing was shown. Try again in a moment.",
     "tryAgain": "Try again",
     "count": "{count, plural, one {# member} other {# members}}",
+    "pdfTitle": "Roster · {clubName}",
+    "pdfSummary": "{clubName}, {date}. {count, plural, one {# member} other {# members}}, with what the club shares with you.",
+    "pdfNoMembers": "No current members match.",
     "fields": {
       "name": "Name",
       "callSign": "Call sign",
