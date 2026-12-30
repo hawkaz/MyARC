@@ -1118,7 +1118,11 @@
       "youth_consent_id": "Parental consent ID",
       "hide_address": "Address hidden from members",
       "mode": "How told",
-      "summary_date": "Summary date"
+      "summary_date": "Summary date",
+      "field": "Detail",
+      "old_value": "Value before",
+      "new_value": "Value asked for",
+      "decided_by_person_id": "Decided by ID"
     },
     "startAgain": "Start a new export",
     "busy": "An export is already being made. You can start another when it finishes.",
