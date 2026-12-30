@@ -421,6 +421,10 @@
       "address": "Put each line on its own line, as it should appear on the roster.",
       "callSign": "As the FCC issued it, such as N0CALL. Leave empty if there is none."
     },
+    "helpOther": {
+      "name": "As it should appear on the roster and their membership card.",
+      "phone": "As they want it shown on the roster, such as 555-0100."
+    },
     "reviewedHelp": "The membership manager checks a change to this before it is saved.",
     "reviewedIntro": "Your club’s membership manager checks changes to the {fields} before they are saved. Other changes are saved straight away.",
     "noneReviewed": "Changes are saved straight away.",
@@ -429,11 +433,15 @@
     "empty": "(empty)",
     "cancel": "Cancel",
     "save": "Save details",
-    "errorSaveTitle": "Your details couldn’t be saved",
     "failed": "Your details couldn’t be saved",
+    "failedFor": "The details for {name} couldn’t be saved",
     "failedFix": "Nothing was changed. Try again in a few minutes, or ask the membership manager.",
-    "detailsReset": "Nothing was changed. The form shows your saved details again, since they aren’t kept in the page’s address; make your changes again before you save.",
+    "detailsReset": "Nothing was changed. The form shows the saved details again. Make your changes again, then save.",
     "saved": "Details saved",
+    "savedFor": "Details saved for {name}",
+    "editErrorTitle": "The details form couldn’t be shown",
+    "editErrorBody": "Nothing was changed. Show the form again, or come back later if it keeps happening.",
+    "editTryAgain": "Show the form again",
     "savedChanged": "Saved: {fields}.",
     "savedQueued": "Sent to the membership manager to check: {fields}. Your saved details stay as they are until the change is approved.",
     "savedNothing": "Nothing had changed, so nothing was saved.",
