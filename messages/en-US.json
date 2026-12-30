@@ -859,6 +859,7 @@
       "paypalPayouts": "Read PayPal payouts",
       "renewals": "Send renewal reminders and lapse members",
       "rosterPdf": "Make a roster PDF",
+      "membershipCard": "Make a membership card PDF",
       "paymentNotices": "Email officers about payments",
       "paymentSummary": "Email the daily payment summary"
     },
@@ -2395,9 +2396,10 @@
     "signIn": "Sign in"
   },
   "membershipCard": {
+    "pdfTitle": "Membership card · {clubName}",
     "heading": "{clubName} · {callSign}",
     "callSign": "Call sign",
-    "type": "Membership",
+    "type": "Membership type",
     "expires": "Expires",
     "none": "None",
     "noExpiry": "No expiry date",

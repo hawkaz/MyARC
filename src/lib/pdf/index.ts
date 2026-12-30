@@ -6,8 +6,8 @@ import PDFDocument from "pdfkit";
 
 // The design system's Atkinson Hyperlegible Next, as TrueType: fontkit can't subset the WOFF2 files.
 const FONTS = fileURLToPath(new URL("../../../docs/design/system/fonts/", import.meta.url));
-const BODY = "Atkinson Hyperlegible Next";
-const BOLD = "Atkinson Hyperlegible Next Bold";
+export const BODY = "Atkinson Hyperlegible Next";
+export const BOLD = "Atkinson Hyperlegible Next Bold";
 
 export type TaggedPdf = PDFKit.PDFDocument;
 
@@ -42,6 +42,13 @@ export function table(doc: TaggedPdf, header: string[], rows: string[][]): void 
     data: [header.map((text) => ({ text, type: "TH", scope: "column", font: { src: BOLD } })), ...rows],
     // structParent and headerRows are in PDFKit 0.21 but not yet in its type definitions.
   } as PDFKit.Mixins.TableOptionsWithData);
+}
+
+/** Decorative drawing, marked as an artifact so screen readers skip it. */
+export function artifact(doc: TaggedPdf, draw: () => void): void {
+  doc.markContent("Artifact", { type: "Layout" });
+  draw();
+  doc.endMarkedContent();
 }
 
 /** Finishes the PDF and returns its bytes. */

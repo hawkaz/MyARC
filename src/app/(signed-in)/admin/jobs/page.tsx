@@ -55,6 +55,7 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
     "payments.paypal-payouts": t("names.paypalPayouts"),
     "renewals.daily": t("names.renewals"),
     "roster.pdf": t("names.rosterPdf"),
+    "membership.card": t("names.membershipCard"),
   };
   let jobs: JobSummary[] | null = null;
   try {
