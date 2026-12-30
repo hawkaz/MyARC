@@ -1050,7 +1050,9 @@
       "address": "Address",
       "hide_email": "Email hidden from members",
       "hide_phone": "Phone hidden from members",
-      "hide_address": "Address hidden from members"
+      "hide_address": "Address hidden from members",
+      "mode": "How told",
+      "summary_date": "Summary date"
     },
     "startAgain": "Start a new export",
     "busy": "An export is already being made. You can start another when it finishes.",
