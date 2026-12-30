@@ -545,6 +545,7 @@
   },
   "myMembership": {
     "title": "My membership",
+    "card": "My membership card",
     "intro": "Here is what the club has on record for you, {name}.",
     "noTerms": "You don’t have a membership term yet. Ask the membership manager how to join or renew.",
     "noPayments": "You haven’t made any payments yet.",
@@ -2404,7 +2405,15 @@
     "none": "None",
     "noExpiry": "No expiry date",
     "grace": "{date}, in grace period",
-    "line": "{label}: {value}"
+    "line": "{label}: {value}",
+    "title": "My membership card",
+    "intro": "Show this card when someone asks whether you are a member of the club.",
+    "emptyTitle": "You don’t have a membership card yet",
+    "emptyBody": "You don’t have a current membership, so there’s no card to show. Ask the membership manager how to join or renew.",
+    "back": "Back to My membership",
+    "errorTitle": "Your card couldn’t be shown",
+    "errorBody": "Your card couldn’t be loaded. Show it again, or come back later if it keeps happening.",
+    "tryAgain": "Show my card again"
   },
   "rosterPdf": {
     "title": "Roster PDF",
