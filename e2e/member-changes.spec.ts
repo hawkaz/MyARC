@@ -86,7 +86,9 @@ test("the manager makes phone a detail to check, and a member's phone change the
   const manager = await personIdOf(clubId, email);
   await signIn(page, email);
   await page.goto(path);
-  await page.getByRole("checkbox", { name: messages.myMembership.details.phone }).check();
+  // React Aria draws the box over the input, so tick it by its label.
+  await page.locator("label").filter({ has: page.getByRole("checkbox", { name: messages.myMembership.details.phone }) }).click();
+  await expect(page.getByRole("checkbox", { name: messages.myMembership.details.phone })).toBeChecked();
   await page.getByRole("button", { name: m.settingsSave }).click();
   await expect(page.locator(".ma-alert").filter({ hasText: m.settingsSaved })).toBeVisible();
   expect(await getSetting(clubId, "membership.reviewedFields")).toEqual(["name", "phone", "callSign"]);
