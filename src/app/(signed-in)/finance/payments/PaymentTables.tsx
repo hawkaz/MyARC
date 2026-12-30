@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { DataTable, StatusBadge, type DataTableColumn } from "@/ui";
 import type { PaymentStatus } from "@/lib/payments/refunds";
@@ -16,6 +17,9 @@ export type PaymentListRow = {
   statusLabel: string;
   refunded: string | null;
   pending: string | null;
+  /** Where to refund it, for someone with finance.post while something is left; otherwise null. */
+  refundHref: string | null;
+  refundLabel: string;
 };
 export type PayoutListRow = { id: string; date: string; method: string; amount: string };
 
@@ -34,7 +38,7 @@ export function PaymentStatusCell({ row }: { row: Pick<PaymentListRow, "status" 
   );
 }
 
-export function PaymentsTable({ rows, empty }: { rows: PaymentListRow[]; empty: string }) {
+export function PaymentsTable({ rows, empty, canRefund }: { rows: PaymentListRow[]; empty: string; canRefund: boolean }) {
   const t = useTranslations("paymentList");
   const columns: DataTableColumn<PaymentListRow>[] = [
     { id: "date", name: t("date"), cell: (row) => row.date },
@@ -48,6 +52,20 @@ export function PaymentsTable({ rows, empty }: { rows: PaymentListRow[]; empty: 
     { id: "gross", name: t("gross"), numeric: true, cell: (row) => row.gross },
     { id: "fee", name: t("fee"), numeric: true, cell: (row) => row.fee },
     { id: "net", name: t("net"), numeric: true, cell: (row) => row.net },
+    ...(canRefund
+      ? [
+          {
+            id: "refund",
+            name: t("refund"),
+            cell: (row: PaymentListRow) =>
+              row.refundHref && (
+                <Link className="ma-btn" href={row.refundHref} aria-label={row.refundLabel}>
+                  {t("refund")}
+                </Link>
+              ),
+          },
+        ]
+      : []),
   ];
   return <DataTable label={t("paymentsTable")} columns={columns} rows={rows} empty={empty} />;
 }
