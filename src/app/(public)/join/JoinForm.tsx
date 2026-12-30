@@ -66,7 +66,8 @@ export function JoinForm({ types, token: firstToken, clubName, dateOfBirth }: { 
   const website = useRef<HTMLInputElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const summary = useRef<HTMLDivElement>(null);
-  const moved = useRef(false);
+  // Opened after the date of birth step, the form takes focus at once, as a new step does.
+  const moved = useRef(Boolean(dateOfBirth));
   // The call sign as typed now, so a lookup reply for an older one is dropped.
   const typedCallSign = useRef("");
   const onDetails = useRef(false);
