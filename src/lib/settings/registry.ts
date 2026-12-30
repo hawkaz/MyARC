@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { defineSetting } from "./define.ts";
-import { DASHBOARD_LEVELS, ENTITY_TYPES, LOGO_TYPES, ROSTER_LEVELS, UPLOAD_FILE, US_STATES, type DashboardLevel, type DashboardTile, type RosterField, type RosterLevel } from "./club-values.ts";
+import { DASHBOARD_LEVELS, ENTITY_TYPES, LOGO_TYPES, ROSTER_LEVELS, SELF_SERVICE_FIELDS, UPLOAD_FILE, US_STATES, type DashboardLevel, type DashboardTile, type RosterField, type RosterLevel, type SelfServiceField } from "./club-values.ts";
 
 const timeZones = new Set(["UTC", ...Intl.supportedValuesOf("timeZone")]);
 const rosterLevel = z.enum(ROSTER_LEVELS);
@@ -159,6 +159,12 @@ export const settingRegistry = {
       arrl: dashboardLevel,
     } satisfies Record<DashboardTile, typeof dashboardLevel>),
     default: { members: "members", movement: "board", history: "board", officers: "members", arrl: "board" },
+    secret: false,
+  }),
+  /** Which details a member changes wait for the membership manager (P1-13, docs/specs/my-membership.md). */
+  "membership.reviewedFields": defineSetting<SelfServiceField[]>({
+    schema: z.array(z.enum(SELF_SERVICE_FIELDS)).refine((fields) => new Set(fields).size === fields.length, "Each detail at most once"),
+    default: ["name", "callSign"],
     secret: false,
   }),
   "backup.storageSecretKey": defineSetting({ schema: z.string(), default: "", secret: true }),

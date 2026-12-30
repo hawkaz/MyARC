@@ -190,3 +190,19 @@ export {
   type MembershipPeriod,
   type MonthCount,
 } from "./dashboard.ts";
+
+// Members changing their own details and their household's (P1-13, docs/specs/my-membership.md).
+export {
+  changeOwnDetails,
+  decideMemberChange,
+  getReviewedFields,
+  listMemberChanges,
+  MAX_PERSON_NAME_LENGTH,
+  pendingChanges,
+  selfServicePeople,
+  setReviewedFields,
+  type MemberChange,
+  type MemberChangeStatus,
+  type SelfServiceChanges,
+  type SelfServicePerson,
+} from "./changes.ts";

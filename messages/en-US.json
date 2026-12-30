@@ -1050,7 +1050,11 @@
       "address": "Address",
       "hide_email": "Email hidden from members",
       "hide_phone": "Phone hidden from members",
-      "hide_address": "Address hidden from members"
+      "hide_address": "Address hidden from members",
+      "field": "Detail",
+      "old_value": "Value before",
+      "new_value": "Value asked for",
+      "decided_by_person_id": "Decided by ID"
     },
     "startAgain": "Start a new export",
     "busy": "An export is already being made. You can start another when it finishes.",
