@@ -7,11 +7,12 @@ import { withClub } from "@/db";
 import { formatCalendarDate, formatDate, formatDateTime } from "@/lib/format";
 import { LIST_LIMIT } from "@/lib/payments/refunds";
 import { getSetting } from "@/lib/settings";
-import { Alert, type StatusTone } from "@/ui";
+import { Alert, Button, StatusBadge, type StatusTone } from "@/ui";
 import { SaveResult } from "../../../admin/SaveResult";
 import { SignedInShell } from "../../../SignedInShell";
 import { viewer } from "../../../viewer";
 import { paymentWords } from "../../../finance/payments/words";
+import { clearFlag } from "../actions";
 import { memberLabels } from "../labels";
 import { loadMember } from "../load";
 import { HouseholdTable, MemberPaymentsTable, TermsTable } from "../MemberTables";
@@ -32,17 +33,19 @@ export async function generateMetadata({ params }: { params: Promise<{ personId:
 }
 
 // The member page (P1-14): the record, terms and household, behind membership.view.
-export default async function MemberPage({ params, searchParams }: { params: Promise<{ personId: string }>; searchParams: Promise<{ saved?: string }> }) {
+export default async function MemberPage({ params, searchParams }: { params: Promise<{ personId: string }>; searchParams: Promise<{ saved?: string; cleared?: string; notCleared?: string }> }) {
   const { clubId, person: me } = await viewer();
   const { personId } = await params;
-  const { saved } = await searchParams;
+  const { saved, cleared, notCleared } = await searchParams;
   const data = await withClub(clubId, (tx) => loadMember(tx, clubId, me.id, personId));
   if (!data) notFound();
   const t = await getTranslations("members");
   const labels = await memberLabels();
   const timeZone = await getSetting(clubId, "club.timeZone");
-  const { name, record, terms, household, canManage, contact, payments } = data;
+  const { name, record, flags, terms, household, canManage, contact, payments } = data;
   const words = await paymentWords();
+  const flagKinds = { expired: t("flagKinds.expired"), cancelled: t("flagKinds.cancelled"), classChanged: t("flagKinds.classChanged") };
+  const flagTones: Record<keyof typeof flagKinds, StatusTone> = { expired: "danger", cancelled: "danger", classChanged: "info" };
   const date = (value: string | null, empty: string) => (value ? formatCalendarDate(value) : empty);
   const callSign = record.callSign && <span className="ma-callsign">{record.callSign}</span>;
   const details: [string, ReactNode][] = [
@@ -74,6 +77,20 @@ export default async function MemberPage({ params, searchParams }: { params: Pro
             </Alert>
           </SaveResult>
         )}
+        {cleared !== undefined && (
+          <SaveResult>
+            <Alert tone="success" title={t("flagCleared")}>
+              {t("flagClearedText", { name })}
+            </Alert>
+          </SaveResult>
+        )}
+        {notCleared !== undefined && (
+          <SaveResult>
+            <Alert tone="danger" title={t("flagNotCleared")}>
+              {t("flagNotClearedText")}
+            </Alert>
+          </SaveResult>
+        )}
         <section className={styles.section} aria-labelledby="license">
           <h2 id="license" className="ma-title-2">
             {t("license")}
@@ -86,6 +103,37 @@ export default async function MemberPage({ params, searchParams }: { params: Pro
               </div>
             ))}
           </dl>
+          {flags.length > 0 && (
+            <div className={styles.flags}>
+              <h3 className="ma-title-3">{t("flags")}</h3>
+              <p className="ma-help">{t("flagsHelp")}</p>
+              <ul className={styles.flagList}>
+                {flags.map((flag) => {
+                  const flagged = formatDateTime(flag.flaggedAt, { timeZone });
+                  return (
+                    <li key={flag.id}>
+                      <StatusBadge tone={flagTones[flag.kind]}>{flagKinds[flag.kind]}</StatusBadge>
+                      <span>
+                        {flag.previousClass && flag.newClass && (
+                          <>{t("flagClassChange", { previousClass: labels.classes[flag.previousClass], newClass: labels.classes[flag.newClass] })} </>
+                        )}
+                        {t("flaggedOn", { date: flagged })}
+                      </span>
+                      {canManage && (
+                        <form action={clearFlag}>
+                          <input type="hidden" name="personId" value={personId} />
+                          <input type="hidden" name="flagId" value={flag.id} />
+                          <Button type="submit" compact aria-label={t("clearFlagNamed", { kind: flagKinds[flag.kind], date: flagged })}>
+                            {t("clearFlag")}
+                          </Button>
+                        </form>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          )}
         </section>
         {contact && (
           <section className={styles.section} aria-labelledby="contact">

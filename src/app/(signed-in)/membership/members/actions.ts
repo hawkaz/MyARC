@@ -1,6 +1,7 @@
 "use server";
 import { redirect } from "next/navigation";
 import { withClub } from "@/db";
+import { clearLicenseFlag } from "@/lib/fcc/flags";
 import { MembershipError, updateMemberContact, updateMemberRecord, type LicenseClass } from "@/lib/membership";
 import { can } from "@/lib/permissions";
 import { viewer } from "../../viewer";
@@ -40,4 +41,18 @@ export async function saveMemberRecord(form: FormData): Promise<void> {
   const error = result === "failed" || result.field === "personId" ? "failed" : `${result.field}.${result.code}`;
   // Phone and address are personal, so a refused save doesn't put them in the address: the fields start again from what is stored.
   redirect(`${page}/edit?${new URLSearchParams({ ...answers, arrlMember: answers.arrlMember ? "yes" : "", error })}`);
+}
+
+/** Clears one license flag on the member page; refused, and nothing changed, without membership.manage. */
+export async function clearFlag(form: FormData): Promise<void> {
+  const { clubId, person } = await viewer();
+  const personId = String(form.get("personId") ?? "");
+  const flagId = String(form.get("flagId") ?? "");
+  let cleared = false;
+  try {
+    cleared = await withClub(clubId, async (tx) => (await can(tx, person.id, "membership.manage")) && (await clearLicenseFlag(tx, person.id, flagId)) === personId);
+  } catch (error) {
+    console.error("Clearing a license flag failed:", error);
+  }
+  redirect(`/membership/members/${encodeURIComponent(personId)}?${cleared ? "cleared" : "notCleared"}`);
 }
