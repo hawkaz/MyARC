@@ -308,14 +308,18 @@ describe("cardPdfJob and currentCardPdf", () => {
       [viewer, pat],
       [nobody, pat],
       [manager, pending],
+      // The membership manager of another club.
+      [stranger, pat],
     ] as const) {
       expect((await made(requester, subject)).state, `${requester} for ${subject}`).toBe("failed");
-      expect((await current(requester)).pdf).toBeNull();
+      // Nothing of the refused card reaches the requester, not even whose it is.
+      expect(await current(requester), `${requester} for ${subject}`).toMatchObject({ personId: null, name: null, pdf: null });
       expect(existsSync(await folderOf(requester)), `${requester}'s folder`).toBe(false);
     }
     expect(await audits(viewer)).toEqual([]);
     expect(await audits(nobody)).toEqual([]);
     expect(await audits(manager)).toEqual([]);
+    expect(await audits(stranger)).toEqual([]);
     expect(await audits(pat)).toHaveLength(1);
   }, 30_000);
 
@@ -329,8 +333,12 @@ describe("cardPdfJob and currentCardPdf", () => {
     // A second card replaces the first: one file stays.
     const second = await made(printer, pat);
     expect(readdirSync(await folderOf(printer))).toEqual([`${second.id}.${pat}.pdf`]);
+    // Asked again, the job names whose card it is in whatever state it is in, while the manager may get it.
+    const third = await enqueue(clubA, CARD_PDF_JOB, { requesterId: printer, personId: lee }, { retry: { limit: 0 } });
+    expect(await current(printer)).toMatchObject({ personId: lee, name: "Lee Sample" });
+    await expect.poll(async () => (await latestCardPdfJob(clubA, printer))?.id === third && (await latestCardPdfJob(clubA, printer))?.state, { timeout: 10_000 }).toBe("completed");
     await inA((tx) => tx.delete(roleGrant).where(eq(roleGrant.personId, printer)));
-    expect((await current(printer)).pdf).toBeNull();
+    expect(await current(printer)).toMatchObject({ personId: null, name: null, pdf: null });
     expect(existsSync(await folderOf(printer))).toBe(false);
   });
 

@@ -1,7 +1,7 @@
 // Membership cards (P1-16, docs/specs/membership-cards.md): what a card shows and who may get it,
 // built from stored records, and where the worker keeps card PDFs. Relative imports only: the worker
 // runs the card PDF job with plain Node.
-import { readdir, readFile, rm } from "node:fs/promises";
+import { readFile, rm } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { sql } from "drizzle-orm";
 import { createTranslator } from "next-intl";
@@ -88,14 +88,19 @@ export async function cardPdfPath(tx: ClubTransaction, clubId: string, requester
   return join(await readSetting(tx, clubId, "uploads.path"), clubId, "card-pdfs", requesterId, `${jobId}.${personId}.pdf`);
 }
 
-/** The requester's newest card PDF job, whatever its state. */
-export function latestCardPdfJob(clubId: string, requesterId: string): Promise<JobSummary | undefined> {
-  return findJob(clubId, CARD_PDF_JOB, { requesterId });
+/** The requester's newest card PDF job, whatever its state, with whose card it is for. */
+export async function latestCardPdfJob(clubId: string, requesterId: string): Promise<(JobSummary & { personId: string | null }) | undefined> {
+  const job = await findJob(clubId, CARD_PDF_JOB, { requesterId });
+  if (!job) return undefined;
+  const { payload, ...summary } = job;
+  const personId = (payload as Partial<CardPdfPayload> | null)?.personId;
+  return { ...summary, personId: typeof personId === "string" && UUID.test(personId) ? personId : null };
 }
 
 /**
- * The requester's newest card PDF job, whose card it is and its file. The file is offered only while
- * under CARD_PDF_HOURS old and while the requester may still get that card; otherwise their folder is emptied.
+ * The requester's newest card PDF job, whose card it is (with the name, only while the requester may
+ * still get that card) and its file. The file is offered only while under CARD_PDF_HOURS old and while
+ * the requester may still get that card; otherwise their folder is emptied.
  */
 export async function currentCardPdf(
   tx: ClubTransaction,
@@ -104,21 +109,17 @@ export async function currentCardPdf(
   now = new Date(),
 ): Promise<{ job: JobSummary | undefined; personId: string | null; name: string | null; pdf: Buffer | null }> {
   const job = UUID.test(requesterId) ? await latestCardPdfJob(clubId, requesterId) : undefined;
-  if (!job || PENDING.has(job.state)) return { job, personId: null, name: null, pdf: null };
+  const personId = job?.personId && (await mayGetCard(tx, requesterId, job.personId)) ? job.personId : null;
+  const name = personId ? (await membershipCard(tx, personId))!.name : null;
+  if (!job || PENDING.has(job.state)) return { job, personId, name, pdf: null };
   const folder = dirname(await cardPdfPath(tx, clubId, requesterId, job.id, requesterId));
   // A failed or cancelled newest job offers nothing, so an older card is removed too.
-  const file = job.state === "completed" ? (await readdirOrEmpty(folder)).find((name) => name.startsWith(`${job.id}.`) && name.endsWith(".pdf")) : undefined;
-  const personId = file?.split(".")[1] ?? null;
   const fresh = (job.finishedAt ?? job.createdAt).getTime() > now.getTime() - CARD_PDF_HOURS * 3600_000;
-  const allowed = personId !== null && UUID.test(personId) && fresh && (await mayGetCard(tx, requesterId, personId));
-  const pdf = allowed ? await readFile(join(folder, file!)).catch((error: NodeJS.ErrnoException) => (error.code === "ENOENT" ? null : Promise.reject(error))) : null;
-  if (!pdf) {
-    await rm(folder, { recursive: true, force: true });
-    return { job, personId: null, name: null, pdf: null };
-  }
-  return { job, personId, name: (await membershipCard(tx, personId!))!.name, pdf };
+  const file = job.state === "completed" && personId && fresh ? join(folder, `${job.id}.${personId}.pdf`) : null;
+  const pdf = file ? await readFile(file).catch((error: NodeJS.ErrnoException) => (error.code === "ENOENT" ? null : Promise.reject(error))) : null;
+  if (!pdf) await rm(folder, { recursive: true, force: true });
+  return { job, personId, name, pdf };
 }
 
 // While the newest job may still write its file, the folder is left alone.
 const PENDING = new Set(["created", "retry", "active"]);
-const readdirOrEmpty = (folder: string): Promise<string[]> => readdir(folder).catch((error: NodeJS.ErrnoException) => (error.code === "ENOENT" ? [] : Promise.reject(error)));

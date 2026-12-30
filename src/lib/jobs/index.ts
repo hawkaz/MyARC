@@ -217,13 +217,13 @@ function summary(job: JobWithMetadata<StoredData>): JobSummary {
   };
 }
 
-/** The club's newest job of one name whose payload holds `payload`, such as a person's own job. */
-export async function findJob(clubId: string, name: string, payload: object): Promise<JobSummary | undefined> {
+/** The club's newest job of one name whose payload holds `payload`, such as a person's own job, with its whole payload. */
+export async function findJob(clubId: string, name: string, payload: object): Promise<(JobSummary & { payload: unknown }) | undefined> {
   checkClubId(clubId);
   const b = await queue();
   if (!(await b.getQueues()).some((q) => q.name === name)) return undefined;
   const [job] = await b.findJobs<StoredData>(name, { where: { data: { clubId, payload } }, orderBy: { createdOn: "desc" }, limit: 1 });
-  return job && summary(job);
+  return job && { ...summary(job), payload: job.data.payload };
 }
 
 /** Puts a failed job of the club back in the queue. False if there is no such failed job. */
