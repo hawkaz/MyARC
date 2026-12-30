@@ -3,10 +3,12 @@ import { getTranslations } from "next-intl/server";
 import { withClub } from "@/db";
 import { formatMoney } from "@/lib/format";
 import { joinFormToken, listApplicationFields, listHouseholdRules, listMembershipTypes, termForClub, type MembershipType } from "@/lib/membership";
+import { youthMembershipOn } from "@/lib/membership/youth";
 import { isModuleOn } from "@/lib/modules";
 import { Alert } from "@/ui";
 import { clubBranding, PublicPage } from "../../PublicPage";
 import { JoinForm, type JoinType } from "./JoinForm";
+import { YouthGate } from "./YouthGate";
 import styles from "./join.module.css";
 
 // Reads the club's types and questions on each request.
@@ -67,10 +69,13 @@ export default async function JoinPage() {
         );
       })
     : [];
+  // With youth membership on, the form starts with the date of birth (docs/specs/youth-consent.md).
+  const youth = branding ? await withClub(branding.clubId, (tx) => youthMembershipOn(tx)) : false;
+  const Form = youth ? YouthGate : JoinForm;
   return (
     <PublicPage branding={branding}>
       {offered.length ? (
-        <JoinForm types={offered} token={joinFormToken()} clubName={branding?.name ?? ""} />
+        <Form types={offered} token={joinFormToken()} clubName={branding?.name ?? ""} />
       ) : (
         <div className={styles.form}>
           <h1 className="ma-title-1">{t("title")}</h1>

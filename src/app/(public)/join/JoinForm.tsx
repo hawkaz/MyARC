@@ -47,7 +47,7 @@ function asDate(value: string): string {
 }
 
 /** The public application form, in short steps with a check-your-answers page: docs/specs/join-form.md. */
-export function JoinForm({ types, token: firstToken, clubName }: { types: JoinType[]; token: string; clubName: string }) {
+export function JoinForm({ types, token: firstToken, clubName, dateOfBirth }: { types: JoinType[]; token: string; clubName: string; dateOfBirth?: string }) {
   const t = useTranslations("join");
   // Per-field and per-step text is read by key from the message file, which a literal t() call can't do.
   const text = useMessages().join;
@@ -224,7 +224,7 @@ export function JoinForm({ types, token: firstToken, clubName }: { types: JoinTy
     const kept = Object.fromEntries(Object.entries(answers).filter(([id]) => fields.some((field) => field.id === id)));
     try {
       const householdMembers = sentMembers.map(({ householdRuleId, name, callSign, licenseClass, licenseExpiresOn }) => ({ householdRuleId, name, callSign, licenseClass, licenseExpiresOn }));
-      const result = await sendApplication({ membershipTypeId: typeId, ...details, answers: kept, householdMembers, token: token.current, website: website.current?.value ?? "" });
+      const result = await sendApplication({ membershipTypeId: typeId, ...details, answers: kept, householdMembers, ...(dateOfBirth ? { dateOfBirth } : {}), token: token.current, website: website.current?.value ?? "" });
       if (result.ok) {
         moved.current = true;
         return setSent({ emailed: result.emailed, payUrl: result.payUrl, dueCents: result.dueCents });
