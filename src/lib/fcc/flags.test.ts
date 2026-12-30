@@ -1,5 +1,6 @@
 // The license check after an FCC import (docs/specs/license-flags.md). fcc_license is shared by
-// every test file, so each check loads its own call signs in the same transaction it runs in.
+// every test file, so each check loads its own call signs in the transaction it runs in and
+// removes them before it commits.
 import { randomUUID } from "node:crypto";
 import { and, eq, sql } from "drizzle-orm";
 import { beforeAll, describe, expect, it } from "vitest";
@@ -21,7 +22,11 @@ const check = (clubId: string, fcc: Fcc[]) =>
         values (${f.callSign}, 'Sample', ${f.licenseClass}, ${f.status}, ${f.expiresOn})`);
     }
     await tx.execute(sql`select set_config('app.fcc_import', 'off', true)`);
-    return checkLicenses(tx);
+    const counts = await checkLicenses(tx);
+    // Left in the table, they would count against the import's half-the-rows guard in other files.
+    await tx.execute(sql`select set_config('app.fcc_import', 'on', true)`);
+    for (const f of fcc) await tx.execute(sql`delete from fcc_license where call_sign = ${f.callSign}`);
+    return counts;
   });
 const addMember = (clubId: string, name: string, callSign: string, licenseClass: "T" | "G" | "E" | null) =>
   withClub(clubId, async (tx) => {
