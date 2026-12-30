@@ -503,7 +503,65 @@
     "changePrivacy": "Change what other members see",
     "errorTitle": "Your membership couldn’t be shown",
     "errorBody": "Your details couldn’t be loaded. Show them again, or come back later if it keeps happening.",
-    "tryAgain": "Show my membership again"
+    "tryAgain": "Show my membership again",
+    "editTitle": "Change my details",
+    "editOtherTitle": "Change details for {name}",
+    "edit": "Change my details",
+    "editOther": "Change details for {name}",
+    "householdDetails": "Your household’s details",
+    "editHousehold": "As the household’s primary member, you can also change the details of the people in your household.",
+    "details": {
+      "name": "Name",
+      "phone": "Phone",
+      "address": "Address",
+      "callSign": "Call sign"
+    },
+    "help": {
+      "name": "As it should appear on the roster and your membership card.",
+      "phone": "As you want it shown on the roster, such as 555-0100.",
+      "address": "Put each line on its own line, as it should appear on the roster.",
+      "callSign": "As the FCC issued it, such as N0CALL. Leave empty if there is none."
+    },
+    "helpOther": {
+      "name": "As it should appear on the roster and their membership card.",
+      "phone": "As they want it shown on the roster, such as 555-0100."
+    },
+    "reviewedHelp": "The membership manager checks a change to this before it is saved.",
+    "reviewedIntro": "Your club’s membership manager checks changes to the {fields} before they are saved. Other changes are saved straight away.",
+    "noneReviewed": "Changes are saved straight away.",
+    "waitingTitle": "Waiting for the membership manager",
+    "waitingItem": "{field}: {value}",
+    "empty": "(empty)",
+    "cancel": "Cancel",
+    "save": "Save details",
+    "failed": "Your details couldn’t be saved",
+    "failedFor": "The details for {name} couldn’t be saved",
+    "failedFix": "Nothing was changed. Try again in a few minutes, or ask the membership manager.",
+    "detailsReset": "Nothing was changed. The form shows the saved details again. Make your changes again, then save.",
+    "saved": "Details saved",
+    "savedFor": "Details saved for {name}",
+    "editErrorTitle": "The details form couldn’t be shown",
+    "editErrorBody": "Nothing was changed. Show the form again, or come back later if it keeps happening.",
+    "editTryAgain": "Show the form again",
+    "savedChanged": "Saved: {fields}.",
+    "savedQueued": "Sent to the membership manager to check: {fields}. Your saved details stay as they are until the change is approved.",
+    "savedNothing": "Nothing had changed, so nothing was saved.",
+    "errors": {
+      "name": {
+        "required": "Enter a name.",
+        "tooLong": "Enter a name of at most 200 characters."
+      },
+      "phone": {
+        "tooLong": "Enter a phone number of at most 40 characters."
+      },
+      "address": {
+        "tooLong": "Enter an address of at most 500 characters."
+      },
+      "callSign": {
+        "invalid": "Enter a call sign of 3 to 12 letters, digits or /, like N0CALL.",
+        "taken": "Another person in the club has this call sign. Check it, or ask the membership manager."
+      }
+    }
   },
   "rosterPrivacy": {
     "title": "Roster privacy",
