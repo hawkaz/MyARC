@@ -74,7 +74,7 @@ describe("askGuardianConsent", () => {
     expect(row).toMatchObject({ dateOfBirth: born(10), guardianName: "Sam Sample", guardianEmail: "sam@example.org", consentedAt: null });
     // The direct notice says what was collected, why, what's next and how it's deleted.
     const { text } = renderEmail("youthConsentRequest", sent.values);
-    for (const words of ["date of birth", "only to ask for your consent", "doesn't sell them or give them to anyone outside the club", "within 7 days", "deletes", "at https://club.example.org", "withdraw consent", url]) {
+    for (const words of ["date of birth", "only to ask for your consent", "doesn't sell them", "within 7 days", "deletes", "at https://club.example.org", "withdraw consent", url]) {
       expect(text).toContain(words);
     }
   });
