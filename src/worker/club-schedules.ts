@@ -3,6 +3,7 @@
 // new clubs each minute, which also covers a worker started before the install.
 import { listClubIds } from "../db/operator.ts";
 import { scheduleApproverEmails } from "../lib/membership/notify.ts";
+import { schedulePaymentNotices, schedulePaymentSummaries } from "../lib/payments/notify.ts";
 import { scheduleRenewals } from "./jobs/renewals.ts";
 import { scheduleYouthConsent } from "./jobs/youth-consent.ts";
 
@@ -18,6 +19,8 @@ export const clubSchedules: ClubSchedule[] = [
   { label: "Approver emails", schedule: scheduleApproverEmails },
   { label: "Renewals", schedule: scheduleRenewals },
   { label: "Parental consent clean-ups", schedule: scheduleYouthConsent },
+  { label: "Payment emails", schedule: schedulePaymentNotices },
+  { label: "Payment summaries", schedule: schedulePaymentSummaries },
 ];
 
 export interface ClubScheduler {
