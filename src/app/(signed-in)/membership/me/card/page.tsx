@@ -7,6 +7,8 @@ import { cardLines, membershipCard } from "@/lib/membership";
 import { isModuleOn } from "@/lib/modules";
 import { readSetting } from "@/lib/settings";
 import { Alert } from "@/ui";
+import { CreatePdfButton } from "../../../../(public)/roster/CreatePdfButton";
+import { createCardPdf } from "../../card/actions";
 import { SignedInShell } from "../../../SignedInShell";
 import { viewer } from "../../../viewer";
 import styles from "./card.module.css";
@@ -34,6 +36,8 @@ export default async function MyCardPage() {
   if (!found) notFound();
   const { card, logo, secondary } = found;
   const t = await getTranslations("membershipCard");
+  // The button's label is in the card PDF's messages, shared by both pages that offer it.
+  const createLabel = (await getTranslations("cardPdf"))("create");
   const back = (
     <Link className="ma-link" href={menuPath}>
       {t("back")}
@@ -78,6 +82,9 @@ export default async function MyCardPage() {
                 </dl>
               </div>
             </section>
+            <form action={createCardPdf}>
+              <CreatePdfButton>{createLabel}</CreatePdfButton>
+            </form>
             <p>{back}</p>
           </>
         ) : (

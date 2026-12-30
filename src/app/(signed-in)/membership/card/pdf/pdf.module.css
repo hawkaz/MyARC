@@ -1,0 +1,11 @@
+/* The card PDF page (docs/specs/membership-cards.md); tokens only. */
+.section {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-4);
+}
+
+.section p {
+  margin: 0;
+}

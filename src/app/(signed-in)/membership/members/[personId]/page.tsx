@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { withClub } from "@/db";
+import { membershipCard } from "@/lib/membership";
 import { formatDate } from "@/lib/format";
 import { getSetting } from "@/lib/settings";
 import { Alert, Button, StatusBadge, type StatusTone } from "@/ui";
@@ -10,6 +11,8 @@ import { SaveResult } from "../../../admin/SaveResult";
 import { SignedInShell } from "../../../SignedInShell";
 import { viewer } from "../../../viewer";
 import { clearFlag } from "../actions";
+import { CreatePdfButton } from "../../../../(public)/roster/CreatePdfButton";
+import { createCardPdf } from "../../card/actions";
 import { memberLabels } from "../labels";
 import { loadMember } from "../load";
 import { MemberSections } from "../MemberSections";
@@ -52,14 +55,18 @@ export default async function MemberPage({
   const { clubId, person: me } = await viewer();
   const { personId } = await params;
   const { saved, cleared, notCleared } = await searchParams;
-  const data = await withClub(clubId, (tx) =>
-    loadMember(tx, clubId, me.id, personId),
-  );
+  const data = await withClub(clubId, async (tx) => {
+    const member = await loadMember(tx, clubId, me.id, personId);
+    // The membership manager prints any member's card (P1-16) while the member has one.
+    return member && { ...member, hasCard: member.canManage && (await membershipCard(tx, personId)) !== null };
+  });
   if (!data) notFound();
   const t = await getTranslations("members");
   const timeZone = await getSetting(clubId, "club.timeZone");
   const labels = await memberLabels();
-  const { name, record, flags, canManage } = data;
+  const { name, record, flags, canManage, hasCard } = data;
+  // The button's label is in the card PDF's messages, shared by both pages that offer it.
+  const createLabel = (await getTranslations("cardPdf"))("create");
   const flagKinds = {
     expired: t("flagKinds.expired"),
     cancelled: t("flagKinds.cancelled"),
@@ -80,15 +87,24 @@ export default async function MemberPage({
           {name}
           {callSign && <> · {callSign}</>}
         </h1>
-        {/* One edit page for the license, ARRL and contact details, so its button sits above every section. */}
-        {canManage && (
-          <Link
-            className="ma-btn"
-            href={`/membership/members/${personId}/edit`}
-          >
-            {t("edit")}
-          </Link>
-        )}
+        {/* The page's actions stay together beside the heading. */}
+        <div className={styles.actions}>
+          {/* One edit page for the license, ARRL and contact details, so its button sits above every section. */}
+          {canManage && (
+            <Link
+              className="ma-btn"
+              href={`/membership/members/${personId}/edit`}
+            >
+              {t("edit")}
+            </Link>
+          )}
+          {hasCard && (
+            <form action={createCardPdf}>
+              <input type="hidden" name="person" value={personId} />
+              <CreatePdfButton>{createLabel}</CreatePdfButton>
+            </form>
+          )}
+        </div>
       </div>
       <div className={styles.page}>
         {saved !== undefined && (

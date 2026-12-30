@@ -65,3 +65,6 @@ None.
 - When the requester's newest card job failed or was cancelled, any older card file is removed: the page shows only the newest job.
 - The expiry reads in full ("December 31, 2026"), as in renewal emails, so a card shown to someone else can't be misread; the type's label is "Membership type", the glossary's word.
 - The logo goes only on a band of the club's header color, the color the branding screen checks it against; on the brand-color band (no secondary color) it is left off.
+- The card PDF page names whose card a job is for while it waits, after it fails and when it is ready (the slow and gone states keep their general wording), from the job's payload (`findJob` now returns it), and only while the requester may still get that card; its back link returns to the member page when the manager printed someone else's card, and to one's own card otherwise.
+- "Create card PDF" uses the roster's Create PDF button, which can't be pressed twice while its form is sent.
+- The download is named `membership-card.pdf`; the page already says whose card it is.
