@@ -60,3 +60,5 @@ None.
 - `T` (terminated) counts as cancelled. A license past its expiry date counts as expired even while the FCC still shows it active (the FCC's two-year grace period).
 - The check job takes the import's advisory lock before reading, so it waits for the import that queued it to commit; the import queues it after the load, while still holding the lock.
 - Flags are kept after clearing (with who and when), not deleted, so the record of what happened stays.
+- A flag is cleared from its member's page only: clearing checks the flag belongs to that person, so a stale or edited form can't clear another member's flag. The audit entry names the person, call sign and kind.
+- The member page shows the date a flag was raised, in the club's time zone, not the time: the time is only when the job ran. Each flag shows the call sign as checked, since the record's call sign may have changed since.
