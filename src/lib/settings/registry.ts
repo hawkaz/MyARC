@@ -68,6 +68,12 @@ export const settingRegistry = {
   }),
   /** How to pay the club by Zelle, cash or check, shown to applicants (P1-08, docs/specs/application-checkout.md); empty until the treasurer writes it. */
   "payments.manualInstructions": defineSetting({ schema: z.string().max(2000), default: "", secret: false }),
+  /** Positions told about payments (P1-10, docs/specs/payment-notifications.md), by name as auth.strongSignIn names them. */
+  "payments.noticePositions": defineSetting({
+    schema: z.array(z.string().trim().min(1).max(100)).max(50),
+    default: ["Treasurer"],
+    secret: false,
+  }),
   /** Days before expiry to remind a member to renew (P1-11, docs/specs/renewals.md), largest first, without repeats. */
   "renewals.reminderDays": defineSetting({
     schema: z
