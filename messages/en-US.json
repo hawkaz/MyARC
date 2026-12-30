@@ -341,6 +341,14 @@
     "applicationRejected": {
       "subject": "Your application to {clubName}",
       "body": "Hello {name},\n\n{clubName} has decided on your membership application. Read the decision on your application's page:\n{statusUrl}"
+    },
+    "paymentReceived": {
+      "subject": "Payment received by {clubName}",
+      "body": "{clubName} received a payment:\n\n{details}\n\nSee it in the payment list:\n{listUrl}\n\nTo get one summary a day instead of an email per payment, choose here:\n{choiceUrl}"
+    },
+    "paymentSummary": {
+      "subject": "Payments received by {clubName} on {date}",
+      "body": "{clubName} received {count, plural, one {# payment} other {# payments}} on {date}, {total} in all:\n\n{lines}\n\nSee them in the payment list:\n{listUrl}\n\nTo get an email per payment instead of this summary, choose here:\n{choiceUrl}"
     }
   },
   "permissions": {
@@ -683,7 +691,9 @@
       "fccLicenseCheck": "Check members' FCC licenses",
       "paypalPayouts": "Read PayPal payouts",
       "renewals": "Send renewal reminders and lapse members",
-      "rosterPdf": "Make a roster PDF"
+      "rosterPdf": "Make a roster PDF",
+      "paymentNotices": "Email officers about payments",
+      "paymentSummary": "Email the daily payment summary"
     },
     "empty": "No jobs yet. Jobs appear here when the club sends email or makes a backup.",
     "emptyFiltered": "No jobs in this state. Choose All states to see every job.",
@@ -2338,5 +2348,10 @@
     "failed": "The processor refused the refund or couldn't be reached. Nothing was refunded. Try again, or check the payment in the processor's dashboard.",
     "notFound": "This payment isn't in the club's records. Go back to the payment list and choose the payment again.",
     "error": "The refund couldn't be saved. Check the payment list before trying again: if the payment was refunded through a processor, the processor may already have it."
+  },
+  "paymentNotice": {
+    "line": "{amount} from {payer} for {purpose, select, application {a membership application} renewal {a membership renewal} other {something else}}, paid by {method, select, stripe {Stripe} square {Square} paypal {PayPal} zelle {Zelle} cash {cash} check {check} other {{method}}} on {paidOn}",
+    "unknownPayer": "a payer MyARC doesn't know",
+    "totalSeparator": " and "
   }
 }

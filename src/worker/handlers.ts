@@ -13,6 +13,7 @@ import { RENEWALS_JOB, RENEWALS_RETRY, renewalsJob } from "./jobs/renewals.ts";
 import { YOUTH_CONSENT_JOB, YOUTH_CONSENT_RETRY, youthConsentJob } from "./jobs/youth-consent.ts";
 import { ROSTER_PDF_JOB, ROSTER_PDF_RETRY } from "../lib/membership/roster-export.ts";
 import { rosterPdfJob } from "../lib/membership/roster-pdf.ts";
+import { PAYMENT_NOTICES_JOB, PAYMENT_NOTICES_RETRY, PAYMENT_SUMMARY_JOB, PAYMENT_SUMMARY_RETRY, paymentNoticesJob, paymentSummaryJob } from "../lib/payments/notify.ts";
 import { PAYPAL_PAYOUTS_JOB, PAYPAL_PAYOUTS_RETRY, paypalPayoutsJob } from "./jobs/paypal-payouts.ts";
 
 export interface HandlerEntry {
@@ -29,6 +30,8 @@ export const handlers: HandlerEntry[] = [
   { name: EXPORT_JOB, handler: exportJob, retry: EXPORT_RETRY },
   { name: FCC_IMPORT_JOB, handler: fccImportJob, retry: FCC_IMPORT_RETRY },
   { name: FCC_LICENSE_CHECK_JOB, handler: fccLicenseCheckJob, retry: FCC_LICENSE_CHECK_RETRY },
+  { name: PAYMENT_NOTICES_JOB, handler: paymentNoticesJob, retry: PAYMENT_NOTICES_RETRY },
+  { name: PAYMENT_SUMMARY_JOB, handler: paymentSummaryJob, retry: PAYMENT_SUMMARY_RETRY },
   { name: PAYPAL_PAYOUTS_JOB, handler: paypalPayoutsJob, retry: PAYPAL_PAYOUTS_RETRY },
   { name: MEMBER_IMPORT_JOB, handler: memberImportJob, retry: MEMBER_IMPORT_RETRY },
   { name: NOTIFY_APPROVERS_JOB, handler: notifyApproversJob, retry: NOTIFY_APPROVERS_RETRY },
