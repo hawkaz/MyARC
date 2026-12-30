@@ -60,7 +60,10 @@ for (const colorScheme of ["light", "dark"] as const) {
       await page.reload();
       await expect(box).toBeChecked();
 
-      await box.uncheck();
+      // React Aria's input is visually hidden under its box, so it is changed by keyboard, as a person would.
+      await box.focus();
+      await page.keyboard.press("Space");
+      await expect(box).not.toBeChecked();
       await page.getByRole("button", { name: y.save }).click();
       await expect(page.getByRole("status").filter({ hasText: y.savedOff })).toBeVisible();
       await page.reload();
