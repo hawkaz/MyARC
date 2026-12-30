@@ -35,6 +35,8 @@ export type JoinInput = {
   householdMembers?: { householdRuleId: string; name: string; callSign: string; licenseClass: string; licenseExpiresOn: string }[];
   /** Only with youth membership on (docs/specs/youth-consent.md). */
   dateOfBirth?: string;
+  /** From a guardian's consent link. */
+  consentToken?: string;
   token: string;
   website: string;
 };
@@ -64,6 +66,7 @@ export async function sendApplication(given: JoinInput): Promise<JoinResult> {
       licenseClass: text(input.licenseClass),
       licenseExpiresOn: text(input.licenseExpiresOn),
       dateOfBirth: text(input.dateOfBirth),
+      consentToken: text(input.consentToken),
       answers: input.answers && typeof input.answers === "object" && !Array.isArray(input.answers) ? input.answers : {},
       // Each member's details read as text; a lookup result from the browser is never taken.
       householdMembers: (Array.isArray(input.householdMembers) ? input.householdMembers : []).map((member: unknown) => {
