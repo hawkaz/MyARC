@@ -3,11 +3,14 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { withClub } from "@/db";
+import { formatDate } from "@/lib/format";
 import { getSetting } from "@/lib/settings";
-import { Alert } from "@/ui";
+import { Alert, Button, StatusBadge, type StatusTone } from "@/ui";
 import { SaveResult } from "../../../admin/SaveResult";
 import { SignedInShell } from "../../../SignedInShell";
 import { viewer } from "../../../viewer";
+import { clearFlag } from "../actions";
+import { memberLabels } from "../labels";
 import { loadMember } from "../load";
 import { MemberSections } from "../MemberSections";
 import styles from "../members.module.css";
@@ -16,33 +19,73 @@ export const dynamic = "force-dynamic";
 
 const listPath = "/membership/members";
 
-export async function generateMetadata({ params }: { params: Promise<{ personId: string }> }): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ personId: string }>;
+}): Promise<Metadata> {
   const { clubId, person: me } = await viewer();
   const { personId } = await params;
-  const data = await withClub(clubId, (tx) => loadMember(tx, clubId, me.id, personId));
+  const data = await withClub(clubId, (tx) =>
+    loadMember(tx, clubId, me.id, personId),
+  );
   const t = await getTranslations("members");
-  return { title: data ? t("pageTitle", { name: data.name }) : t("pageTitle", { name: "" }) };
+  return {
+    title: data
+      ? t("pageTitle", { name: data.name })
+      : t("pageTitle", { name: "" }),
+  };
 }
 
 // The member page (P1-14): the record, terms and household, behind membership.view.
-export default async function MemberPage({ params, searchParams }: { params: Promise<{ personId: string }>; searchParams: Promise<{ saved?: string }> }) {
+export default async function MemberPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ personId: string }>;
+  searchParams: Promise<{
+    saved?: string;
+    cleared?: string;
+    notCleared?: string;
+  }>;
+}) {
   const { clubId, person: me } = await viewer();
   const { personId } = await params;
-  const { saved } = await searchParams;
-  const data = await withClub(clubId, (tx) => loadMember(tx, clubId, me.id, personId));
+  const { saved, cleared, notCleared } = await searchParams;
+  const data = await withClub(clubId, (tx) =>
+    loadMember(tx, clubId, me.id, personId),
+  );
   if (!data) notFound();
   const t = await getTranslations("members");
   const timeZone = await getSetting(clubId, "club.timeZone");
-  const { name, record, canManage } = data;
-  const callSign = record.callSign && <span className="ma-callsign">{record.callSign}</span>;
+  const labels = await memberLabels();
+  const { name, record, flags, canManage } = data;
+  const flagKinds = {
+    expired: t("flagKinds.expired"),
+    cancelled: t("flagKinds.cancelled"),
+    classChanged: t("flagKinds.classChanged"),
+  };
+  const flagTones: Record<keyof typeof flagKinds, StatusTone> = {
+    expired: "danger",
+    cancelled: "danger",
+    classChanged: "info",
+  };
+  const callSign = record.callSign && (
+    <span className="ma-callsign">{record.callSign}</span>
+  );
   return (
     <SignedInShell current={listPath}>
       <div className="ma-pagehead">
-        <h1 className="ma-title-1">{name}
-          {callSign && <> · {callSign}</>}</h1>
+        <h1 className="ma-title-1">
+          {name}
+          {callSign && <> · {callSign}</>}
+        </h1>
         {/* One edit page for the license, ARRL and contact details, so its button sits above every section. */}
         {canManage && (
-          <Link className="ma-btn" href={`/membership/members/${personId}/edit`}>
+          <Link
+            className="ma-btn"
+            href={`/membership/members/${personId}/edit`}
+          >
             {t("edit")}
           </Link>
         )}
@@ -55,7 +98,88 @@ export default async function MemberPage({ params, searchParams }: { params: Pro
             </Alert>
           </SaveResult>
         )}
-        <MemberSections data={data} timeZone={timeZone} />
+        {cleared !== undefined && (
+          <SaveResult>
+            <Alert tone="success" title={t("flagCleared")}>
+              {t("flagClearedText", {
+                name,
+                kind:
+                  cleared in flagKinds
+                    ? flagKinds[cleared as keyof typeof flagKinds]
+                    : t("flags"),
+              })}
+            </Alert>
+          </SaveResult>
+        )}
+        {notCleared !== undefined && (
+          <SaveResult>
+            <Alert tone="danger" title={t("flagNotCleared")}>
+              {notCleared === "failed"
+                ? t("flagNotClearedFailed")
+                : t("flagNotClearedGone")}
+            </Alert>
+          </SaveResult>
+        )}
+        <MemberSections
+          data={data}
+          timeZone={timeZone}
+          licenseExtra={
+            flags.length > 0 && (
+              <div className={styles.flags}>
+                <h3 className="ma-title-3">{t("flags")}</h3>
+                <p className="ma-help">{t("flagsHelp")}</p>
+                <ul className={styles.flagList}>
+                  {flags.map((flag) => {
+                    const flagged = formatDate(flag.flaggedAt, { timeZone });
+                    return (
+                      <li key={flag.id}>
+                        <StatusBadge tone={flagTones[flag.kind]}>
+                          {flagKinds[flag.kind]}
+                        </StatusBadge>
+                        <span>
+                          <span className="ma-callsign">{flag.callSign}</span>.{" "}
+                          {flag.previousClass && flag.newClass && (
+                            <>
+                              {t("flagClassChange", {
+                                previousClass:
+                                  labels.classes[flag.previousClass],
+                                newClass: labels.classes[flag.newClass],
+                              })}{" "}
+                            </>
+                          )}
+                          {t("flaggedOn", { date: flagged })}
+                        </span>
+                        {canManage && (
+                          <form action={clearFlag}>
+                            <input
+                              type="hidden"
+                              name="personId"
+                              value={personId}
+                            />
+                            <input
+                              type="hidden"
+                              name="flagId"
+                              value={flag.id}
+                            />
+                            <Button
+                              type="submit"
+                              aria-label={t("clearFlagNamed", {
+                                kind: flagKinds[flag.kind],
+                                date: flagged,
+                              })}
+                            >
+                              {t("clearFlag")}
+                            </Button>
+                          </form>
+                        )}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            )
+          }
+        />
       </div>
     </SignedInShell>
   );

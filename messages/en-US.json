@@ -138,6 +138,51 @@
     "passkeyFailedTitle": "Your passkey couldn't be used",
     "passkeyFailedBody": "It may have been removed, or the connection failed. Send a code to sign in instead."
   },
+  "youthJoin": {
+    "ageTitle": "Your date of birth",
+    "ageIntro": "The club asks everyone applying for their date of birth before anything else.",
+    "dateOfBirth": "Date of birth",
+    "dateOfBirthHelp": "Year, month and day, such as 1990-06-30.",
+    "guardianTitle": "Ask a parent or guardian",
+    "guardianIntro": "{clubName} needs a parent or guardian's consent before you can apply. Enter their name and email address, and we'll email them a link. When they give consent, the rest of the application opens from that link.",
+    "guardianName": "Parent or guardian's name",
+    "guardianEmail": "Parent or guardian's email",
+    "guardianEmailHelp": "The consent link is sent here.",
+    "continue": "Continue",
+    "send": "Email my parent or guardian",
+    "sending": "Sending…",
+    "back": "Back",
+    "website": "Leave this empty",
+    "problem": "There's a problem with your answers",
+    "sentTitle": "Ask your parent or guardian to check their email",
+    "sent": "We've emailed your parent or guardian",
+    "sentBody": "We sent a link to {email}. When they give consent, the rest of the application opens from that link. It works for 7 days.",
+    "failed": {
+      "expired": "This form was open too long. Try again: your answers are still here.",
+      "tooFast": "That was very quick. Wait a few seconds, then try again.",
+      "rateLimited": "Too many applications have come from your connection in the last hour. Try again later.",
+      "closed": "The club isn't taking applications online right now. Nothing was sent.",
+      "network": "That didn't reach the club. Check your connection and try again: your answers are still here.",
+      "noEmail": "The club can't email a parent or guardian right now, so it can't take this application online. Nothing was kept. Ask a club officer how to join."
+    },
+    "errors": {
+      "dateOfBirth": {
+        "required": "Enter your date of birth.",
+        "notDate": "Enter a real date as year, month and day, such as 1990-06-30.",
+        "future": "Enter a date of birth that isn't after today.",
+        "tooOld": "Check the year of your date of birth.",
+        "notUnder13": "This date of birth is 13 or more years ago, so no parent or guardian's consent is needed. Go back and continue to the application."
+      },
+      "guardianName": {
+        "required": "Enter your parent or guardian's name.",
+        "tooLong": "Shorten the name to 200 characters."
+      },
+      "guardianEmail": {
+        "required": "Enter your parent or guardian's email address.",
+        "invalid": "Enter an email address such as name@example.org."
+      }
+    }
+  },
   "join": {
     "pageTitle": "Apply for membership · {clubName}",
     "myarc": "MyARC",
@@ -260,6 +305,10 @@
     "applicationWaiting": {
       "subject": "Application waiting for approval: {applicantName}",
       "body": "{applicantName} has applied for {typeName} membership of {clubName}, and the application is waiting for approval.\n\nApprove it, reject it or ask for more information here:\n{queueUrl}"
+    },
+    "youthConsentRequest": {
+      "subject": "{clubName} needs your consent for a membership application",
+      "body": "Hello {guardianName},\n\nSomeone under 13 has started an application to join {clubName}, an amateur radio club, and gave your name and this email address as their parent or guardian. The club needs your consent before it collects anything else about them.\n\nSo far the club has only the child's date of birth, which shows they are under 13, and your name and email address. It collected these only to ask for your consent.\n\nIf you give consent, the application asks for the child's name, an email address, their call sign and license details if they have a license, any household members the membership covers, and the club's own questions. The club uses these only to decide on the application and to run the membership. It doesn't sell them. It shares them only with the club's members as its roster settings allow, and with the services it uses to send email and take payments.\n\nRead more and give consent here within {days} days:\n{consentUrl}\n\nIf you don't give consent within {days} days, the club deletes the date of birth and your details. Whatever you decide, you can contact {clubName} at {contact} at any time to see what it holds about your child, to withdraw consent, or to have the information deleted.\n\nIf you don't know about this application, you can ignore this email."
     },
     "applicationReceived": {
       "subject": "Your application to {clubName}",
@@ -1329,6 +1378,22 @@
     "cancel": "Cancel",
     "saved": "Details saved",
     "savedText": "The member details for {name} are up to date.",
+    "flags": "License flags",
+    "flagsHelp": "From the FCC's latest license data. Check each one with the member, then clear it.",
+    "flagKinds": {
+      "expired": "Expired",
+      "cancelled": "Cancelled",
+      "classChanged": "Class changed"
+    },
+    "flagClassChange": "From {previousClass} to {newClass}.",
+    "flaggedOn": "Flagged {date}.",
+    "clearFlag": "Clear flag",
+    "clearFlagNamed": "Clear flag: {kind}, {date}",
+    "flagCleared": "Flag cleared",
+    "flagClearedText": "{kind} flag cleared for {name}. The audit log records who cleared it.",
+    "flagNotCleared": "That flag couldn't be cleared",
+    "flagNotClearedGone": "Nothing was changed. It may have been cleared already. Reload the page to see the current flags.",
+    "flagNotClearedFailed": "Nothing was changed. Try again in a few minutes.",
     "errorTitle": "{count, plural, one {Fix this to save} other {Fix these to save}}",
     "failed": "Nothing was saved",
     "failedFix": "Your changes were not saved. Select Save details again; if it fails again, try later.",

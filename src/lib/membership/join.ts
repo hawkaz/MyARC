@@ -9,6 +9,7 @@ import { deriveKey } from "@/lib/secrets";
 import { ApplicationError, createApplication, submitApplication, type ApplicationInput } from "./applications.ts";
 import { routeApplication } from "./approvals.ts";
 import { notifyApplicant } from "./notify.ts";
+import { clubToday, ConsentError, isUnder13, parseDateOfBirth, youthMembershipOn } from "./youth.ts";
 
 const CALL_SIGN = /^[A-Z0-9/]{3,12}$/;
 // The FCC's operator class codes, by the names the form shows (and licenseClassCode reads back).
@@ -106,7 +107,7 @@ export function checkJoinSpam(form: { token: unknown; website: unknown; ip: stri
  * license lookup note set from the FCC table, then emails the applicant the link to their status
  * page. `emailed` is false when the club has no email set up; the application is kept.
  */
-export async function submitJoinApplication(clubId: string, input: ApplicationInput): Promise<{ id: string; emailed: boolean }> {
+export async function submitJoinApplication(clubId: string, input: ApplicationInput & { dateOfBirth?: unknown }): Promise<{ id: string; emailed: boolean }> {
   // The form offers the FCC's class names only; anything else is refused rather than stored.
   const fccClass = (value: unknown) => {
     const text = typeof value === "string" ? value.trim() : "";
@@ -119,6 +120,19 @@ export async function submitJoinApplication(clubId: string, input: ApplicationIn
   });
   const id = await withClub(clubId, async (tx) => {
     if (!(await isModuleOn(tx, "membership"))) throw new ApplicationError("club", "closed", "The club isn't taking applications online");
+    // With youth membership on, the date of birth screens out applicants under 13 without consent
+    // (docs/specs/youth-consent.md). It isn't stored for anyone 13 or over.
+    if (await youthMembershipOn(tx)) {
+      const today = await clubToday(tx);
+      let dateOfBirth: string;
+      try {
+        dateOfBirth = parseDateOfBirth(input.dateOfBirth, today);
+      } catch (error) {
+        if (error instanceof ConsentError) throw new ApplicationError(error.field, error.code, error.message);
+        throw error;
+      }
+      if (isUnder13(dateOfBirth, today)) throw new ApplicationError("dateOfBirth", "needsConsent", "An applicant under 13 needs a parent or guardian's consent first");
+    }
     // The note to the approver comes from the FCC table, whatever the browser sent.
     const lookup = async (value: unknown) => {
       const callSign = typeof value === "string" ? value.trim() : "";

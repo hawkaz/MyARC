@@ -1,6 +1,7 @@
 import { and, asc, eq, inArray, isNull } from "drizzle-orm";
 import { householdMember, householdRule, person, type ClubTransaction } from "@/db";
 import { getHousehold, getMemberRecord, getRosterPreference, listMembershipTerms, listMembershipTypes } from "@/lib/membership";
+import { listLicenseFlags } from "@/lib/fcc/flags";
 import { can } from "@/lib/permissions";
 import { listPayments } from "@/lib/payments/refunds";
 
@@ -16,7 +17,8 @@ export async function loadMember(tx: ClubTransaction, clubId: string, viewerId: 
     can(tx, viewerId, "directory.viewAll"),
   ]);
   const details = await loadMemberDetails(tx, clubId, personId, seesContact);
-  return details && { ...details, canManage };
+  // License flags are notes for the managers (P1-15), so only the member page shows them.
+  return details && { ...details, canManage, flags: await listLicenseFlags(tx, personId) };
 }
 
 /**
