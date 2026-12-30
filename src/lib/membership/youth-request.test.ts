@@ -67,14 +67,14 @@ describe("askGuardianConsent", () => {
     expect(await askGuardianConsent(clubId, { dateOfBirth: born(10), ...guardian })).toEqual({ emailed: true });
     expect(email.sent).toHaveLength(1);
     const sent = email.sent[0]!;
-    expect(sent).toMatchObject({ to: "sam@example.org", template: "youthConsentRequest", values: { clubName: "Sample Radio Club", guardianName: "Sam Sample", days: "7" } });
+    expect(sent).toMatchObject({ to: "sam@example.org", template: "youthConsentRequest", values: { clubName: "Sample Radio Club", guardianName: "Sam Sample", days: "7", contact: "https://club.example.org" } });
     const url = sent.values!.consentUrl!;
     expect(url).toMatch(/^https:\/\/club\.example\.org\/join\/consent\/[A-Za-z0-9_-]{43}$/);
     const [row] = await inClub((tx) => tx.select().from(youthConsent).where(eq(youthConsent.tokenHash, hashLinkToken(url.split("/").pop()!))));
     expect(row).toMatchObject({ dateOfBirth: born(10), guardianName: "Sam Sample", guardianEmail: "sam@example.org", consentedAt: null });
     // The direct notice says what was collected, why, what's next and how it's deleted.
     const { text } = renderEmail("youthConsentRequest", sent.values);
-    for (const words of ["date of birth", "only to ask for your consent", "doesn't sell them or give them to anyone outside the club", "within 7 days", "deletes", "withdraw consent", url]) {
+    for (const words of ["date of birth", "only to ask for your consent", "doesn't sell them or give them to anyone outside the club", "within 7 days", "deletes", "at https://club.example.org", "withdraw consent", url]) {
       expect(text).toContain(words);
     }
   });

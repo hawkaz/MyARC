@@ -14,6 +14,11 @@ export async function consentUrl(clubId: string, token: string): Promise<string>
   return new URL(`/join/consent/${token}`, await getSetting(clubId, "club.address")).toString();
 }
 
+/** How a guardian reaches the club: the address its email comes from, else its web address. */
+export async function clubContact(clubId: string): Promise<string> {
+  return (await getSetting(clubId, "email.from")).address || (await getSetting(clubId, "club.address"));
+}
+
 /**
  * Stores a consent request for an applicant under 13 and emails the guardian the link. `emailed`
  * false means the club has no email set up: the request is deleted again, so nothing is kept.
@@ -32,7 +37,7 @@ export async function askGuardianConsent(clubId: string, input: ConsentRequestIn
     await sendEmail(clubId, {
       to: String(input.guardianEmail).trim(),
       template: "youthConsentRequest",
-      values: { clubName: made.clubName, guardianName, consentUrl: await consentUrl(clubId, made.token), days: String(CONSENT_REQUEST_DAYS) },
+      values: { clubName: made.clubName, guardianName, consentUrl: await consentUrl(clubId, made.token), days: String(CONSENT_REQUEST_DAYS), contact: await clubContact(clubId) },
     });
     return { emailed: true };
   } catch (error) {

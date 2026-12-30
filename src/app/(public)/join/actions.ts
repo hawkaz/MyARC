@@ -116,7 +116,7 @@ export async function askConsent(given: { dateOfBirth: string; guardianName: str
   if (spam !== "ok") return { ok: false, field: "form", code: spam };
   try {
     const { emailed } = await askGuardianConsent(clubId, { dateOfBirth: text(input.dateOfBirth), guardianName: text(input.guardianName), guardianEmail: text(input.guardianEmail) });
-    if (emailed) recordJoinAccepted(ip);
+    recordJoinAccepted(ip);
     return { ok: true, emailed };
   } catch (error) {
     if (error instanceof ConsentError || error instanceof ApplicationError) return { ok: false, field: error.field, code: error.code };
