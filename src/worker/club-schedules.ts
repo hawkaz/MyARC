@@ -4,6 +4,7 @@
 import { listClubIds } from "../db/operator.ts";
 import { scheduleApproverEmails } from "../lib/membership/notify.ts";
 import { scheduleRenewals } from "./jobs/renewals.ts";
+import { scheduleYouthConsent } from "./jobs/youth-consent.ts";
 
 export interface ClubSchedule {
   /** What the worker prints, as in "Approver emails scheduled for 1 club." */
@@ -16,6 +17,7 @@ export interface ClubSchedule {
 export const clubSchedules: ClubSchedule[] = [
   { label: "Approver emails", schedule: scheduleApproverEmails },
   { label: "Renewals", schedule: scheduleRenewals },
+  { label: "Parental consent clean-ups", schedule: scheduleYouthConsent },
 ];
 
 export interface ClubScheduler {
