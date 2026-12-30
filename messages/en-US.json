@@ -1949,6 +1949,9 @@
     "errorBody": "Something went wrong on the server, and nothing was shown. Try again in a moment.",
     "tryAgain": "Try again",
     "count": "{count, plural, one {# member} other {# members}}",
+    "pdfTitle": "Roster · {clubName}",
+    "pdfSummary": "{clubName}, {date}. {count, plural, one {# member} other {# members}}, with what the club shares with you.",
+    "pdfNoMembers": "No current members match.",
     "fields": {
       "name": "Name",
       "callSign": "Call sign",

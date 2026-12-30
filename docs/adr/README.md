@@ -37,3 +37,4 @@ Each decision starts as **Proposed**, copied from the planning documents. When t
 | [0027](0027-paypal-fee-guidance.md) | No fixed PayPal fee in the app | Accepted |
 | [0028](0028-paypal-client.md) | PayPal client: fetch, no PayPal package | Accepted |
 | [0029](0029-square-client.md) | Square client: fetch, no Square package | Accepted |
+| [0030](0030-pdf-checks-and-fonts.md) | PDF tests with pdf.js; TrueType fonts and a patch for PDFKit | Accepted |
