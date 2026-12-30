@@ -45,6 +45,11 @@ describe("the daily deletion of expired consent requests", () => {
     const left = await inClub((tx) => tx.select({ id: youthConsent.id }).from(youthConsent));
     expect(left).toEqual([{ id: fresh.id }]);
     expect(left).not.toContainEqual({ id: old.id });
+    // Again with youth membership on.
+    await inClub((tx) => saveYouthMembership(tx, "person-1", true));
+    const older = await inClub((tx) => createConsentRequest(tx, { dateOfBirth: "2018-03-04", guardianName: "Sam Sample", guardianEmail: "sam@example.org" }, new Date(Date.now() - 9 * 86_400_000)));
+    await youthConsentJob({ clubId, id: randomUUID(), name: YOUTH_CONSENT_JOB, data: {} } as unknown as Parameters<typeof youthConsentJob>[0]);
+    expect(await inClub((tx) => tx.select({ id: youthConsent.id }).from(youthConsent))).not.toContainEqual({ id: older.id });
   });
 
   it("is a worker handler, scheduled daily for every club", async () => {
