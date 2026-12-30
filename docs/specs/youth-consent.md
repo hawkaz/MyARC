@@ -9,7 +9,7 @@ When a club accepts members under 13, a parent or guardian gives consent from an
 
 ## Who uses it
 
-The public: applicants, and the parent or guardian of an applicant under 13. Administrators switch youth membership on. Approvers see that an application came with consent (#128).
+The public: applicants, and the parent or guardian of an applicant under 13. Membership managers (`membership.manage`) switch youth membership on. Approvers see that an application came with consent (#128).
 
 ## The rule this follows
 
@@ -28,7 +28,7 @@ The Children's Online Privacy Protection Rule, 16 CFR Part 312 ("COPPA"), as ame
 
 ## Design
 
-- **Setting:** `membership.youth` (boolean, default `false`), on the membership settings screen. Off, the join form asks no date of birth and nothing below happens.
+- **Setting:** `membership.youth` (boolean, default `false`), on the Youth membership screen (`/admin/membership/youth`) for people with `membership.manage`. Off, the join form asks no date of birth and nothing below happens.
 - **Age screen:** with youth membership on, the join form's first step asks only the applicant's date of birth, with neutral wording that doesn't hint at an age that avoids the consent step. The server works out the age on the club's date (`clubDate` in `club.timeZone`). 13 or over: the form goes on as before and the date of birth isn't stored. Under 13: the form asks only for the parent or guardian's name and email and sends the consent request.
 - **`youth_consent`** holds one request: `club_id`, the club policy, `date_of_birth`, `guardian_name`, `guardian_email`, `token_hash` (unique), `expires_at`, `consented_at` (null until consent), `used_at` (null until the application is sent) and `created_at`. Nothing else about the child is stored before consent.
 - **The link** follows the renewal link pattern (docs/specs/renewal-links.md): a token of 32 random bytes in base64url, stored only as its SHA-256 hash, at `{club.address}/join/consent/{token}`. Opening the page changes nothing (email scanners open links); consent is a button press.
@@ -53,8 +53,8 @@ The Children's Online Privacy Protection Rule, 16 CFR Part 312 ("COPPA"), as ame
 
 ### Setting and screen (part 2)
 
-7. `membership.youth` is off by default; administrators switch it on and off on the membership settings screen, which explains what it does and that the club should check whether COPPA applies; the change is audited.
-8. The daily job deletes expired requests for every club.
+7. `membership.youth` is off by default; people with `membership.manage` switch it on and off on `/admin/membership/youth` (others get no menu item and a not-found page), which explains what it does and that the club should check whether COPPA applies; the change is audited.
+8. The daily job (`youthConsent.expire`, 03:40 UTC) deletes expired requests for every club, with youth membership on or off.
 
 ### Join form (parts 3 and 4)
 
@@ -70,7 +70,7 @@ The Children's Online Privacy Protection Rule, 16 CFR Part 312 ("COPPA"), as ame
 - **Join page, date of birth step:** heading "Your date of birth", one date field, Continue. Error: next to the field and in the summary.
 - **Join page, guardian step (under 13):** why the club asks, guardian's name and email, "Email my parent or guardian". Loading: busy button. Error: summary. Success: "We've emailed your parent or guardian" naming the address. With no email set up: an alert that the club can't take applications for members under 13 online.
 - **Consent page:** the notice, the checkbox, "Give consent". Loading: busy button. Error: checkbox not ticked; the link stopped working. Success: the consent confirmed, and the application form below. Refused link: "This link can't be used" (expired, used or copied wrongly) and how to start again.
-- **Membership settings:** a "Youth membership" checkbox with its explanation, Save, and the saved result.
+- **Youth membership settings:** the explanation and the COPPA note, a checkbox, "Save youth membership", and the saved result (on or off) or a failure.
 
 ## Settings
 

@@ -5,7 +5,7 @@
 import { sql } from "drizzle-orm";
 import type { ClubTransaction } from "../../db/index.ts";
 import { recordAudit } from "../audit/index.ts";
-import { readSetting } from "../settings/index.ts";
+import { readSetting, writeSetting } from "../settings/index.ts";
 import { currentClub } from "./households.ts";
 import { hashLinkToken, LINK_TOKEN, newLinkToken } from "./link-token.ts";
 import { clubDate } from "./rules.ts";
@@ -61,6 +61,17 @@ export function parseDateOfBirth(text: unknown, today: string): string {
   if (value > today) throw new ConsentError("dateOfBirth", "future", "The date of birth is after today");
   if (yearsAfter(value, OLDEST_YEARS) < today) throw new ConsentError("dateOfBirth", "tooOld", "The date of birth is too long ago");
   return value;
+}
+
+/** Whether the club accepts members under 13 (the `membership.youth` setting). */
+export async function youthMembershipOn(tx: ClubTransaction): Promise<boolean> {
+  return readSetting(tx, await currentClub(tx), "membership.youth");
+}
+
+/** Switches youth membership on or off, writing (and auditing) only a change. */
+export async function saveYouthMembership(tx: ClubTransaction, actor: string, on: boolean): Promise<void> {
+  const clubId = await currentClub(tx);
+  if ((await readSetting(tx, clubId, "membership.youth")) !== on) await writeSetting(tx, clubId, "membership.youth", on, actor);
 }
 
 /** The club's date at now, in its time zone. */
