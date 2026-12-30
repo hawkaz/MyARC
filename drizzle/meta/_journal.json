@@ -218,6 +218,13 @@
       "when": 1798602386271,
       "tag": "0030_payment_notices",
       "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1798606868942,
+      "tag": "0031_member_changes",
+      "breakpoints": true
     }
   ]
 }

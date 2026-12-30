@@ -29,3 +29,7 @@ export type DashboardTile = (typeof DASHBOARD_TILES)[number];
 /** Who sees a dashboard tile: members (and the board) or the board only. */
 export const DASHBOARD_LEVELS = ["members", "board"] as const;
 export type DashboardLevel = (typeof DASHBOARD_LEVELS)[number];
+
+/** The details a member changes themselves (docs/specs/my-membership.md), in the order the forms show them. */
+export const SELF_SERVICE_FIELDS = ["name", "phone", "address", "callSign"] as const;
+export type SelfServiceField = (typeof SELF_SERVICE_FIELDS)[number];

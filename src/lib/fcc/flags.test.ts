@@ -6,7 +6,7 @@ import { and, eq, sql } from "drizzle-orm";
 import { beforeAll, describe, expect, it } from "vitest";
 import { auditEntry, club, licenseFlag, memberRecord, person, withClub, type ClubTransaction } from "@/db";
 import { updateMemberRecord } from "../membership/record.ts";
-import { checkLicenses } from "./flags.ts";
+import { checkLicenses, clearLicenseFlag, listLicenseFlags } from "./flags.ts";
 
 const clubA = randomUUID();
 const clubB = randomUUID();
@@ -172,5 +172,37 @@ describe("the license_flag table", () => {
       (error: { cause?: { constraint?: string } }) => error.cause?.constraint ?? String(error),
     );
     expect(result).toBe("member_record_license_state");
+  });
+});
+
+describe("listLicenseFlags and clearLicenseFlag", () => {
+  const clears = (flagId: string) =>
+    withClub(clubA, (tx) => tx.select({ actor: auditEntry.actor, after: auditEntry.after }).from(auditEntry).where(and(eq(auditEntry.action, "licenseFlag.clear"), eq(auditEntry.targetId, flagId))).orderBy(auditEntry.seq));
+
+  it("lists a person's uncleared flags, newest first", async () => {
+    const listed = await withClub(clubA, (tx) => listLicenseFlags(tx, expired));
+    expect(listed.map((f) => f.kind)).toEqual(["expired"]);
+    expect(await withClub(clubA, (tx) => listLicenseFlags(tx, "not-an-id"))).toEqual([]);
+    // Another club's flags for the same call sign aren't listed.
+    expect(await withClub(clubB, (tx) => listLicenseFlags(tx, upgraded))).toEqual([]);
+  });
+
+  it("clears a flag once, audited, and only in its own club", async () => {
+    const [flag] = await withClub(clubA, (tx) => listLicenseFlags(tx, expired));
+    expect(await withClub(clubB, (tx) => clearLicenseFlag(tx, "manager", expired, flag!.id))).toBeNull();
+    // Another person's page can't clear it.
+    expect(await withClub(clubA, (tx) => clearLicenseFlag(tx, "manager", upgraded, flag!.id))).toBeNull();
+    expect(await withClub(clubA, (tx) => listLicenseFlags(tx, expired))).toHaveLength(1);
+    expect(await withClub(clubA, (tx) => clearLicenseFlag(tx, "manager", expired, flag!.id))).toBe("expired");
+    expect(await withClub(clubA, (tx) => listLicenseFlags(tx, expired))).toEqual([]);
+    const [stored] = await withClub(clubA, (tx) => tx.select().from(licenseFlag).where(eq(licenseFlag.id, flag!.id)));
+    expect(stored).toMatchObject({ clearedBy: "manager" });
+    expect(stored!.clearedAt).toBeInstanceOf(Date);
+    expect(await clears(flag!.id)).toEqual([{ actor: "manager", after: { personId: expired, callSign: "N0FLB", kind: "expired" } }]);
+
+    // Already cleared: nothing changes.
+    expect(await withClub(clubA, (tx) => clearLicenseFlag(tx, "manager", expired, flag!.id))).toBeNull();
+    expect(await clears(flag!.id)).toHaveLength(1);
+    expect(await withClub(clubA, (tx) => clearLicenseFlag(tx, "manager", expired, "not-an-id"))).toBeNull();
   });
 });
