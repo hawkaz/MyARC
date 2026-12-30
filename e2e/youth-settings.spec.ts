@@ -32,7 +32,7 @@ async function expectAccessible(page: Page) {
 }
 
 const shot = (page: Page, screen: string, project: string, theme: string) =>
-  page.screenshot({ path: `screenshots/${screen}-${project}-${theme}.png`, fullPage: true });
+  page.screenshot({ path: `screenshots/${screen}-${project.replace("-branding", "")}-${theme}.png`, fullPage: true });
 
 for (const colorScheme of ["light", "dark"] as const) {
   test.describe(`youth membership, ${colorScheme} theme`, () => {
