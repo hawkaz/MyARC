@@ -436,6 +436,7 @@
     "roster": "Roster",
     "rosterVisibility": "Roster visibility",
     "rosterPrivacy": "Roster privacy",
+    "myMembership": "My membership",
     "recordPayment": "Record a payment",
     "paymentList": "Payment list",
     "dashboardTiles": "Dashboard tiles",
@@ -485,6 +486,24 @@
     "error": "Nothing was saved",
     "forbidden": "You no longer have permission to change the dashboard tiles.",
     "failed": "Something went wrong on the server. Try again."
+  },
+  "myMembership": {
+    "title": "My membership",
+    "intro": "Here is what the club has on record for you, {name}.",
+    "noTerms": "You don’t have a membership term yet. Ask the membership manager how to join or renew.",
+    "noPayments": "You haven’t made any payments yet.",
+    "preferences": "Roster privacy",
+    "fields": {
+      "email": "email address",
+      "phone": "phone number",
+      "address": "address"
+    },
+    "hidden": "Hidden from other members on the roster: your {fields}. Officers who see every roster field still see what you hide.",
+    "nothingHidden": "You don’t hide anything from other members on the roster.",
+    "changePrivacy": "Change what other members see",
+    "errorTitle": "Your membership couldn’t be shown",
+    "errorBody": "Your details couldn’t be loaded. Show them again, or come back later if it keeps happening.",
+    "tryAgain": "Show my membership again"
   },
   "rosterPrivacy": {
     "title": "Roster privacy",

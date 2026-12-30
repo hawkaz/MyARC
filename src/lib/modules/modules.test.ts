@@ -238,6 +238,19 @@ describe("saving the admin page's switches", () => {
   });
 });
 
+describe("menuFor", () => {
+  it("puts items without a group first, then each group's items together, each in module order", async () => {
+    const menu = await inA((tx) => menuFor(tx, admin));
+    const groups = menu.map((item) => item.group ?? "");
+    // Once a group starts, its items run unbroken and no ungrouped item follows.
+    const firstGrouped = groups.findIndex((group) => group !== "");
+    expect(groups.slice(firstGrouped).every((group) => group !== "")).toBe(true);
+    expect(new Set(groups.slice(firstGrouped)).size).toBe(groups.slice(firstGrouped).filter((group, index, all) => group !== all[index - 1]).length);
+    expect(menu.map((item) => item.href).indexOf("/membership/me")).toBeLessThan(firstGrouped);
+    expect(menu.map((item) => item.href).indexOf("/")).toBe(0);
+  });
+});
+
 describe("a switched-off module vanishes everywhere (P0-05)", () => {
   it("when Inventory is on, each person sees what their role allows", async () => {
     expect(await inventoryFor(admin)).toEqual({ menu: ["/inventory", "/inventory/manage"], canView: true, notifies: true });

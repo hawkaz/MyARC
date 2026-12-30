@@ -31,9 +31,13 @@ A signed-in member sees their terms, household, roster privacy choices and payme
 7. Security: tests show that a member can't change another member, a household member who isn't primary can't change the primary, a primary can't change someone whose household membership was removed, and nobody can change a person of another club; in each case nothing is stored, queued or audited.
 8. Cross-club isolation: another club's changes are not listed, returned or decided, and its setting doesn't apply.
 
+9. Part 2: `/membership/me` (menu: My membership, for everyone signed in while the membership module is on) shows the signed-in person's own record: license and ARRL, contact details (email, phone and address, each with "Hidden from other members" when they hide it), terms, household and payments, the same sections as the member page, and a Roster privacy section saying what they hide, with a link to `/account/roster` (only while the directory module is on). It reads only the signed-in person's data: no address or form value chooses whose record it shows, and the page's HTML holds no other member's details beyond their household's names. With the membership module off it answers not found.
+10. An end-to-end test signs in as a primary member with a term, a spouse, a payment and a hidden email, reaches the page from the menu, sees each section, and finds another member's phone, address and name nowhere in the page; another signs in as someone with no terms and sees the empty states. Both pass the axe WCAG 2.2 AA checks on phone and desktop, light and dark.
+
 ## Screens and states
 
-Parts 2 to 4 add the screens, and their acceptance criteria are added here with them: the My membership page, the edit page for oneself and one's household, and the manager's queue with the reviewed-details setting.
+- **My membership** (`/membership/me`): heading, one sentence naming the person, then the member page's sections (License and ARRL, Contact, Terms, Household, Payments) and Roster privacy. Empty states as on the member page ("No terms yet", "Not in a household", no payments) and "You don't hide anything". Error: an alert with a retry. No loading file, as on the member page, so the not-found answer keeps its status.
+- Parts 3 and 4 add the edit page for oneself and one's household, and the manager's queue with the reviewed-details setting.
 
 ## Settings
 
@@ -59,4 +63,10 @@ None.
 - A name change also renames the person's sign-in user, which mirrors the person's name.
 - A queued change stores the value as it was, so the manager sees both; approving stores the requested value even if the stored one changed meanwhile; the owning function's audit entry (`memberName.update`, `memberContact.update` or `memberRecord.update`) shows the value it replaced.
 - `decideMemberChange` doesn't check permissions, as the other membership functions don't: the queue screen (part 4) checks `membership.manage`.
+- My membership shows the same sections as the member page, from the same loader and component, so the two never disagree; the member sees their own contact details whatever the roster rules say.
+- The error page draws no menu, as the dashboard's doesn't: the menu reads the database too, which may be what failed.
+- Payment dates keep the member page's long format ("March 1, 2026"), as on the payment list, so the two pages agree.
+- License flags (P1-15) stay on the member page only: they are notes for the managers until one clears them.
+- The menu lists items without a group before the grouped ones (each group's items together), so the member's My membership item doesn't split the officers group.
+- The module-off case isn't covered end to end: switching the membership module off is club-wide and would disturb other specs; the page checks `isModuleOn` like the roster privacy page.
 - `changeOwnDetails` takes the details as the member typed them; the caller passes only the details on its form.
