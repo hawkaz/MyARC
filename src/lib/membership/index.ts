@@ -206,5 +206,5 @@ export {
   type SelfServiceChanges,
   type SelfServicePerson,
 } from "./changes.ts";
-// Membership cards (P1-16, docs/specs/membership-cards.md).
-export { cardHeading, cardLines, mayGetCard, membershipCard, type MembershipCard } from "./card.ts";
+// Membership cards (P1-16, docs/specs/membership-cards.md); the PDF itself is in card-pdf.ts, for the worker.
+export { CARD_PDF_HOURS, CARD_PDF_JOB, CARD_PDF_RETRY, cardHeading, cardLines, currentCardPdf, latestCardPdfJob, mayGetCard, membershipCard, type CardPdfPayload, type MembershipCard } from "./card.ts";

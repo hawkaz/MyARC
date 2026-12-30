@@ -26,9 +26,12 @@ export type UploadKind = keyof typeof UPLOAD_KINDS;
 
 /** Why an upload was refused: no bytes, a type that isn't allowed (or bytes that don't match it), or too big. */
 export class UploadError extends Error {
-  constructor(readonly code: "empty" | "type" | "tooBig") {
+  // A plain field, not a constructor parameter property, so the worker can run this file as is.
+  readonly code: "empty" | "type" | "tooBig";
+  constructor(code: "empty" | "type" | "tooBig") {
     super(`The upload was refused: ${code}.`);
     this.name = "UploadError";
+    this.code = code;
   }
 }
 

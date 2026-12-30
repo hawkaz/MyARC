@@ -1,6 +1,6 @@
 // Turns a club's primary and secondary colors into the club tokens for each theme, following
 // docs/design/system/brand/2-club-branding.md, and the style block that sets them (P0-06).
-import tokens from "../../../docs/design/system/tokens.json";
+import tokens from "../../../docs/design/system/tokens.json" with { type: "json" };
 import {
   atLightness,
   chromaHue,
@@ -10,7 +10,7 @@ import {
   normalizeHex,
   shiftLightness,
   type Direction,
-} from "./contrast";
+} from "./contrast.ts";
 
 export type Theme = "light" | "dark";
 export type ClubColors = { primary?: string | undefined; secondary?: string | undefined };
