@@ -9,7 +9,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { club, fccLicense, withClub } from "@/db";
 import { zip } from "../../lib/export/zip.ts";
 import { enqueue, scheduleJob } from "../../lib/jobs/index.ts";
-import { setSetting } from "../../lib/settings/index.ts";
+import { getSetting, setSetting } from "../../lib/settings/index.ts";
 import { createFccImportHandler, scheduleFccImport } from "./fcc-import.ts";
 import { holdFccTable } from "../../db/test-fcc-lock.ts";
 
@@ -17,9 +17,11 @@ vi.mock("../../lib/jobs/index.ts", async (original) => ({ ...(await original<obj
 
 const fixtures = new URL("../../lib/fcc/fixtures/", import.meta.url);
 const body = zip(["HD.dat", "EN.dat", "AM.dat"].map((name) => ({ name, data: readFileSync(new URL(name, fixtures)) })));
+const short = zip([{ name: "HD.dat", data: readFileSync(new URL("HD.dat", fixtures)) }]);
 const root = mkdtempSync(join(tmpdir(), "myarc-fcc-job-"));
 let server: Server;
 let clubId: string;
+let secondClub: string;
 // Other test files load fcc_license too; see src/db/test-fcc-lock.ts.
 let releaseFcc: () => Promise<void> = async () => {};
 // Another file may hold the table for a while.
@@ -27,13 +29,16 @@ beforeAll(async () => {
   releaseFcc = await holdFccTable();
 }, 120_000);
 beforeAll(async () => {
-  server = createServer((_req, res) => {
-    res.writeHead(200, { "content-length": body.length });
-    res.end(body);
+  server = createServer((req, res) => {
+    const served = req.url === "/short.zip" ? short : body;
+    res.writeHead(200, { "content-length": served.length });
+    res.end(served);
   });
   await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
   clubId = randomUUID();
   await withClub(clubId, (tx) => tx.insert(club).values({ id: clubId, name: "Sample Radio Club" }));
+  secondClub = randomUUID();
+  await withClub(secondClub, (tx) => tx.insert(club).values({ id: secondClub, name: "Second Sample Club" }));
   await setSetting(clubId, "fcc.licenseDataAddress", `http://127.0.0.1:${(server.address() as AddressInfo).port}/l_amat.zip`);
 });
 afterAll(async () => {
@@ -57,9 +62,21 @@ describe("the fcc.import job", () => {
     log.mockRestore();
     expect(loaded.map((row) => row.callSign).sort()).toEqual(["N0CALA", "N0CALB", "N0CALC", "N0CALL"]);
     expect(existsSync(join(root, id))).toBe(false);
-    // The license check is queued for every club, this one among them.
-    expect(enqueue).toHaveBeenCalledWith(clubId, "fcc.license-check", {}, expect.anything());
+    // The license check is queued for every club.
+    for (const id of [clubId, secondClub]) expect(enqueue).toHaveBeenCalledWith(id, "fcc.license-check", {}, expect.anything());
     expect(existsSync(stale)).toBe(false);
+  });
+
+  it("queues no license check when the load fails", async () => {
+    vi.mocked(enqueue).mockClear();
+    // A file without EN.dat and AM.dat fails to load.
+    const address = await getSetting(clubId, "fcc.licenseDataAddress");
+    await setSetting(clubId, "fcc.licenseDataAddress", address.replace("l_amat.zip", "short.zip"));
+    await expect(
+      withClub(clubId, (tx) => createFccImportHandler({ workDir: root })({ id: randomUUID(), name: "fcc.import", clubId, payload: {}, attempt: 1, tx })),
+    ).rejects.toThrow("The FCC file lacks EN.dat, AM.dat");
+    expect(enqueue).not.toHaveBeenCalled();
+    await setSetting(clubId, "fcc.licenseDataAddress", address);
   });
 });
 

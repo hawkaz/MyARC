@@ -3,7 +3,7 @@
 import { randomUUID } from "node:crypto";
 import { eq, sql } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
-import { club, memberRecord, person, role, withClub, type ClubTransaction } from "../../db/index.ts";
+import { club, licenseFlag, memberRecord, person, role, withClub, type ClubTransaction } from "../../db/index.ts";
 import { holdFccTable } from "../../db/test-fcc-lock.ts";
 import { FCC_IMPORT_LOCK } from "../../lib/fcc/import.ts";
 import { updateMemberRecord } from "../../lib/membership/record.ts";
@@ -21,7 +21,9 @@ vi.mock("../../lib/email/index.ts", async (original) => ({
 const { fccLicenseCheckJob } = await import("./fcc-license-check.ts");
 
 const clubId = randomUUID();
+const otherClub = randomUUID();
 let pat = "";
+let otherPat = "";
 // Other test files load fcc_license too; see src/db/test-fcc-lock.ts.
 let releaseFcc: () => Promise<void> = async () => {};
 beforeAll(async () => {
@@ -37,6 +39,12 @@ beforeAll(async () => {
     await grantRole(tx, "system", managerRole!.id, { person: manager });
     pat = (await tx.insert(person).values({ clubId, name: "Pat Sample" }).returning({ id: person.id }))[0]!.id;
     await updateMemberRecord(tx, "system", pat, { callSign: "N0FLJ", licenseClass: "G" });
+  });
+  // Another club with the same call sign: a check for the first club leaves it alone.
+  await withClub(otherClub, async (tx) => {
+    await tx.insert(club).values({ id: otherClub, name: "Other Sample Club" });
+    otherPat = (await tx.insert(person).values({ clubId: otherClub, name: "Pat Other" }).returning({ id: person.id }))[0]!.id;
+    await updateMemberRecord(tx, "system", otherPat, { callSign: "N0FLJ", licenseClass: "G" });
   });
 });
 const fcc = (tx: ClubTransaction, statement: ReturnType<typeof sql>) =>
@@ -72,6 +80,9 @@ describe("the fcc.license-check job", () => {
 
     const [record] = await withClub(clubId, (tx) => tx.select().from(memberRecord).where(eq(memberRecord.personId, pat)));
     expect(record).toMatchObject({ licenseClass: "E", licenseExpiresOn: "2034-05-01", licenseState: "active" });
+    const [other] = await withClub(otherClub, (tx) => tx.select().from(memberRecord).where(eq(memberRecord.personId, otherPat)));
+    expect(other).toMatchObject({ licenseClass: "G", fccRefreshedAt: null, licenseState: null });
+    expect(await withClub(otherClub, (tx) => tx.select().from(licenseFlag))).toEqual([]);
     expect(sent).toEqual([expect.objectContaining({ to: "manager@example.org", template: "licenseFlags" })]);
     expect(log).toHaveBeenCalledWith("FCC license check: 1 member records refreshed, 1 flags added, 1 listed in an email.");
     log.mockRestore();

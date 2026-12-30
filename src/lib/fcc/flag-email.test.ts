@@ -3,7 +3,7 @@
 import { randomUUID } from "node:crypto";
 import { and, eq, isNull } from "drizzle-orm";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { club, licenseFlag, person, role, withClub, type ClubTransaction } from "@/db";
+import { club, licenseFlag, person, position, positionTerm, role, withClub, type ClubTransaction } from "@/db";
 import { grantRole, seedDefaultRoles } from "@/lib/permissions";
 import { setSetting } from "@/lib/settings";
 
@@ -44,11 +44,15 @@ beforeAll(async () => {
   pat = await addPerson(clubA, "Pat Sample", null);
   lee = await addPerson(clubA, "Lee Sample", null);
   const manager = await addPerson(clubA, "Sam Manager", "manager@example.org");
-  const second = await addPerson(clubA, "Kim Manager", "kim@example.org");
+  const holder = await addPerson(clubA, "Kim Manager", "kim@example.org");
   const treasurer = await addPerson(clubA, "Ann Treasurer", "treasurer@example.org");
   await inA(async (tx) => {
-    for (const id of [manager, second]) await grantRole(tx, "system", await roleId(tx, "membershipManager"), { person: id });
+    await grantRole(tx, "system", await roleId(tx, "membershipManager"), { person: manager });
     await grantRole(tx, "system", await roleId(tx, "treasurer"), { person: treasurer });
+    // Kim holds membership.manage through the Membership Manager position.
+    const [office] = await tx.insert(position).values({ clubId: clubA, name: "Membership Manager" }).returning({ id: position.id });
+    await grantRole(tx, "system", await roleId(tx, "membershipManager"), { position: office!.id });
+    await tx.insert(positionTerm).values({ clubId: clubA, positionId: office!.id, personId: holder, startDate: "2021-01-01" });
   });
   otherPerson = await addPerson(clubB, "Other Sample", null);
 });
@@ -104,9 +108,12 @@ describe("notifyLicenseFlags", () => {
     await setSetting(clubA, "club.modules", { membership: false });
     await flag(clubA, { personId: pat, callSign: "N0CALL", kind: "cancelled" });
     expect(await notifyLicenseFlags(clubA)).toBe(0);
+    expect(await unnotified(clubA)).toHaveLength(1);
     await setSetting(clubA, "club.modules", { membership: true });
 
-    // Club B has flags but no one holds membership.manage.
+    // Club B has flags, and its only membership manager has no address.
+    const noEmail = await addPerson(clubB, "Ray Nomail", null);
+    await withClub(clubB, async (tx) => grantRole(tx, "system", await roleId(tx, "membershipManager"), { person: noEmail }));
     expect(await notifyLicenseFlags(clubB)).toBe(0);
     expect(email.sent).toEqual([]);
     expect(await unnotified(clubB)).toHaveLength(1);
