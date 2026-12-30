@@ -36,18 +36,23 @@ export async function applicationStatusUrl(clubId: string, applicationId: string
   return url.toString();
 }
 
+/** Email addresses of everyone holding membership.approve; see permissionEmails. */
+export function approverEmails(tx: ClubTransaction): Promise<string[]> {
+  return permissionEmails(tx, "membership.approve");
+}
+
 /**
- * Email addresses of everyone holding membership.approve: granted to them, or to a position they
- * hold today, counted as `can` and heldPositions count them. Committee grants join once committees
+ * Email addresses of everyone holding `permission`: granted to them, or to a position they hold
+ * today, counted as `can` and heldPositions count them. Committee grants join once committees
  * register a subject source. Lower-cased and without repeats.
  */
-export async function approverEmails(tx: ClubTransaction): Promise<string[]> {
+export async function permissionEmails(tx: ClubTransaction, permission: string): Promise<string[]> {
   const { rows } = await tx.execute<{ email: string }>(sql`
     with club as (select nullif(current_setting('app.club_id', true), '')::uuid as id),
     grants as (
       select g.person_id, g.position_id from role_grant g
       join role_permission p on p.club_id = g.club_id and p.role_id = g.role_id
-      where g.club_id = (select id from club) and p.permission = 'membership.approve'
+      where g.club_id = (select id from club) and p.permission = ${permission}
     ),
     approvers as (
       select person_id from grants where person_id is not null

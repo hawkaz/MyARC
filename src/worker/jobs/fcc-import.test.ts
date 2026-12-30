@@ -8,12 +8,12 @@ import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { club, fccLicense, withClub } from "@/db";
 import { zip } from "../../lib/export/zip.ts";
-import { scheduleJob } from "../../lib/jobs/index.ts";
+import { enqueue, scheduleJob } from "../../lib/jobs/index.ts";
 import { setSetting } from "../../lib/settings/index.ts";
 import { createFccImportHandler, scheduleFccImport } from "./fcc-import.ts";
 import { holdFccTable } from "../../db/test-fcc-lock.ts";
 
-vi.mock("../../lib/jobs/index.ts", async (original) => ({ ...(await original<object>()), scheduleJob: vi.fn(async () => {}) }));
+vi.mock("../../lib/jobs/index.ts", async (original) => ({ ...(await original<object>()), scheduleJob: vi.fn(async () => {}), enqueue: vi.fn(async () => "job") }));
 
 const fixtures = new URL("../../lib/fcc/fixtures/", import.meta.url);
 const body = zip(["HD.dat", "EN.dat", "AM.dat"].map((name) => ({ name, data: readFileSync(new URL(name, fixtures)) })));
@@ -57,6 +57,8 @@ describe("the fcc.import job", () => {
     log.mockRestore();
     expect(loaded.map((row) => row.callSign).sort()).toEqual(["N0CALA", "N0CALB", "N0CALC", "N0CALL"]);
     expect(existsSync(join(root, id))).toBe(false);
+    // The license check is queued for every club, this one among them.
+    expect(enqueue).toHaveBeenCalledWith(clubId, "fcc.license-check", {}, expect.anything());
     expect(existsSync(stale)).toBe(false);
   });
 });
