@@ -7,7 +7,7 @@ import { clubDate, createMembershipTerm, createMembershipType } from "../src/lib
 import { createRenewalLink } from "../src/lib/membership/renewal-links.ts";
 import { recordEvent } from "../src/lib/payments/index.ts";
 import { getSetting, setSetting } from "../src/lib/settings/index.ts";
-import { SAMPLE_PAYMENT_INSTRUCTIONS as MANUAL, seedClub } from "./support/seed.ts";
+import { retireType, SAMPLE_PAYMENT_INSTRUCTIONS as MANUAL, seedClub } from "./support/seed.ts";
 
 // The one-click renewal page (P1-12, docs/specs/renewal-links.md). WCAG 2.2 AA is the floor (ADR 0013).
 // Sample data only. The member is signed out throughout: the link is all they have.
@@ -20,6 +20,12 @@ const run = randomBytes(2).toString("hex").toUpperCase();
 
 test.beforeAll(async ({ baseURL }) => {
   clubId = await seedClub(new URL(baseURL!).origin);
+});
+
+// The club is shared with the join tests, which list every type on offer: each test's type is retired when it ends.
+const typesMade: string[] = [];
+test.afterEach(async () => {
+  for (const typeId of typesMade.splice(0)) await retireType(clubId, typeId);
 });
 
 async function expectAccessible(page: Page) {
@@ -45,6 +51,7 @@ async function linkedMember(name: string, priceCents = 2500): Promise<{ termId: 
       eligibilityNotes: "",
       householdAllowed: false,
     });
+    typesMade.push(typeId);
     const [row] = await tx.insert(person).values({ clubId, name, email: `member-${randomBytes(4).toString("hex")}@example.org` }).returning({ id: person.id });
     const termId = await createMembershipTerm(tx, "system", { personId: row!.id, membershipTypeId: typeId, joinDate: today, status: "active" });
     return { termId, token: await createRenewalLink(tx, termId, today) };
