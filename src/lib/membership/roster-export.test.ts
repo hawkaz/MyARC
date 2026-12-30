@@ -3,7 +3,7 @@
 import { randomUUID } from "node:crypto";
 import { desc, eq } from "drizzle-orm";
 import { beforeAll, describe, expect, it } from "vitest";
-import { auditEntry, club, membershipTerm, person, role, roleGrant, rolePermission, withClub, type ClubTransaction } from "@/db";
+import { auditEntry, club, membershipTerm, membershipType, person, role, roleGrant, rolePermission, withClub, type ClubTransaction } from "@/db";
 import { migrate } from "@/db/migrate";
 import type { Permission } from "@/lib/permissions";
 import { ROSTER_FIELDS, ROSTER_LEVELS, type RosterField, type RosterLevel } from "@/lib/settings/club-values";
@@ -14,6 +14,7 @@ import {
   createMembershipType,
   MembershipError,
   rosterCsv,
+  rosterFilterOptions,
   rosterFor,
   setMembershipTermStatus,
   setRosterPreference,
@@ -259,6 +260,32 @@ describe("rosterFor's filter", () => {
     expect(await fieldError(inA((tx) => rosterFor(tx, officer, { householdId: "not-an-id" })))).toBe("filter:invalid");
     expect(await fieldError(inA((tx) => rosterFor(tx, officer, { membershipTypeId: "1' or '1'='1" })))).toBe("filter:invalid");
     expect(await fieldError(inA((tx) => rosterFor(tx, officer, { householdId: [household] as unknown as string })))).toBe("filter:invalid");
+  });
+
+  it("offers each viewer only the filters it may use, with this club's choices", async () => {
+    await inA((tx) => setRosterVisibility(tx, actor, everyone("members")));
+    const options = (viewer: string | null) => inA((tx) => rosterFilterOptions(tx, viewer));
+    expect(await options(viewers[2]!.id)).toEqual({ types: [{ id: family, name: "Family" }, { id: full, name: "Full" }], statusAndHousehold: false, households: [] });
+    expect(await options(officer)).toEqual({ types: [{ id: family, name: "Family" }, { id: full, name: "Full" }], statusAndHousehold: true, households: [{ id: household, name: "Gail Grace" }] });
+    expect(await options(null)).toEqual({ types: null, statusAndHousehold: false, households: [] });
+    expect(await options(viewers[1]!.id)).toEqual({ types: null, statusAndHousehold: false, households: [] });
+    // A household with no current member, a retired type no member holds, and another club's household aren't offered.
+    const nobody = await inA(async (tx) => (await tx.insert(person).values({ clubId: clubA, name: "Nobody Current" }).returning({ id: person.id }))[0]!.id);
+    await inA((tx) => createHousehold(tx, actor, family, nobody));
+    await inA((tx) => createMembershipType(tx, actor, type("Unheld")));
+    const otherType = await withClub(clubB, (tx) => createMembershipType(tx, actor, type("Other Family", true)));
+    const otherPrimary = await addMember(clubB, otherType, "Other Primary");
+    await withClub(clubB, (tx) => createHousehold(tx, actor, otherType, otherPrimary));
+    expect((await options(officer)).households).toEqual([{ id: household, name: "Gail Grace" }]);
+    expect((await options(officer)).types).toEqual([{ id: family, name: "Family" }, { id: full, name: "Full" }]);
+    const unheld = (await inA((tx) => tx.select().from(membershipType).where(eq(membershipType.name, "Unheld"))))[0]!.id;
+    expect((await inA((tx) => rosterFilterOptions(tx, officer, unheld))).types).toEqual([{ id: family, name: "Family" }, { id: full, name: "Full" }, { id: unheld, name: "Unheld" }]);
+    expect((await inA((tx) => rosterFilterOptions(tx, officer, otherType))).types).toHaveLength(2);
+    await inA((tx) => setRosterVisibility(tx, actor, { ...everyone("members"), membershipType: "public" }));
+    expect((await options(null)).types).toHaveLength(2);
+    await inA((tx) => setRosterVisibility(tx, actor, { ...everyone("members"), membershipType: "board" }));
+    expect((await options(viewers[2]!.id)).types).toBeNull();
+    expect((await options(officer)).types).toHaveLength(2);
   });
 
   it("matches no one of another club", async () => {
