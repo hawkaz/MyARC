@@ -60,7 +60,12 @@ for (const colorScheme of ["light", "dark"] as const) {
 
       // Clearing every box says no payment emails are sent.
       const again = page.getByRole("region", { name: p.noticeTitle });
-      for (const box of await again.getByRole("checkbox", { checked: true }).all()) await box.uncheck({ force: true });
+      const ticked = again.getByRole("checkbox", { checked: true });
+      // One at a time from the first: unticking one changes which boxes the locator finds.
+      while ((await ticked.count()) > 0) {
+        const name = (await ticked.first().getAttribute("aria-label")) ?? (await ticked.first().evaluate((box) => box.closest("label")?.textContent ?? ""));
+        await again.getByText(name, { exact: true }).click();
+      }
       await again.getByRole("button", { name: p.noticeSave }).click();
       await expect(again.getByText(p.noticeSavedNone)).toBeVisible();
       await expectAccessible(page);
