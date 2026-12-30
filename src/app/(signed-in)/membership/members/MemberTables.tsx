@@ -1,4 +1,5 @@
 "use client";
+import { PaymentStatusCell, type PaymentListRow } from "../../finance/payments/PaymentTables";
 import { useTranslations } from "next-intl";
 import styles from "./members.module.css";
 import { DataTable, StatusBadge, type DataTableColumn, type StatusTone } from "@/ui";
@@ -38,4 +39,18 @@ export function HouseholdTable({ rows }: { rows: HouseholdRow[] }) {
     { id: "role", name: t("householdRole"), cell: (row) => row.role },
   ];
   return <DataTable label={t("household")} columns={columns} rows={rows} empty={t("noHousehold")} />;
+}
+
+export type MemberPaymentRow = Pick<PaymentListRow, "id" | "date" | "method" | "gross" | "status" | "statusLabel" | "refunded" | "pending">;
+
+/** A member's payments on their member record: date, method, amount and whether it was refunded. */
+export function MemberPaymentsTable({ rows }: { rows: MemberPaymentRow[] }) {
+  const t = useTranslations("members");
+  const columns: DataTableColumn<MemberPaymentRow>[] = [
+    { id: "date", name: t("paymentDate"), cell: (row) => row.date },
+    { id: "status", name: t("paymentStatus"), cell: (row) => <PaymentStatusCell row={row} /> },
+    { id: "amount", name: t("paymentAmount"), numeric: true, cell: (row) => row.gross },
+    { id: "method", name: t("paymentMethod"), cell: (row) => row.method },
+  ];
+  return <DataTable label={t("paymentsTable")} columns={columns} rows={rows} empty={t("noPayments")} />;
 }
