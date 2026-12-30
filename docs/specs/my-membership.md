@@ -38,11 +38,16 @@ A signed-in member sees their terms, household, roster privacy choices and payme
 12. Saving calls `changeOwnDetails` for the signed-in person, so a forged person ID changes nothing and comes back to the member's own form saying nothing was saved. Success returns to My membership with a message naming what was saved and what was sent for review, and My membership lists changes waiting for the membership manager (with the person's name when it is a household member's). A refused value shows an error summary linking to the field and the field's error, says nothing was changed, and starts the form again from what is stored: no detail is put in the page's address.
 13. End-to-end tests: a member saves a phone at once and sends a new name for review (checked in the database); a primary member changes their spouse's phone, and the spouse gets not found on the primary's form; a forged person ID and a refused call sign change and queue nothing. Both screens pass the axe WCAG 2.2 AA checks on phone and desktop, light and dark.
 
+14. Part 4: `/membership/changes` (menu: Detail changes, in the officers group, permission `membership.manage`) lists the club's pending changes oldest first, each with the person (linked to the member page for a viewer with `membership.view`), the detail, the value saved now, the value asked for, and who asked and when. Approve saves the change with `decideMemberChange`; Reject asks first in a dialog naming the person and the detail. Both show a result above the list. An approval the value no longer passes shows the field's reason and leaves the change waiting. With nothing waiting it says so.
+15. The same page's "Details to check" section has a box for each of name, phone, address and call sign, ticked from `membership.reviewedFields`; saving calls `setReviewedFields` (audited as `setting.update`) and says it was saved.
+16. Anyone without `membership.manage` gets not found, and both actions change nothing for them.
+17. End-to-end tests (run with the branding tests, since the setting is club-wide, and reset afterwards): the manager approves one change and rejects another through the dialog, with the names, statuses and audit entries checked in the database; the manager makes phone a detail to check and a member's phone change then waits in the queue; a member gets not found. The page passes the axe WCAG 2.2 AA checks on phone and desktop, light and dark, with the dialog open too.
+
 ## Screens and states
 
 - **My membership** (`/membership/me`): heading, one sentence naming the person, then the member page's sections (License and ARRL, Contact, Terms, Household, Payments) and Roster privacy. Empty states as on the member page ("No terms yet", "Not in a household", no payments) and "You don't hide anything". Error: an alert with a retry. No loading file, as on the member page, so the not-found answer keeps its status.
 - **Change my details** (`/membership/me/edit`): heading (naming the household member when it isn't the member), what is reviewed, waiting changes, four fields, Cancel and Save details. Error: a danger alert with the field's link. Success: back on My membership with a success alert. No loading file, so not found keeps its status.
-- Part 4 adds the manager's queue with the reviewed-details setting.
+- **Detail changes to check** (`/membership/changes`): heading, one sentence, a card per waiting change with Approve and Reject, then Details to check. Empty: "No changes are waiting." Error: a danger alert (a value that no longer passes, or a failure). Success: a success alert. No loading file, so not found keeps its status.
 
 ## Settings
 
@@ -73,4 +78,6 @@ None.
 - Payment dates keep the member page's long format ("March 1, 2026"), as on the payment list, so the two pages agree.
 - The module-off case isn't covered end to end: switching the membership module off is club-wide and would disturb other specs; the page checks `isModuleOn` like the roster privacy page.
 - The edit form is a plain server form; after a refused save it starts again from what is stored, as the member edit page does for phone and address, since every detail here is personal.
+- The menu lists items without a group before the grouped ones (each group's items together), so the member's My membership item doesn't split the officers group.
+- The setting sits on the queue page rather than a separate admin page: the manager decides what to check where they see what arrives.
 - `changeOwnDetails` takes the details as the member typed them; the caller passes only the details on its form.
