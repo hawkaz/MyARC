@@ -2,10 +2,11 @@ import { and, asc, eq, inArray, isNull } from "drizzle-orm";
 import { householdMember, householdRule, person, type ClubTransaction } from "@/db";
 import { getHousehold, getMemberRecord, getRosterPreference, listMembershipTerms, listMembershipTypes } from "@/lib/membership";
 import { can } from "@/lib/permissions";
+import { listPayments } from "@/lib/payments/refunds";
 
 /**
  * What the member page shows: the person, their record, terms and current household, or null when
- * the viewer lacks membership.view or the person isn't in the club. Contact details only for viewers with directory.viewAll.
+ * the viewer lacks membership.view or the person isn't in the club, and the payments they made. Contact details only for viewers with directory.viewAll.
  */
 export async function loadMember(tx: ClubTransaction, clubId: string, viewerId: string, personId: string) {
   if (!(await can(tx, viewerId, "membership.view"))) return null;
@@ -45,5 +46,7 @@ export async function loadMember(tx: ClubTransaction, clubId: string, viewerId: 
     canManage,
     terms: terms.map((term) => ({ ...term, typeName: typeName(term.membershipTypeId) })),
     household: household && { typeName: typeName(household.membershipTypeId), members },
+    // The member's own payments and whether each was refunded (P1-09, docs/specs/refunds.md).
+    payments: await listPayments(tx, { payerPersonId: personId }),
   };
 }
