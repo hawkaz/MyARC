@@ -54,7 +54,7 @@ The Children's Online Privacy Protection Rule, 16 CFR Part 312 ("COPPA"), as ame
 ### Setting and screen (part 2)
 
 7. `membership.youth` is off by default; people with `membership.manage` switch it on and off on `/admin/membership/youth` (others get no menu item and a not-found page), which explains what it does and that the club should check whether COPPA applies; the change is audited.
-8. The daily job (`youthConsent.expire`, 03:40 UTC) deletes expired requests for every club, with youth membership on or off.
+8. The daily job (`youth-consent.expire`, 03:40 UTC) deletes expired requests for every club, with youth membership on or off.
 
 ### Join form (parts 3 and 4)
 

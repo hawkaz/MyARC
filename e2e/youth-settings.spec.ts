@@ -1,7 +1,8 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import messages from "../messages/en-US.json" with { type: "json" };
-import { addMember, seedClub } from "./support/seed.ts";
+import { setSetting } from "../src/lib/settings/index.ts";
+import { addMember, seedClub, setMembershipModule } from "./support/seed.ts";
 import { signIn } from "./support/sign-in.ts";
 
 // The youth membership switch (P1-20, docs/specs/youth-consent.md, part 2). It changes the join
@@ -13,6 +14,15 @@ let clubId: string;
 
 test.beforeAll(async ({ baseURL }) => {
   clubId = await seedClub(new URL(baseURL!).origin);
+});
+// Each test starts from the default, with the membership module on (join-closed switches it off),
+// and the file leaves youth membership off for the tests after it.
+test.beforeEach(async () => {
+  await setMembershipModule(clubId, true);
+  await setSetting(clubId, "membership.youth", false);
+});
+test.afterAll(async () => {
+  await setSetting(clubId, "membership.youth", false);
 });
 
 async function expectAccessible(page: Page) {

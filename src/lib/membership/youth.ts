@@ -26,12 +26,13 @@ const DAY_MS = 86_400_000;
 /** A refused consent request: the field and a code the form turns into text, as ApplicationError has. */
 export class ConsentError extends Error {
   override name = "ConsentError";
-  constructor(
-    readonly field: "dateOfBirth" | "guardianName" | "guardianEmail",
-    readonly code: string,
-    message: string,
-  ) {
+  // Plain fields, not parameter properties: the worker runs this file with Node's type stripping.
+  readonly field: "dateOfBirth" | "guardianName" | "guardianEmail";
+  readonly code: string;
+  constructor(field: ConsentError["field"], code: string, message: string) {
     super(message);
+    this.field = field;
+    this.code = code;
   }
 }
 
