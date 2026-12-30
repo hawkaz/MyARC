@@ -40,13 +40,13 @@ Members (they open the link from their reminder); the renewal job (#139), which 
 7. Each checkout it starts is audited as `renewalLink.checkout` by the term's person on the term, with the processor and amount and nothing secret.
 8. A verified webhook payment from that checkout renews the term (renewals criterion 5) and uses the link up: opening it again is refused.
 
-### The renewal page and the link in reminders (part 3)
+### The renewal page and the link in reminders (parts 3 and 4)
 
 9. Each renewal reminder email carries the term's own new link (`{renewUrl}` in `renewalReminder`), made in the transaction that claims the reminder and removed with the claim when the email can't be queued. The lapse notice carries none, since the link expires with the grace period.
-10. `/renew/{token}` with a working link shows "Renew your membership", the member's name, the type, the expiry date and the amount, one "Pay with <processor>" button per connected processor (primary with one), and the club's instructions for paying by hand under "Other ways to pay"; with neither, it says to contact the club. It sends `Referrer-Policy: no-referrer` and isn't indexed.
+10. `/renew/{token}` with a working link shows "Renew your membership", the member's name, the type, the expiry date and the amount, one "Pay with <processor>" button per connected processor (primary with one), and the club's instructions for paying by hand under "Other ways to pay"; with neither, it says to contact the club. Its referrer policy is `no-referrer` and it asks not to be indexed.
 11. A link that doesn't work answers with a page that says the link can't be used (expired, already used or not valid, without saying which) and to sign in or contact the club; it names no member.
 12. Back from checkout (`checkout=done`) the page says the renewal is paid once the webhook has renewed it, and meanwhile that the club is waiting for the processor, with no pay buttons, reading itself again every 5 seconds for 3 minutes as the application status page does. `checkout=cancelled` says nothing was charged. A failed start says the payment couldn't be started.
-13. On a phone, a member goes from the email's link to the processor's checkout in one tap on the page (proven by an end-to-end test with the test processor).
+13. A member goes from the email's link to the processor's checkout with one press on the page and no sign-in: the page loads on a phone with the pay buttons under the amount (end-to-end test), and pressing one sends the member to that processor's checkout for the link's renewal (unit test of the action, since the processors' keys in the end-to-end database are shared with the payment settings tests).
 14. All interface text comes from `messages/en-US.json`; the page uses only `src/ui` components, works by keyboard alone and passes the axe WCAG 2.2 AA checks on phone and desktop in light and dark themes.
 
 ## Screens and states
@@ -70,7 +70,7 @@ None new. The link's life comes from `renewals.graceDays`; the processors and th
 
 ## Assumptions
 
-- Three pull requests: the table and links; the checkout function; the page with the link in reminders, so no reminder carries a link before its page exists. Only the last closes the issue.
+- Four pull requests of about 400 lines: the table and links; the checkout function; the renewal page's data, pay action and text; the page itself with the link in reminders, so no reminder carries a link before its page exists. Only the last closes the issue.
 - "Signed" in the issue is met by a random token stored hashed, as the sign-in codes are, rather than an HMAC: a stored token can be used up, which a signature alone can't.
 - One link per reminder email: the token can't be read back from its hash, so each reminder makes a new one; all of a term's links are used up together.
 - A link is used up by the renewal, not by opening it, so link scanners and cancelled checkouts don't spend it.
@@ -78,6 +78,7 @@ None new. The link's life comes from `renewals.graceDays`; the processors and th
 - The actor of `renewalLink.checkout` is the term's person ID, as later features store a person's ID.
 - The token reaches the club's own processor in the return addresses; the processor already holds the payment details.
 - The checkout is audited after the processor answers, so a checkout that couldn't be started isn't recorded as one.
+- The renewal page reuses the application status page's pay buttons and refresh, so both pay pages behave alike.
 - The paid page after return shows for a link used within the last hour, so a member who pays sees it, and an old link still says it can't be used.
 
 ## Open questions
