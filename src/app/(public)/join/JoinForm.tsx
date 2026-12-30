@@ -23,7 +23,7 @@ type Detail = "callSign" | "name" | "email" | "licenseClass" | "licenseExpiresOn
 type Problem = { field: string; code: string; fixed?: boolean };
 type StepKey = "type" | "details" | "household" | "questions" | "check";
 type Notice = "checking" | "found" | "foundKept" | "notFound" | "lookupFailed" | "";
-type Failure = "expired" | "tooFast" | "rateLimited" | "closed" | "network" | "retired" | "changed";
+type Failure = "expired" | "tooFast" | "rateLimited" | "closed" | "network" | "retired" | "changed" | "consent";
 
 const DETAILS: Detail[] = ["callSign", "name", "email", "licenseClass", "licenseExpiresOn"];
 const CLASSES = ["Technician", "General", "Amateur Extra", "Advanced", "Novice", "Technician Plus"];
@@ -47,7 +47,21 @@ function asDate(value: string): string {
 }
 
 /** The public application form, in short steps with a check-your-answers page: docs/specs/join-form.md. */
-export function JoinForm({ types, token: firstToken, clubName, dateOfBirth }: { types: JoinType[]; token: string; clubName: string; dateOfBirth?: string }) {
+export function JoinForm({
+  types,
+  token: firstToken,
+  clubName,
+  dateOfBirth,
+  consentToken,
+}: {
+  types: JoinType[];
+  token: string;
+  clubName: string;
+  /** With youth membership on, the date of birth given before the form (docs/specs/youth-consent.md). */
+  dateOfBirth?: string;
+  /** From a guardian's consent link, for an applicant under 13. */
+  consentToken?: string;
+}) {
   const t = useTranslations("join");
   // Per-field and per-step text is read by key from the message file, which a literal t() call can't do.
   const text = useMessages().join;
@@ -225,7 +239,7 @@ export function JoinForm({ types, token: firstToken, clubName, dateOfBirth }: { 
     const kept = Object.fromEntries(Object.entries(answers).filter(([id]) => fields.some((field) => field.id === id)));
     try {
       const householdMembers = sentMembers.map(({ householdRuleId, name, callSign, licenseClass, licenseExpiresOn }) => ({ householdRuleId, name, callSign, licenseClass, licenseExpiresOn }));
-      const result = await sendApplication({ membershipTypeId: typeId, ...details, answers: kept, householdMembers, ...(dateOfBirth ? { dateOfBirth } : {}), token: token.current, website: website.current?.value ?? "" });
+      const result = await sendApplication({ membershipTypeId: typeId, ...details, answers: kept, householdMembers, ...(dateOfBirth ? { dateOfBirth } : {}), ...(consentToken ? { consentToken } : {}), token: token.current, website: website.current?.value ?? "" });
       if (result.ok) {
         moved.current = true;
         return setSent({ emailed: result.emailed, payUrl: result.payUrl, dueCents: result.dueCents });
@@ -233,6 +247,8 @@ export function JoinForm({ types, token: firstToken, clubName, dateOfBirth }: { 
       if (result.token) token.current = result.token;
       // A type retired since the page loaded can't be chosen again here: the page must be loaded again.
       if (result.field === TYPE_FIELD && result.code === "retired") return fail("retired");
+      // The consent link stopped working since the page loaded (used, or run out).
+      if (result.field === "consent") return fail("consent");
       const problems = result.field === "answers" ? (result.problems ?? []).map((p) => ({ field: p.fieldId, code: p.code })) : [{ field: result.field, code: result.code }];
       const first = problems.map((p) => stepOf(p.field)).find((index) => index >= 0);
       // A question this page doesn't show, or a refusal of the whole form.
@@ -249,7 +265,7 @@ export function JoinForm({ types, token: firstToken, clubName, dateOfBirth }: { 
 
   const email = details.email.trim();
   // Refusals that only loading the page again can fix.
-  const deadEnd = failure === "retired" || failure === "changed" || failure === "closed";
+  const deadEnd = failure === "retired" || failure === "changed" || failure === "closed" || failure === "consent";
   if (sent) {
     return (
       <section className={styles.form} aria-labelledby="join-sent">
@@ -340,7 +356,7 @@ export function JoinForm({ types, token: firstToken, clubName, dateOfBirth }: { 
               {...(deadEnd
                 ? {
                     action: (
-                      <a className="ma-link" href="/join">
+                      <a className="ma-link" href={consentToken ? `/join/consent/${consentToken}` : "/join"}>
                         {t("reload")}
                       </a>
                     ),
