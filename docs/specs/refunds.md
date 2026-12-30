@@ -69,6 +69,8 @@ None.
 - The processor is called inside the transaction with the payment row locked before anything is read, so two refunds at once are checked one after the other. If the transaction then fails, the processor has the refund under the form's key, so sending the form again refunds nothing more, and its webhook still records it.
 - A manual refund can't be dated before its payment or after the club's today.
 - The audit entries carry amounts and IDs only, as for payments.
+- After a refund the list reads it back by the form's key (amount, payer, processor), so a changed address can't make the alert say something else. An amount over what is left isn't confirmed in the dialog; it goes straight to the check.
+- A processor refund isn't driven end to end in the browser tests, as the shared test club may hold real processor keys; the unit tests cover it with the test adapter.
 - The list shows the newest 200 matching payments and payouts and says when there are more; narrowing the dates shows older ones.
 
 ## Open questions

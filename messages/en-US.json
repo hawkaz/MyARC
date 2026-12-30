@@ -622,7 +622,8 @@
       "exportCreate": "Make data export",
       "fccImport": "Update FCC license data",
       "paypalPayouts": "Read PayPal payouts",
-      "renewals": "Send renewal reminders and lapse members"
+      "renewals": "Send renewal reminders and lapse members",
+      "rosterPdf": "Make a roster PDF"
     },
     "empty": "No jobs yet. Jobs appear here when the club sends email or makes a backup.",
     "emptyFiltered": "No jobs in this state. Choose All states to see every job.",
@@ -2007,6 +2008,8 @@
     "downloadsIntro": "A spreadsheet file (CSV) of the members listed below, with only what you see on this page.",
     "downloadCsv": "Download spreadsheet (CSV)",
     "showAll": "Show all members",
+    "createPdf": "Create PDF",
+    "pdfIntro": "Or create a PDF of the same members to print or share. It takes a few seconds, and you download it on the next page.",
     "fields": {
       "name": "Name",
       "callSign": "Call sign",
@@ -2105,6 +2108,27 @@
     "refusedNext": "To renew, sign in or contact the club.",
     "signIn": "Sign in"
   },
+  "rosterPdf": {
+    "title": "Roster PDF",
+    "intro": "Your roster PDF has the members you chose with the filter, and only what you see on the roster.",
+    "none": "You haven’t asked for a roster PDF yet",
+    "noneHelp": "Choose Create PDF on the roster.",
+    "waiting": "Making your PDF",
+    "waitingHelp": "It usually takes a few seconds, and this page updates by itself.",
+    "slow": "This is taking longer than usual",
+    "slowHelp": "Try again later, or tell the club’s administrator.",
+    "failed": "Your PDF couldn’t be made",
+    "failedHelp": "Go back to the roster and choose Create PDF again. If it keeps failing, tell the club’s administrator.",
+    "ready": "Your PDF is ready",
+    "readyAt": "Made {at} ({zone} time). You can download it for {hours} hours.",
+    "download": "Download PDF",
+    "gone": "Your PDF is no longer available",
+    "goneHelp": "PDFs are kept for a day, and only while you see the roster as you did then. Go back to the roster and choose Create PDF again.",
+    "backToRoster": "Back to the roster",
+    "notStarted": "Nothing was started",
+    "notStartedHelp": "Your PDF wasn’t started. Go back to the roster and choose Create PDF again.",
+    "pageTitle": "Roster PDF · {clubName}"
+  },
   "paymentList": {
     "title": "Payment list",
     "intro": "Every payment, refund and payout the club has recorded, newest first. Fees are what each processor actually charged.",
@@ -2152,6 +2176,69 @@
       "import": "Imported"
     },
     "paymentsTable": "Payments found",
-    "emptyPayoutsNone": "No payouts yet. They show here once a processor sends money to the club's bank account."
+    "emptyPayoutsNone": "No payouts yet. They show here once a processor sends money to the club's bank account.",
+    "refund": "Refund",
+    "refundLabel": "Refund the payment from {payer} on {date}",
+    "refundedTitle": "Refund recorded",
+    "refundedText": "Refund of {amount} to {payer} recorded against the original payment.",
+    "requestedTitle": "Refund sent to the processor",
+    "requestedText": "Refund of {amount} to {payer} sent to {provider}. It shows as pending until {provider} confirms it, usually within a few minutes."
+  },
+  "refund": {
+    "title": "Refund a payment",
+    "back": "Back to the payment list",
+    "payment": "Payment",
+    "payer": "Payer",
+    "paidOn": "Paid on",
+    "method": "Paid with",
+    "gross": "Amount paid",
+    "fee": "Processor fee",
+    "left": "Left to refund",
+    "earlier": "Earlier refunds",
+    "earlierTable": "Earlier refunds of this payment",
+    "refundedOn": "Refunded on",
+    "amount": "Amount",
+    "noEarlier": "No refunds of this payment yet.",
+    "pendingNote": "A refund of {amount} is waiting for the processor to confirm it.",
+    "nothingLeftTitle": "Refunded in full",
+    "nothingLeft": "Nothing is left to refund on this payment.",
+    "processorIntro": "MyARC asks {provider} to send the money back to the payer's card or account. The processor decides how much of its fee it returns; that shows once it confirms the refund.",
+    "manualIntro": "Record a refund you made outside MyARC, by Zelle, cash or check.",
+    "fields": {
+      "amount": "Amount to refund",
+      "amountHelp": "Up to {left}.",
+      "method": "How the money went back",
+      "reference": "Reference",
+      "referenceHelp": "The Zelle confirmation or check number. Not needed for cash.",
+      "refundedOn": "Date refunded"
+    },
+    "methods": {
+      "check": "Check",
+      "cash": "Cash",
+      "zelle": "Zelle"
+    },
+    "submit": "Refund payment",
+    "confirmTitle": "Refund {amount} to {payer}?",
+    "confirmProcessor": "{provider} sends the money back. This can't be undone.",
+    "confirmManual": "The refund is recorded against the payment. This can't be undone.",
+    "confirm": "Refund {amount}",
+    "cancel": "Cancel",
+    "busy": "Refunding…",
+    "invalid": "The refund wasn't recorded",
+    "invalidFix": "Fix these and try again:",
+    "errors": {
+      "amountCents": "Enter an amount from $0.01 to {left}.",
+      "tooMuch": "Enter {left} or less. That is what is left to refund.",
+      "method": "Choose how the money went back.",
+      "reference": "Enter the reference (up to 100 characters); it is needed for Zelle and check.",
+      "refundedOn": "Enter a date from the payment's date to today.",
+      "form": "Reload the page and try again."
+    },
+    "notRefunded": "The refund didn't go through",
+    "forbidden": "Only people who can record payments can refund them.",
+    "notConnected": "{provider} isn't connected any more. Connect it in the payment settings, then try again.",
+    "failed": "The processor refused the refund or couldn't be reached. Nothing was refunded. Try again, or check the payment in the processor's dashboard.",
+    "notFound": "This payment isn't in the club's records. Go back to the payment list and choose the payment again.",
+    "error": "The refund couldn't be saved. Check the payment list before trying again: if the payment was refunded through a processor, the processor may already have it."
   }
 }

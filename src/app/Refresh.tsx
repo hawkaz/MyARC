@@ -2,7 +2,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 
-/** Reloads the page's data every few seconds while an export waits or runs, so its status stays current. */
+/** Reloads the page's data every few seconds while a job waits or runs, so its status stays current. */
 export function Refresh({ seconds = 3 }: { seconds?: number }) {
   const router = useRouter();
   useEffect(() => {
