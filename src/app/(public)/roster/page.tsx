@@ -12,6 +12,8 @@ import { Button, Select } from "@/ui";
 import { clubBranding, PublicPage } from "../../PublicPage";
 import { memberLabels } from "../../(signed-in)/membership/members/labels";
 import { SignedInShell } from "../../(signed-in)/SignedInShell";
+import { createRosterPdf } from "./actions";
+import { CreatePdfButton } from "./CreatePdfButton";
 import { rosterFilter, rosterQuery, type RosterSearch } from "./filter";
 import { RosterTable, type RosterTableRow } from "./RosterTable";
 import styles from "./roster.module.css";
@@ -69,10 +71,17 @@ export default async function RosterPage({ searchParams }: { searchParams: Promi
     <section className={styles.downloads} aria-labelledby="roster-downloads">
       <h2 id="roster-downloads" className="ma-title-2">{t("downloadsTitle")}</h2>
       <p>{t("downloadsIntro")}</p>
-      <a className={`ma-btn ${styles.download}`} href={`${rosterPath}/csv${rosterQuery(filter)}`} download>
+      <a className="ma-btn" href={`${rosterPath}/csv${rosterQuery(filter)}`} download>
         <Download className="ma-icon" aria-hidden />
         {t("downloadCsv")}
       </a>
+      <p>{t("pdfIntro")}</p>
+      <form action={createRosterPdf}>
+        {filter.membershipTypeId && <input type="hidden" name="type" value={filter.membershipTypeId} />}
+        {filter.status && <input type="hidden" name="status" value={filter.status} />}
+        {filter.householdId && <input type="hidden" name="household" value={filter.householdId} />}
+        <CreatePdfButton>{t("createPdf")}</CreatePdfButton>
+      </form>
     </section>
   );
   const rows: RosterTableRow[] = roster.rows.map((row, index) => ({

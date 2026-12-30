@@ -5,7 +5,7 @@ import { PgBoss } from "pg-boss";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { jobQueueConnection } from "../../db/job-queue.ts";
 import * as api from "./index.ts";
-import { enqueue, listJobs, registerHandler, retryJob, startJobs, stopJobs, type JobSummary } from "./index.ts";
+import { enqueue, findJob, listJobs, registerHandler, retryJob, startJobs, stopJobs, type JobSummary } from "./index.ts";
 
 // Queue names are unique to this run, so jobs left by an earlier run never interfere.
 const run = randomUUID().slice(0, 8);
@@ -40,7 +40,7 @@ afterAll(async () => {
 
 describe("job queue boundary", () => {
   it("exports the queue interface and nothing from pg-boss", () => {
-    expect(Object.keys(api).sort()).toEqual(["enqueue", "listJobs", "registerHandler", "retryJob", "scheduleClubJob", "scheduleJob", "startJobs", "stopJobs"]);
+    expect(Object.keys(api).sort()).toEqual(["enqueue", "findJob", "listJobs", "registerHandler", "retryJob", "scheduleClubJob", "scheduleJob", "startJobs", "stopJobs"]);
   });
 
   it.each([
@@ -56,6 +56,22 @@ describe("job queue boundary", () => {
   ])("lint on `%s` in %s reports %i error", async (code, filePath, errors) => {
     const [result] = await eslint.lintText(code, { filePath });
     expect(result!.messages.filter((m) => m.ruleId === "no-restricted-imports")).toHaveLength(errors);
+  });
+});
+
+describe("findJob", () => {
+  it("finds the club's newest job of a name whose payload holds the given values, and nothing in an unknown queue", async () => {
+    const name = `test.${run}.find`;
+    const [x, y] = [randomUUID(), randomUUID()];
+    const first = await enqueue(clubA, name, { personId: x, filter: {} });
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    const newest = await enqueue(clubA, name, { personId: x, filter: { status: "active" } });
+    await enqueue(clubA, name, { personId: y });
+    await enqueue(clubB, name, { personId: x });
+    expect((await findJob(clubA, name, { personId: x }))?.id).toBe(newest);
+    expect(first).not.toBe(newest);
+    expect(await findJob(clubB, name, { personId: y })).toBeUndefined();
+    expect(await findJob(clubA, `test.${run}.none`, { personId: x })).toBeUndefined();
   });
 });
 
