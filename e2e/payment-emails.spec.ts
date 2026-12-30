@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import messages from "../messages/en-US.json" with { type: "json" };
 import { setSetting } from "../src/lib/settings/index.ts";
-import { addMember, ensurePosition, givePosition, seedClub } from "./support/seed.ts";
+import { addMember, ensurePosition, givePosition, seedClub, setMemberEmail } from "./support/seed.ts";
 import { signIn } from "./support/sign-in.ts";
 
 // Changes the club's payments.noticePositions, so it runs in the one-worker group (playwright.config.ts)
@@ -45,15 +45,25 @@ for (const colorScheme of ["light", "dark"] as const) {
       const group = section.getByRole("group", { name: p.noticeLegend });
       const clerk = group.getByRole("checkbox", { name: CLERK, exact: true });
       await expect(clerk).not.toBeChecked();
-      await group.getByText(CLERK, { exact: true }).click();
+      // By keyboard alone: Space ticks the box, Enter on Save sends it.
+      await clerk.focus();
+      await page.keyboard.press("Space");
       await expect(clerk).toBeChecked();
-      await section.getByRole("button", { name: p.noticeSave }).click();
+      await section.getByRole("button", { name: p.noticeSave }).focus();
+      await page.keyboard.press("Enter");
       await expect(section.getByText(p.noticeSaved)).toBeVisible();
       await expect(section.getByText(p.noticeSavedTo.split("{positions}")[0]!)).toContainText(CLERK);
       await page.reload();
       await expect(page.getByRole("region", { name: p.noticeTitle }).getByRole("checkbox", { name: CLERK, exact: true })).toBeChecked();
       await expectAccessible(page);
       await shot(page, "payment-email-positions", info.project.name, colorScheme);
+
+      // Clearing every box says no payment emails are sent.
+      const again = page.getByRole("region", { name: p.noticeTitle });
+      for (const box of await again.getByRole("checkbox", { checked: true }).all()) await box.uncheck({ force: true });
+      await again.getByRole("button", { name: p.noticeSave }).click();
+      await expect(again.getByText(p.noticeSavedNone)).toBeVisible();
+      await expectAccessible(page);
     });
 
     test("a position holder chooses a daily summary, and someone else is told they get none", async ({ page }, info) => {
@@ -68,8 +78,12 @@ for (const colorScheme of ["light", "dark"] as const) {
       await expect(page.getByText(e.intro.replace("{positions}", CLERK))).toBeVisible();
       const choice = page.getByRole("radiogroup", { name: e.label });
       await expect(choice.getByRole("radio", { name: e.each })).toBeChecked();
-      await choice.getByText(e.daily, { exact: true }).click();
-      await page.getByRole("button", { name: e.save }).click();
+      // By keyboard alone: arrow keys move the choice, Enter on Save sends it.
+      await choice.getByRole("radio", { name: e.each }).focus();
+      await page.keyboard.press("ArrowDown");
+      await expect(choice.getByRole("radio", { name: e.daily })).toBeChecked();
+      await page.getByRole("button", { name: e.save }).focus();
+      await page.keyboard.press("Enter");
       await expect(page.getByText(e.savedDaily)).toBeVisible();
       await expect(page.getByRole("radiogroup", { name: e.label }).getByRole("radio", { name: e.daily })).toBeChecked();
       await expectAccessible(page);
@@ -79,6 +93,16 @@ for (const colorScheme of ["light", "dark"] as const) {
       await signIn(page, await addMember(clubId));
       await page.goto("/account/payment-emails");
       await expect(page.getByText(e.notRecipient)).toBeVisible();
+      await expectAccessible(page);
+    });
+
+    test("someone whose account has no email address is warned that no payment email can reach them", async ({ page }) => {
+      const email = await addMember(clubId);
+      await signIn(page, email);
+      await setMemberEmail(clubId, email, "");
+      await page.goto("/account/payment-emails");
+      await expect(page.getByText(e.noEmailTitle)).toBeVisible();
+      await expect(page.getByText(e.noEmail)).toBeVisible();
       await expectAccessible(page);
     });
   });
