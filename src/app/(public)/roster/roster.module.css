@@ -10,6 +10,30 @@
   margin: 0;
 }
 
+/* The filter: its fields and button side by side, wrapping on a phone. */
+.filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3);
+}
+
+.downloads {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.downloads h2 {
+  margin: 0;
+}
+
+/* A link drawn as a button isn't underlined, like the buttons beside it. */
+.download {
+  text-decoration: none;
+}
+
 /* "Not shown" stays on one line, even in the narrow call sign column. */
 .nowrap {
   white-space: nowrap;

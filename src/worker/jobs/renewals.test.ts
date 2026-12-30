@@ -1,9 +1,10 @@
 import { randomUUID } from "node:crypto";
 import { and, asc, eq, like } from "drizzle-orm";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { auditEntry, club, membershipTerm, person, renewalNotice, withClub } from "@/db";
+import { auditEntry, club, membershipTerm, person, renewalLink, renewalNotice, withClub } from "@/db";
 import { migrate } from "@/db/migrate";
 import { createMembershipTerm, createMembershipType } from "@/lib/membership";
+import { findRenewalLink } from "@/lib/membership/renewal-links";
 import { recordEvent } from "@/lib/payments";
 import { setSetting } from "@/lib/settings";
 import { clubSchedules } from "@/worker/club-schedules";
@@ -125,6 +126,26 @@ describe("reminders", () => {
   });
 });
 
+describe("renewal links", () => {
+  it("each reminder carries a new link of its own that opens the term's renewal; the lapse notice none", async () => {
+    const { clubId, typeId } = await newClub();
+    await setSetting(clubId, "club.address", "https://members.example.org");
+    const { termId } = await member(clubId, typeId);
+    await runRenewals(clubId, on("2027-12-01"));
+    await runRenewals(clubId, on("2027-12-17"));
+    const urls = email.sent.map((m) => new URL(m.values!.renewUrl!));
+    expect(urls.map((u) => u.origin)).toEqual(["https://members.example.org", "https://members.example.org"]);
+    expect(urls[0]!.pathname).not.toBe(urls[1]!.pathname);
+    for (const url of urls) {
+      const token = url.pathname.replace(/^\/renew\//, "");
+      expect(await withClub(clubId, (tx) => findRenewalLink(tx, token, "2027-12-17"))).toMatchObject({ termId });
+    }
+    await runRenewals(clubId, on("2028-01-31"));
+    expect(email.sent.at(-1)).toMatchObject({ template: "renewalLapsed" });
+    expect(email.sent.at(-1)!.values).not.toHaveProperty("renewUrl");
+  });
+});
+
 describe("grace and lapse", () => {
   it("move the term, then send the club's lapse notice once, all audited", async () => {
     const { clubId, typeId } = await newClub();
@@ -204,6 +225,7 @@ describe("the daily run", () => {
     email.failing = true;
     await expect(runRenewals(clubId, on("2027-12-01"))).rejects.toThrow("The queue is down");
     expect(await withClub(clubId, (tx) => tx.select().from(renewalNotice))).toEqual([]);
+    expect(await withClub(clubId, (tx) => tx.select().from(renewalLink))).toEqual([]);
     email.failing = false;
     await runRenewals(clubId, on("2027-12-01"));
     expect(reminders()).toEqual([["renewalReminder", "30"]]);

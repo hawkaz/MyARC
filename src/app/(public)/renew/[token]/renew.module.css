@@ -1,0 +1,9 @@
+/* The one-click renewal page (docs/specs/renewal-links.md). Tokens only. */
+.page { display: grid; gap: var(--space-5); }
+.section { display: grid; gap: var(--space-3); }
+.heading { margin: 0; }
+.text { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.facts { display: grid; gap: var(--space-3); margin: 0; }
+.facts dd { margin: 0; overflow-wrap: anywhere; }
+.date { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.action { margin: 0; display: flex; align-items: center; min-height: var(--control-height); }
