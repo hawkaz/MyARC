@@ -27,7 +27,8 @@ export function Alert({ tone, title, children, action }: AlertProps) {
       <Icon className="ma-icon" aria-hidden />
       <div>
         <p className="ma-alert-title">{title}</p>
-        {children && <p className="ma-alert-body">{children}</p>}
+        {/* A div, so a body may hold paragraphs, lists and links as well as text. */}
+        {children && <div className="ma-alert-body">{children}</div>}
         {action && <div className="ma-alert-action">{action}</div>}
       </div>
     </div>

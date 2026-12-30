@@ -18,6 +18,8 @@ import { changeWords } from "../words";
 export const dynamic = "force-dynamic";
 
 const path = "/membership/me";
+// After a refused save only the chosen person stays in the address, so a reload doesn't repeat the error.
+const KEEP = ["person"];
 
 /** The person the signed-in member may change (themselves by default), their stored details, what is reviewed and what waits; null for anyone else. */
 async function load(clubId: string, me: string, chosen: string | undefined) {
@@ -61,7 +63,7 @@ export default async function EditOwnDetailsPage({ searchParams }: { searchParam
     // aria validation: a server error marks the field but must not block the next save, as native validity would.
     validationBehavior: "aria" as const,
     defaultValue: stored[key],
-    description: [words.help[key], reviewed.includes(key) && t("reviewedHelp")].filter(Boolean).join(" "),
+    description: [target.self ? words.help[key] : words.helpOther[key], reviewed.includes(key) && t("reviewedHelp")].filter(Boolean).join(" "),
     ...(fieldError?.field === key && { isInvalid: true, errorMessage: fieldError.text }),
   });
 
@@ -74,8 +76,8 @@ export default async function EditOwnDetailsPage({ searchParams }: { searchParam
       </div>
       <form action={saveOwnDetails} className={styles.form}>
         {error && (
-          <SaveResult keepAddress>
-            <Alert tone="danger" title={fieldError ? t("errorSaveTitle") : t("failed")}>
+          <SaveResult keep={KEEP}>
+            <Alert tone="danger" title={target.self ? t("failed") : t("failedFor", { name: target.name })}>
               {fieldError && (
                 <a className={`ma-link ${styles.problem}`} href={`#${fieldError.field}`}>
                   {fieldError.text}
@@ -99,7 +101,7 @@ export default async function EditOwnDetailsPage({ searchParams }: { searchParam
         <TextField {...fields.name} autoComplete="off" maxLength={MAX_PERSON_NAME_LENGTH} label={words.field.name} />
         <TextField {...fields.phone} type="tel" autoComplete="off" maxLength={MAX_PHONE_LENGTH} label={words.field.phone} />
         <TextField {...fields.address} multiline autoComplete="off" maxLength={MAX_ADDRESS_LENGTH} label={words.field.address} />
-        <TextField {...fields.callSign} label={words.field.callSign} callsign />
+        <TextField {...fields.callSign} autoComplete="off" maxLength={12} label={words.field.callSign} callsign />
         <div className={styles.actions}>
           <Link className="ma-btn" href={path}>
             {t("cancel")}

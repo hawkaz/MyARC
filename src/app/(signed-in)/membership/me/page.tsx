@@ -64,8 +64,7 @@ export default async function MyMembershipPage({ searchParams }: { searchParams:
       <div className={styles.page}>
         {savedName && (
           <SaveResult>
-            <Alert tone="success" title={t("saved")}>
-              {savedName !== details.name && <p>{savedName}</p>}
+            <Alert tone="success" title={saved === person.id ? t("saved") : t("savedFor", { name: savedName })}>
               {savedChanged.length > 0 && <p>{t("savedChanged", { fields: words.list(savedChanged) })}</p>}
               {savedQueued.length > 0 && <p>{t("savedQueued", { fields: words.list(savedQueued) })}</p>}
               {!savedChanged.length && !savedQueued.length && <p>{t("savedNothing")}</p>}

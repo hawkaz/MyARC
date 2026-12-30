@@ -7,6 +7,8 @@ export async function changeWords() {
   const format = await getFormatter();
   const field: Record<SelfServiceField, string> = { name: t("details.name"), phone: t("details.phone"), address: t("details.address"), callSign: t("details.callSign") };
   const help: Record<SelfServiceField, string> = { name: t("help.name"), phone: t("help.phone"), address: t("help.address"), callSign: t("help.callSign") };
+  // On a household member's form.
+  const helpOther: Record<SelfServiceField, string> = { name: t("helpOther.name"), phone: t("helpOther.phone"), address: t("help.address"), callSign: t("help.callSign") };
   const errors: Record<string, string> = {
     "name.required": t("errors.name.required"),
     "name.tooLong": t("errors.name.tooLong"),
@@ -16,5 +18,5 @@ export async function changeWords() {
     "callSign.taken": t("errors.callSign.taken"),
   };
   const list = (fields: SelfServiceField[]) => format.list(fields.map((one) => field[one].toLowerCase()), { type: "conjunction" });
-  return { field, help, errors, list };
+  return { field, help, helpOther, errors, list };
 }
