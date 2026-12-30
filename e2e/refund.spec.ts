@@ -5,7 +5,7 @@ import { expect, test, type Page } from "@playwright/test";
 import messages from "../messages/en-US.json" with { type: "json" };
 import { person, withClub } from "../src/db/index.ts";
 import { recordEvent } from "../src/lib/payments/index.ts";
-import { addMember, dbToday, seedClub } from "./support/seed.ts";
+import { addMember, seedClub } from "./support/seed.ts";
 import { signIn } from "./support/sign-in.ts";
 
 // WCAG 2.2 AA is the floor (ADR 0013). Sample data only. A refund through a processor would call
@@ -50,13 +50,14 @@ for (const colorScheme of ["light", "dark"] as const) {
     test("the treasurer refunds part of a check payment by hand, after fixing what was wrong", async ({ page }, info) => {
       const name = `Morgan ${run} ${info.project.name} ${colorScheme}`;
       const id = await paid(name, "check", 2400, 0);
-      const today = await dbToday(clubId);
       await signIn(page, await addMember(clubId, "treasurer"));
       await page.goto("/finance/payments?provider=check");
       await page.getByRole("link", { name: new RegExp(`^${fill(l.refundLabel, { payer: name, date: ".*" })}$`) }).click();
       await expect(page).toHaveURL(new RegExp(`/finance/payments/${id}/refund$`));
       await expect(page.getByRole("heading", { level: 1, name: m.title })).toBeVisible();
       await expect(page.getByLabel(m.fields.amount)).toHaveValue("24.00");
+      // The form starts on the club's today, which can differ from the database server's date.
+      const today = await page.getByLabel(m.fields.refundedOn).inputValue();
       await expectAccessible(page);
       await shot(page, "refund", info.project.name, colorScheme);
 
