@@ -21,17 +21,14 @@ const NEXT: Record<TermStatus, readonly TermStatus[]> = {
 };
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+/** What a new term would be: its dates, price and household rule, worked out as createMembershipTerm does. */
+export type TermQuote = { membershipTypeId: string; householdRuleId: string | null; startDate: string; endDate: string | null; priceCents: number };
+
 /**
- * Adds a term for a join date (YYYY-MM-DD) with the type's term rules. A current household
- * member of a household of this type is charged their rule's price, and the rule is stored.
+ * Works out the term a person would get on a type for a join date (YYYY-MM-DD), without storing
+ * it. A current household member of a household of this type is charged their rule's price.
  */
-export async function createMembershipTerm(
-  tx: ClubTransaction,
-  actor: string,
-  input: { personId: string; membershipTypeId: string; joinDate: string; status?: "pending" | "active" },
-): Promise<string> {
-  const status = input.status ?? "pending";
-  if (status !== "pending" && status !== "active") fail("status", "unknown", "A new term is pending or active");
+export async function quoteTerm(tx: ClubTransaction, input: { personId: string; membershipTypeId: string; joinDate: string }): Promise<TermQuote> {
   const clubId = await currentClub(tx);
   const type = await offeredType(tx, clubId, input.membershipTypeId);
   await assertPerson(tx, clubId, input.personId);
@@ -56,15 +53,23 @@ export async function createMembershipTerm(
     if (!(error instanceof RangeError)) throw error;
     fail("joinDate", "invalid", "The join date must be a calendar date (YYYY-MM-DD)");
   }
-  const values = {
-    personId: input.personId,
-    membershipTypeId: type.id,
-    householdRuleId: rule?.id ?? null,
-    startDate: term.start,
-    endDate: term.end,
-    status,
-    priceCents: term.priceCents,
-  };
+  return { membershipTypeId: type.id, householdRuleId: rule?.id ?? null, startDate: term.start, endDate: term.end, priceCents: term.priceCents };
+}
+
+/**
+ * Adds a term for a join date (YYYY-MM-DD) with the type's term rules. A current household
+ * member of a household of this type is charged their rule's price, and the rule is stored.
+ */
+export async function createMembershipTerm(
+  tx: ClubTransaction,
+  actor: string,
+  input: { personId: string; membershipTypeId: string; joinDate: string; status?: "pending" | "active" },
+): Promise<string> {
+  const status = input.status ?? "pending";
+  if (status !== "pending" && status !== "active") fail("status", "unknown", "A new term is pending or active");
+  const clubId = await currentClub(tx);
+  const quote = await quoteTerm(tx, input);
+  const values = { personId: input.personId, ...quote, status };
   const [created] = await tx
     .insert(membershipTerm)
     .values({ ...values, clubId })

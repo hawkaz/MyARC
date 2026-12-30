@@ -18,11 +18,14 @@ The code, database and interface all use these terms and nothing else. Claude Co
 | Good standing | A member whose term is current and who meets any other condition the club’s bylaws set. Only members in good standing count toward quorum and may vote. |
 | Roster | The list of current members. Each viewer sees only the fields the club shares with them and that each member hasn’t hidden. |
 | Member record | A person’s call sign, license class and expiry, ARRL membership and when FCC data was last refreshed for them. |
+| License flag | A note on a member's record that their license expired, was cancelled or changed class in the FCC data, kept until a manager clears it. |
 | Call sign | The identifier the FCC issues with an amateur license, such as N0CALL. |
 | License class | The FCC operator class of an amateur license: Technician, General, Amateur Extra, or the older Advanced, Novice and Technician Plus. |
 | ARRL member | A person who belongs to the ARRL, the national association for amateur radio. |
 | Grace period | Days after expiry during which a member keeps good standing. |
 | Application | A request to join, holding the form answers, payment status and approval status. |
+| Parental consent | A parent or guardian’s agreement, given from an emailed link, before the club collects personal data from an applicant under 13 (COPPA). |
+| Guardian | The parent or legal guardian who gives parental consent for an applicant under 13. |
 | Application field | An extra question a club asks on applications for one membership type: text, choice, yes or no, or date. The interface calls it an application question. |
 | Position | An office or role such as President, Treasurer or Membership Manager. It has a mailbox or alias and permissions. |
 | Position term | One person’s time in a position, from start date up to its end date; past position terms stay on record. |

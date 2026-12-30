@@ -19,3 +19,4 @@ allowBuilds:
   esbuild: false
 patchedDependencies:
   better-auth@1.7.32: patches/better-auth@1.7.32.patch
+  pdfkit@0.21.0: patches/pdfkit@0.21.0.patch

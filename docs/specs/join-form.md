@@ -48,7 +48,7 @@ None new.
 - The status page, approver emails and approval (#128).
 - Paying from the form: a type with a price leaves the application waiting for payment, and the payment issues add checkout.
 - Date of birth and youth membership (P1-20).
-- Household members on the form. The application has nowhere to store them yet and the issue's criteria don't ask for them; a later issue adds them with a place to keep them.
+- Household members on the form: #206 adds them (docs/specs/application-household-members.md), with their own table and their prices in the total.
 
 ## Assumptions
 

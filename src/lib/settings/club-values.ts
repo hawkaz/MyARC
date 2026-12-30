@@ -22,3 +22,14 @@ export type RosterField = (typeof ROSTER_FIELDS)[number];
 /** Who may see a roster field, from widest to narrowest. */
 export const ROSTER_LEVELS = ["public", "members", "board"] as const;
 export type RosterLevel = (typeof ROSTER_LEVELS)[number];
+
+/** The membership dashboard's tiles, in the order the dashboard shows them (docs/specs/membership-dashboard.md). */
+export const DASHBOARD_TILES = ["members", "movement", "history", "officers", "arrl"] as const;
+export type DashboardTile = (typeof DASHBOARD_TILES)[number];
+/** Who sees a dashboard tile: members (and the board) or the board only. */
+export const DASHBOARD_LEVELS = ["members", "board"] as const;
+export type DashboardLevel = (typeof DASHBOARD_LEVELS)[number];
+
+/** The details a member changes themselves (docs/specs/my-membership.md), in the order the forms show them. */
+export const SELF_SERVICE_FIELDS = ["name", "phone", "address", "callSign"] as const;
+export type SelfServiceField = (typeof SELF_SERVICE_FIELDS)[number];

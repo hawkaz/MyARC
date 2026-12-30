@@ -36,6 +36,11 @@ COPY --from=build /app/public ./public
 COPY --from=build /app/messages ./messages
 COPY --from=build /app/src ./src
 COPY --from=build /app/drizzle ./drizzle
+# The fonts generated PDFs embed (ADR 0017), with their license.
+COPY --from=build /app/docs/design/system/fonts ./docs/design/system/fonts
+COPY --from=build /app/docs/design/system/licenses ./docs/design/system/licenses
+# The design tokens the worker's card PDF reads for the club's colors (src/lib/branding/theme.ts).
+COPY --from=build /app/docs/design/system/tokens.json ./docs/design/system/tokens.json
 COPY --chmod=755 docker/init.sh /usr/local/bin/myarc-init
 COPY --chmod=755 docker/entrypoint.sh /usr/local/bin/myarc-entrypoint
 # The secrets volume takes this folder's owner when Docker first creates it.

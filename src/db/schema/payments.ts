@@ -6,7 +6,8 @@ import { person } from "./person.ts";
 
 // Payments, refunds and payouts (P1-07, P1-09, docs/specs/payments-core.md). All four tables are
 // append-only: a trigger rejects UPDATE, DELETE and TRUNCATE (ADR 0008). Write them only with
-// recordEvent from src/lib/payments.
+// recordEvent from src/lib/payments, or, for imported history with provider "import", with
+// storeImportedPayments from src/lib/membership/import-payments-run.ts.
 
 const cents = (name: string) => bigint(name, { mode: "number" }).notNull();
 const at = (name: string) => timestamp(name, { withTimezone: true }).notNull();
@@ -106,6 +107,55 @@ export const paymentEvent = pgTable(
   (t) => [
     unique("payment_event_provider_id_unique").on(t.clubId, t.provider, t.providerEventId),
     check("payment_event_outcome", sql`${t.outcome} in ('recorded', 'duplicate', 'ignored')`),
+    clubPolicy(),
+  ],
+);
+
+/** What a processor would otherwise know about a Zelle, cash or check payment (P1-08, docs/specs/manual-payments.md). Append-only. */
+export const manualPayment = pgTable(
+  "manual_payment",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    clubId: clubId(),
+    paymentId: uuid("payment_id").notNull(),
+    payerName: text("payer_name").notNull(),
+    reference: text("reference").notNull().default(""),
+    recordedByPersonId: uuid("recorded_by_person_id").notNull(),
+    createdAt: at("created_at").defaultNow(),
+  },
+  (t) => [
+    unique("manual_payment_payment_unique").on(t.clubId, t.paymentId),
+    check("manual_payment_payer_name", sql`char_length(${t.payerName}) between 1 and 200`),
+    check("manual_payment_reference", sql`char_length(${t.reference}) <= 100`),
+    foreignKey({ name: "manual_payment_payment_fk", columns: [t.clubId, t.paymentId], foreignColumns: [payment.clubId, payment.id] }).onDelete("restrict"),
+    foreignKey({ name: "manual_payment_recorded_by_fk", columns: [t.clubId, t.recordedByPersonId], foreignColumns: [person.clubId, person.id] }).onDelete("restrict"),
+    clubPolicy(),
+  ],
+);
+
+/** A refund someone started in the app (P1-09, docs/specs/refunds.md): who asked, how the money goes back, and the processor's refund ID. Append-only. */
+export const refundRequest = pgTable(
+  "refund_request",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    clubId: clubId(),
+    paymentId: uuid("payment_id").notNull(),
+    key: uuid("key").notNull(),
+    amountCents: cents("amount_cents"),
+    method: text("method").notNull(),
+    reference: text("reference").notNull().default(""),
+    providerRefundId: text("provider_refund_id").notNull(),
+    requestedByPersonId: uuid("requested_by_person_id").notNull(),
+    createdAt: at("created_at").defaultNow(),
+  },
+  (t) => [
+    unique("refund_request_key_unique").on(t.clubId, t.key),
+    check("refund_request_amount", sql`${t.amountCents} > 0`),
+    check("refund_request_method", sql`${t.method} in ('processor', 'zelle', 'cash', 'check')`),
+    check("refund_request_reference", sql`char_length(${t.reference}) <= 100`),
+    index("refund_request_payment_id_idx").on(t.paymentId),
+    foreignKey({ name: "refund_request_payment_fk", columns: [t.clubId, t.paymentId], foreignColumns: [payment.clubId, payment.id] }).onDelete("restrict"),
+    foreignKey({ name: "refund_request_requested_by_fk", columns: [t.clubId, t.requestedByPersonId], foreignColumns: [person.clubId, person.id] }).onDelete("restrict"),
     clubPolicy(),
   ],
 );

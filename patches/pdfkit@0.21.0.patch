@@ -1,0 +1,64 @@
+diff --git a/js/pdfkit.browser.mjs b/js/pdfkit.browser.mjs
+index 8322c56d03093c5848c5958625bc9e4c529a18e7..e2e4d5c99b397182a155c36aae142feef7a1e392 100644
+--- a/js/pdfkit.browser.mjs
++++ b/js/pdfkit.browser.mjs
+@@ -8616,7 +8616,10 @@ function measureCell(cell, rowHeight) {
+       ...textOptions,
+       rotation: 0
+     });
+-    textOptions.width = unRotatedTextBounds.width;
++    // MyARC patch: boundsOfString gives the width of the last line only, so text with a line
++    // break was drawn narrower than measured, wrapped again and lost its last line. Unrotated
++    // text keeps the width it was measured in.
++    textOptions.width = rotation === 0 ? textMaxWidth : unRotatedTextBounds.width;
+     textOptions.height = unRotatedTextBounds.height;
+     textBounds = this.document.boundsOfString(cell.text, 0, 0, textOptions);
+     this.document.font(rollbackFont, rollbackFontFamily, rollbackFontSize);
+diff --git a/js/pdfkit.js b/js/pdfkit.js
+index fd258b81e88ab1ea222e20849fa7872d404a4689..4aaccc564486acf6f90277b344bff09f3e40500f 100644
+--- a/js/pdfkit.js
++++ b/js/pdfkit.js
+@@ -8546,7 +8546,10 @@ function measureCell(cell, rowHeight) {
+       ...textOptions,
+       rotation: 0
+     });
+-    textOptions.width = unRotatedTextBounds.width;
++    // MyARC patch: boundsOfString gives the width of the last line only, so text with a line
++    // break was drawn narrower than measured, wrapped again and lost its last line. Unrotated
++    // text keeps the width it was measured in.
++    textOptions.width = rotation === 0 ? textMaxWidth : unRotatedTextBounds.width;
+     textOptions.height = unRotatedTextBounds.height;
+     textBounds = this.document.boundsOfString(cell.text, 0, 0, textOptions);
+     this.document.font(rollbackFont, rollbackFontFamily, rollbackFontSize);
+diff --git a/js/pdfkit.node.mjs b/js/pdfkit.node.mjs
+index d8fea541041e5cd3a58b586219f8e636ef77ffcb..25a92d9fbfa0171af159c873928372840705bdfe 100644
+--- a/js/pdfkit.node.mjs
++++ b/js/pdfkit.node.mjs
+@@ -8541,7 +8541,10 @@ function measureCell(cell, rowHeight) {
+       ...textOptions,
+       rotation: 0
+     });
+-    textOptions.width = unRotatedTextBounds.width;
++    // MyARC patch: boundsOfString gives the width of the last line only, so text with a line
++    // break was drawn narrower than measured, wrapped again and lost its last line. Unrotated
++    // text keeps the width it was measured in.
++    textOptions.width = rotation === 0 ? textMaxWidth : unRotatedTextBounds.width;
+     textOptions.height = unRotatedTextBounds.height;
+     textBounds = this.document.boundsOfString(cell.text, 0, 0, textOptions);
+     this.document.font(rollbackFont, rollbackFontFamily, rollbackFontSize);
+diff --git a/js/pdfkit.standalone.js b/js/pdfkit.standalone.js
+index b3c137cf6137853fbaf55ee14b2de12013ac5f27..ec26f15b05f73b8c7f161db05b06636072d58cce 100644
+--- a/js/pdfkit.standalone.js
++++ b/js/pdfkit.standalone.js
+@@ -21784,7 +21784,10 @@ end\
+         ...textOptions,
+         rotation: 0
+       });
+-      textOptions.width = unRotatedTextBounds.width;
++      // MyARC patch: boundsOfString gives the width of the last line only, so text with a line
++      // break was drawn narrower than measured, wrapped again and lost its last line. Unrotated
++      // text keeps the width it was measured in.
++      textOptions.width = rotation === 0 ? textMaxWidth : unRotatedTextBounds.width;
+       textOptions.height = unRotatedTextBounds.height;
+       textBounds = this.document.boundsOfString(cell.text, 0, 0, textOptions);
+       this.document.font(rollbackFont, rollbackFontFamily, rollbackFontSize);

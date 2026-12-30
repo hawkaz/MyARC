@@ -9,7 +9,16 @@ import { migrate } from "@/db/migrate";
 import { setModuleEnabled } from "@/lib/modules";
 import { generateMasterKey } from "@/lib/secrets";
 import { setSetting } from "@/lib/settings";
-import { ApplicationError, applicationHistory, createApplicationField, createMembershipType, getApplication } from ".";
+import {
+  ApplicationError,
+  applicationHistory,
+  createApplicationField,
+  createHouseholdRule,
+  createMembershipType,
+  getApplication,
+  listApplicationHouseholdMembers,
+} from ".";
+import { holdFccTable } from "../../db/test-fcc-lock.ts";
 
 // The queue is replaced: each test sees the emails it would have sent. Sample data only.
 const email = vi.hoisted(() => ({ sent: [] as { to: string | string[]; template: string; values?: Record<string, string> }[], configured: true }));
@@ -36,6 +45,12 @@ let paidType = "";
 let fieldId = "";
 const sample = { name: "Pat Sample", email: "pat@example.org" };
 
+// Other test files load fcc_license too; see src/db/test-fcc-lock.ts.
+let releaseFcc: () => Promise<void> = async () => {};
+// Another file may hold the table for a while.
+beforeAll(async () => {
+  releaseFcc = await holdFccTable();
+}, 120_000);
 beforeAll(async () => {
   const keyPath = join(keyDir, "master");
   writeFileSync(keyPath, generateMasterKey());
@@ -166,6 +181,31 @@ describe("submitJoinApplication", () => {
     expect(email.sent[0]!.values!.statusUrl).toMatch(new RegExp(`^https://club\\.example\\.org/join/status/${result.id}\\?key=`));
   });
 
+  it("looks up each household member's call sign and refuses a class that isn't an FCC name", async () => {
+    const rules = { priceCents: 0, termMonths: 12, renewalModel: "anniversary", proration: "none", votes: true, eligibilityNotes: "", householdAllowed: true } as const;
+    const typeId = await inA((tx) => createMembershipType(tx, "system", { name: "Household", ...rules }));
+    const ruleId = await inA((tx) => createHouseholdRule(tx, "system", typeId, { name: "Child", maxMembers: 2, priceCents: 0, votes: false }));
+    const members = [
+      { householdRuleId: ruleId, name: "Sam Sample", callSign: "n0exp", licenseLookup: "not_found" as const },
+      { householdRuleId: ruleId, name: "Alex Sample", callSign: "N9NONE", licenseLookup: "found" as const },
+    ];
+    const { id } = await submitJoinApplication(clubA, { ...sample, membershipTypeId: typeId, householdMembers: members });
+    expect((await inA((tx) => listApplicationHouseholdMembers(tx, id))).map((m) => [m.callSign, m.licenseLookup])).toEqual([
+      ["N0EXP", "found"],
+      ["N9NONE", "not_found"],
+    ]);
+    const refused = await submitJoinApplication(clubA, { ...sample, membershipTypeId: typeId, householdMembers: [{ ...members[0]!, licenseClass: "Expert" }] }).then(
+      () => "no error",
+      (error: ApplicationError) => `${error.field}:${error.code}`,
+    );
+    expect(refused).toBe("householdMembers.0.licenseClass:unknown");
+    const notList = await submitJoinApplication(clubA, { ...sample, membershipTypeId: typeId, householdMembers: "Sam" as never }).then(
+      () => "no error",
+      (error: ApplicationError) => `${error.field}:${error.code}`,
+    );
+    expect(notList).toBe("householdMembers:invalid");
+  });
+
   it("notes an unknown call sign, and no lookup without one", async () => {
     const unknown = await submitJoinApplication(clubA, { ...sample, membershipTypeId: paidType, callSign: "N0NONE", licenseLookup: "found" });
     const none = await submitJoinApplication(clubA, { ...sample, membershipTypeId: paidType });
@@ -211,3 +251,5 @@ describe("submitJoinApplication", () => {
     }
   });
 });
+
+afterAll(() => releaseFcc());

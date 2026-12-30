@@ -6,6 +6,9 @@ import { person } from "./person.ts";
 
 /** Where a member import is: being matched, waiting for the job, or finished (docs/specs/member-import.md). */
 export const MEMBER_IMPORT_STATUSES = ["draft", "queued", "done", "failed"] as const;
+/** What an import file holds: members and households, or payment history (docs/specs/payment-import.md). */
+export const IMPORT_KINDS = ["members", "payments"] as const;
+export type ImportKind = (typeof IMPORT_KINDS)[number];
 
 /**
  * One uploaded member import file: its header and rows as read, the column matching chosen in
@@ -16,6 +19,7 @@ export const memberImport = pgTable(
   {
     id: uuid("id").primaryKey().defaultRandom(),
     clubId: clubIdColumn().default(sql.raw(CURRENT_CLUB_ID)),
+    kind: text("kind", { enum: IMPORT_KINDS }).notNull().default("members"),
     fileName: text("file_name").notNull(),
     header: jsonb("header").$type<string[]>().notNull(),
     rows: jsonb("rows").$type<{ line: number; cells: string[] }[]>().notNull(),
@@ -29,6 +33,7 @@ export const memberImport = pgTable(
     finishedAt: timestamp("finished_at", { withTimezone: true }),
   },
   (t) => [
+    check("member_import_kind", sql`${t.kind} in ('members', 'payments')`),
     check("member_import_status", sql`${t.status} in ('draft', 'queued', 'done', 'failed')`),
     check("member_import_rows", sql`jsonb_typeof(${t.header}) = 'array' and jsonb_typeof(${t.rows}) = 'array'`),
     index("member_import_created_idx").on(t.clubId, t.createdAt),
@@ -43,13 +48,15 @@ export const importMapping = pgTable(
   {
     id: uuid("id").primaryKey().defaultRandom(),
     clubId: clubIdColumn().default(sql.raw(CURRENT_CLUB_ID)),
+    kind: text("kind", { enum: IMPORT_KINDS }).notNull().default("members"),
     name: text("name").notNull(),
     mapping: jsonb("mapping").$type<Record<string, string>>().notNull(),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [
-    unique("import_mapping_club_name_unique").on(t.clubId, t.name),
+    unique("import_mapping_club_kind_name_unique").on(t.clubId, t.kind, t.name),
+    check("import_mapping_kind", sql`${t.kind} in ('members', 'payments')`),
     check("import_mapping_mapping", sql`jsonb_typeof(${t.mapping}) = 'object'`),
     clubPolicy(),
   ],

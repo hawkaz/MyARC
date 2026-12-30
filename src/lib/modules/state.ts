@@ -1,8 +1,8 @@
 // Which modules are on in the transaction's club (P0-05). Kept apart from index.ts so
 // src/lib/permissions can import it without importing the menus, which call can().
 import { sql } from "drizzle-orm";
-import type { ClubTransaction } from "@/db";
-import { readSetting, writeSetting } from "@/lib/settings";
+import type { ClubTransaction } from "../../db/index.ts";
+import { readSetting, writeSetting } from "../settings/index.ts";
 import { ModuleError, type ModuleDefinition } from "./define.ts";
 import { listModules, moduleByKey } from "./registry.ts";
 

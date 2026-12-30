@@ -55,6 +55,8 @@ export {
   type ApplicationInput,
   type ApplicationStatus,
 } from "./applications.ts";
+// Household members listed on an application (P1-02, docs/specs/application-household-members.md).
+export { countApplicationHouseholdMembers, listApplicationHouseholdMembers, type ApplicationHouseholdMember, type HouseholdMemberInput } from "./application-household.ts";
 // Household rules and households (P1-02, docs/specs/members-and-households.md).
 export {
   addHouseholdMember,
@@ -145,12 +147,16 @@ export {
 } from "./import.ts";
 // Planning and running a member import (P1-21).
 export { MEMBER_IMPORT_JOB, planImport, runImport, startImport, type ImportCounts, type ImportPlan } from "./import-run.ts";
+// Planning a payment history import (P1-21, docs/specs/payment-import.md).
+export { IMPORT_PROVIDER, planPaymentImport, type PaymentImportCounts, type PaymentImportPlan } from "./import-payments-run.ts";
 // The roster and who sees which of its fields (P1-17, P1-18, docs/specs/roster.md).
 export {
   getRosterPreference,
   getRosterVisibility,
   MAX_ADDRESS_LENGTH,
   MAX_PHONE_LENGTH,
+  ROSTER_FILTER_STATUSES,
+  rosterFilterOptions,
   rosterFor,
   rosterViewerLevel,
   setRosterPreference,
@@ -158,7 +164,47 @@ export {
   updateMemberContact,
   type MemberContact,
   type Roster,
+  type RosterFilter,
+  type RosterFilterOptions,
   type RosterPreference,
   type RosterRow,
   type RosterVisibility,
 } from "./roster.ts";
+
+// The roster export to CSV and PDF (P1-19, docs/specs/roster-export.md).
+export { currentRosterPdf, latestRosterPdfJob, ROSTER_PDF_HOURS, ROSTER_PDF_JOB, ROSTER_PDF_RETRY, rosterCsv, type RosterPdfPayload } from "./roster-export.ts";
+
+// The membership dashboard's numbers and who sees each tile (P1-22, docs/specs/membership-dashboard.md).
+export {
+  dashboardFor,
+  dashboardViewerLevel,
+  getDashboardTiles,
+  membershipHistory,
+  membershipMovement,
+  membershipPeriod,
+  setDashboardTiles,
+  type Dashboard,
+  type DashboardTileData,
+  type DashboardTiles,
+  type MembershipMovement,
+  type MembershipPeriod,
+  type MonthCount,
+} from "./dashboard.ts";
+
+// Members changing their own details and their household's (P1-13, docs/specs/my-membership.md).
+export {
+  changeOwnDetails,
+  decideMemberChange,
+  getReviewedFields,
+  listMemberChanges,
+  MAX_PERSON_NAME_LENGTH,
+  pendingChanges,
+  selfServicePeople,
+  setReviewedFields,
+  type MemberChange,
+  type MemberChangeStatus,
+  type SelfServiceChanges,
+  type SelfServicePerson,
+} from "./changes.ts";
+// Membership cards (P1-16, docs/specs/membership-cards.md); the PDF itself is in card-pdf.ts, for the worker.
+export { CARD_PDF_HOURS, CARD_PDF_JOB, CARD_PDF_RETRY, cardHeading, cardLines, currentCardPdf, latestCardPdfJob, mayGetCard, membershipCard, type CardPdfPayload, type MembershipCard } from "./card.ts";

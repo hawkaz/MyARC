@@ -4,7 +4,7 @@ import { sql } from "drizzle-orm";
 import type { ClubTransaction } from "../../db/index.ts";
 import { readSetting } from "../settings/index.ts";
 import { currentClub, MembershipError } from "./households.ts";
-import { createMembershipTerm, setMembershipTermStatus } from "./members.ts";
+import { createMembershipTerm, quoteTerm, setMembershipTermStatus } from "./members.ts";
 import { clubDate } from "./rules.ts";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -60,6 +60,34 @@ async function lockPerson(tx: ClubTransaction, clubId: string, personId: string,
   return rows.length > 0;
 }
 
+/** What has been paid for a term's renewal: gross less refunds of its renewal payments. */
+async function renewalPaidCents(tx: ClubTransaction, clubId: string, termId: string): Promise<number> {
+  const { rows } = await tx.execute<{ cents: string }>(sql`
+    select coalesce(sum(p.gross_cents), 0) - coalesce((select sum(r.amount_cents) from refund r join payment q on q.club_id = r.club_id and q.id = r.payment_id
+      where q.club_id = ${clubId} and q.purpose_type = 'renewal' and q.purpose_id = ${termId}), 0) as cents
+    from payment p where p.club_id = ${clubId} and p.purpose_type = 'renewal' and p.purpose_id = ${termId}`);
+  return Number(rows[0]?.cents ?? 0);
+}
+
+/** The next term's join date: the day after expiry, or the club's date for a lapsed term. */
+async function renewalJoinDate(tx: ClubTransaction, clubId: string, status: string, endDate: string): Promise<string> {
+  return status === "lapsed" ? clubDate(new Date(), await readSetting(tx, clubId, "club.timeZone")) : nextDay(endDate);
+}
+
+/**
+ * What renewing a current term costs: the next term's price as renewTerm would create it, less
+ * what was already paid for the renewal. Throws MembershipError for a retired type.
+ */
+export async function renewalDue(
+  tx: ClubTransaction,
+  term: { termId: string; personId: string; membershipTypeId: string; endDate: string; status: string },
+): Promise<{ priceCents: number; dueCents: number }> {
+  const clubId = await currentClub(tx);
+  const joinDate = await renewalJoinDate(tx, clubId, term.status, term.endDate);
+  const { priceCents } = await quoteTerm(tx, { personId: term.personId, membershipTypeId: term.membershipTypeId, joinDate });
+  return { priceCents, dueCents: Math.max(priceCents - (await renewalPaidCents(tx, clubId, term.termId)), 0) };
+}
+
 /** Thrown inside the savepoint to undo a renewal the payments don't cover. */
 class ShortPayment extends Error {}
 
@@ -85,18 +113,16 @@ export async function renewTerm(tx: ClubTransaction, actor: string, termId: stri
     for update of t`);
   const term = rows[0];
   if (!term || term.renewed) return null;
-  const { rows: paid } = await tx.execute<{ cents: string }>(sql`
-    select coalesce(sum(p.gross_cents), 0) - coalesce((select sum(r.amount_cents) from refund r join payment q on q.club_id = r.club_id and q.id = r.payment_id
-      where q.club_id = ${clubId} and q.purpose_type = 'renewal' and q.purpose_id = ${termId}), 0) as cents
-    from payment p where p.club_id = ${clubId} and p.purpose_type = 'renewal' and p.purpose_id = ${termId}`);
-  const paidCents = Number(paid[0]?.cents ?? 0);
-  const joinDate = term.status === "lapsed" ? clubDate(new Date(), await readSetting(tx, clubId, "club.timeZone")) : nextDay(term.end_date);
+  const paidCents = await renewalPaidCents(tx, clubId, termId);
+  const joinDate = await renewalJoinDate(tx, clubId, term.status, term.end_date);
   try {
     return await tx.transaction(async (sp) => {
       const id = await createMembershipTerm(sp, actor, { personId: term.person_id, membershipTypeId: term.membership_type_id, joinDate, status: "active" });
       const { rows: created } = await sp.execute<{ price_cents: number }>(sql`select price_cents from membership_term where club_id = ${clubId} and id = ${id}`);
       if (paidCents < created[0]!.price_cents) throw new ShortPayment();
       if (term.status === "grace") await setMembershipTermStatus(sp, actor, termId, "active");
+      // The term's one-click renewal links are used up with the renewal (docs/specs/renewal-links.md).
+      await sp.execute(sql`update renewal_link set used_at = now() where club_id = ${clubId} and membership_term_id = ${termId} and used_at is null`);
       return id;
     });
   } catch (error) {

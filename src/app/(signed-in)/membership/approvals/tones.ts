@@ -32,6 +32,7 @@ export async function approvalLabels() {
     "message.required": t("errors.message.required"),
     "message.tooLong": t("errors.message.tooLong"),
     "callSign.taken": t("errors.callSign.taken"),
+    "householdMembers.notAllowed": t("errors.householdMembers.notAllowed"),
     "membershipTypeId.retired": t("errors.membershipTypeId.retired"),
     "status.notAllowed": t("errors.status.notAllowed"),
     forbidden: t("errors.forbidden"),

@@ -5,7 +5,15 @@
 import { and, asc, desc, eq, sql } from "drizzle-orm";
 import { application, applicationEvent, APPLICATION_STATUSES, LICENSE_LOOKUPS, membershipType, type ClubTransaction } from "@/db";
 import { recordAudit } from "@/lib/audit";
+import {
+  checkHouseholdMembers,
+  householdMemberKey,
+  listApplicationHouseholdMembers,
+  storeHouseholdMembers,
+  type HouseholdMemberInput,
+} from "./application-household.ts";
 import { checkAnswers, listApplicationFields, type AnswerProblem } from "./fields.ts";
+import { listHouseholdRules } from "./households.ts";
 import { termForClub } from "./terms.ts";
 
 export type Application = typeof application.$inferSelect;
@@ -22,6 +30,8 @@ export type ApplicationInput = {
   licenseExpiresOn?: string | null;
   licenseLookup?: (typeof LICENSE_LOOKUPS)[number] | null;
   answers?: Record<string, unknown>;
+  /** Household members, for a type that allows them (docs/specs/application-household-members.md). */
+  householdMembers?: HouseholdMemberInput[];
 };
 const DETAILS = ["membershipTypeId", "name", "email", "callSign", "licenseClass", "licenseExpiresOn", "licenseLookup", "answers"] as const;
 
@@ -89,7 +99,7 @@ const optional = (value: string | null | undefined) => (typeof value === "string
  * answers to fields retired since keep their place, so an edit doesn't erase them.
  */
 async function validate(tx: ClubTransaction, clubId: string, input: ApplicationInput, complete: boolean, stored: Record<string, unknown> = {}) {
-  await openType(tx, clubId, input.membershipTypeId);
+  const type = await openType(tx, clubId, input.membershipTypeId);
   const name = typeof input.name === "string" ? input.name.trim() : "";
   if (!name) fail("name", "required", "A name is required");
   if (name.length > 200) fail("name", "tooLong", "The name is longer than 200 characters");
@@ -115,7 +125,8 @@ async function validate(tx: ClubTransaction, clubId: string, input: ApplicationI
   if (!checked.ok) fail("answers", "invalid", "Some answers are missing or invalid", checked.problems);
   const kept = fields.filter((field) => field.retiredAt && Object.hasOwn(stored, field.id)).map((field) => [field.id, stored[field.id]]);
   const answers = { ...Object.fromEntries(kept), ...checked.answers } as Record<string, string | boolean>;
-  return { membershipTypeId: input.membershipTypeId, name, email, callSign, licenseClass, licenseExpiresOn, licenseLookup, answers };
+  const householdMembers = await checkHouseholdMembers(tx, clubId, type, input.householdMembers, callSign, fail);
+  return { values: { membershipTypeId: input.membershipTypeId, name, email, callSign, licenseClass, licenseExpiresOn, licenseLookup, answers }, householdMembers, type };
 }
 
 // jsonb keeps keys in its own order, so compare answers by key, not by JSON text.
@@ -181,11 +192,12 @@ export async function createApplication(
   options: { fromApplicant?: boolean } = {},
 ): Promise<string> {
   const clubId = await currentClub(tx);
-  const values = await validate(tx, clubId, input, false);
+  const { values, householdMembers } = await validate(tx, clubId, input, false);
   const [created] = await tx
     .insert(application)
     .values({ ...values, clubId, status: "draft" })
     .returning({ id: application.id });
+  await storeHouseholdMembers(tx, clubId, created!.id, householdMembers);
   await recordEvent(tx, actor, created!.id, { from: null, to: "draft", message: "", fromApplicant: options.fromApplicant ?? true });
   return created!.id;
 }
@@ -196,13 +208,17 @@ export async function updateApplication(tx: ClubTransaction, actor: string, id: 
   const current = await findForChange(tx, clubId, id);
   if (!EDITABLE.includes(current.status)) fail("status", "notEditable", "The application can't be changed now");
   const given = Object.fromEntries(Object.entries(changes).filter(([, value]) => value !== undefined));
-  const after = await validate(tx, clubId, { ...current, ...given } as ApplicationInput, false, current.answers);
-  const changed = DETAILS.filter((key) => !same(current[key], after[key]));
+  const storedMembers = await listApplicationHouseholdMembers(tx, id);
+  const { values: after, householdMembers } = await validate(tx, clubId, { ...current, householdMembers: storedMembers, ...given } as ApplicationInput, false, current.answers);
+  const changed: string[] = DETAILS.filter((key) => !same(current[key], after[key]));
+  const membersChanged = householdMemberKey(householdMembers) !== householdMemberKey(storedMembers);
+  if (membersChanged) changed.push("householdMembers");
   if (changed.length === 0) return;
   await tx
     .update(application)
     .set({ ...after, updatedAt: sql`now()` })
     .where(and(eq(application.clubId, clubId), eq(application.id, id)));
+  if (membersChanged) await storeHouseholdMembers(tx, clubId, id, householdMembers);
   await recordAudit(tx, { actor, action: "application.update", targetType: "application", targetId: id, after: { changed } });
 }
 
@@ -220,9 +236,18 @@ export async function submitApplication(
   const current = await findForChange(tx, clubId, id);
   if (!EDITABLE.includes(current.status)) fail("status", "notAllowed", `An application can't be submitted from ${current.status}`);
   const message = checkMessage(options.message);
-  const values = await validate(tx, clubId, current as ApplicationInput, true, current.answers);
-  const type = await openType(tx, clubId, current.membershipTypeId);
-  const { priceCents } = await termForClub(tx, clubId, type);
+  const householdMembers = await listApplicationHouseholdMembers(tx, id);
+  const { values, type } = await validate(tx, clubId, { ...current, householdMembers } as ApplicationInput, true, current.answers);
+  // The main applicant's term and each household member's, priced by their rule on the same date.
+  const now = new Date();
+  let { priceCents } = await termForClub(tx, clubId, type, now);
+  if (householdMembers.length > 0) {
+    const rules = await listHouseholdRules(tx, type.id);
+    for (const member of householdMembers) {
+      const rule = rules.find((r) => r.id === member.householdRuleId)!;
+      priceCents += (await termForClub(tx, clubId, { ...type, priceCents: rule.priceCents }, now)).priceCents;
+    }
+  }
   await tx
     .update(application)
     .set({ answers: values.answers, priceCents, status: "submitted", submittedAt: sql`now()`, updatedAt: sql`now()` })

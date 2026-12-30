@@ -162,6 +162,69 @@
       "when": 1798559637211,
       "tag": "0022_renewals",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1798564640612,
+      "tag": "0023_import_kinds",
+      "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1798568741910,
+      "tag": "0024_application_household_member",
+      "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1798570571657,
+      "tag": "0025_manual_payments",
+      "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1798578482687,
+      "tag": "0026_renewal_links",
+      "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "7",
+      "when": 1798582902234,
+      "tag": "0027_refund_request",
+      "breakpoints": true
+    },
+    {
+      "idx": 28,
+      "version": "7",
+      "when": 1798591537934,
+      "tag": "0028_license_flags",
+      "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1798598369351,
+      "tag": "0029_youth_consent",
+      "breakpoints": true
+    },
+    {
+      "idx": 30,
+      "version": "7",
+      "when": 1798602386271,
+      "tag": "0030_payment_notices",
+      "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1798606868942,
+      "tag": "0031_member_changes",
+      "breakpoints": true
     }
   ]
 }

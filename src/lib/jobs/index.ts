@@ -1,6 +1,6 @@
 // The job queue (P0-12, ADR 0015). The only code that reaches pg-boss: every job belongs to a
 // club, its handler runs inside withClub, and a failed job keeps its error so it can be retried.
-import { PgBoss } from "pg-boss";
+import { PgBoss, type JobWithMetadata } from "pg-boss";
 import { withClub, type ClubTransaction } from "../../db/index.ts";
 import { jobQueueConnection } from "../../db/job-queue.ts";
 
@@ -202,15 +202,28 @@ export async function listJobs(clubId: string, options: { state?: JobState; limi
     .flat()
     .sort((a, b2) => b2.createdOn.getTime() - a.createdOn.getTime())
     .slice(0, options.limit ?? PER_QUEUE_LIMIT)
-    .map((job) => ({
-      id: job.id,
-      name: job.name,
-      state: job.state,
-      attempts: job.state === "created" ? 0 : job.retryCount + 1,
-      createdAt: job.createdOn,
-      finishedAt: job.completedOn,
-      error: job.state === "failed" ? errorMessage(job.output) : null,
-    }));
+    .map(summary);
+}
+
+function summary(job: JobWithMetadata<StoredData>): JobSummary {
+  return {
+    id: job.id,
+    name: job.name,
+    state: job.state,
+    attempts: job.state === "created" ? 0 : job.retryCount + 1,
+    createdAt: job.createdOn,
+    finishedAt: job.completedOn,
+    error: job.state === "failed" ? errorMessage(job.output) : null,
+  };
+}
+
+/** The club's newest job of one name whose payload holds `payload`, such as a person's own job, with its whole payload. */
+export async function findJob(clubId: string, name: string, payload: object): Promise<(JobSummary & { payload: unknown }) | undefined> {
+  checkClubId(clubId);
+  const b = await queue();
+  if (!(await b.getQueues()).some((q) => q.name === name)) return undefined;
+  const [job] = await b.findJobs<StoredData>(name, { where: { data: { clubId, payload } }, orderBy: { createdOn: "desc" }, limit: 1 });
+  return job && { ...summary(job), payload: job.data.payload };
 }
 
 /** Puts a failed job of the club back in the queue. False if there is no such failed job. */

@@ -1,0 +1,58 @@
+/* One column that never grows past the screen, so a wide table scrolls inside its own region. */
+.page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
+}
+
+/* The status badge with what was refunded or is pending under it. */
+.stack {
+  display: grid;
+  gap: var(--space-1);
+  justify-items: start;
+}
+
+/* Tables use the full width an officer's screen gives them; only running text keeps the reading measure. */
+.section {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.intro {
+  max-width: var(--measure);
+}
+
+/* The payment's details, term beside value from a tablet up (as on the member record). */
+.details {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  max-width: var(--measure);
+}
+
+.details > div {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-1);
+}
+
+.details dt {
+  color: var(--ink-muted);
+}
+
+.details dd {
+  margin: 0;
+}
+
+@media (min-width: 40em) {
+  .details > div {
+    grid-template-columns: 1fr 2fr;
+    gap: var(--space-4);
+  }
+}
+
+/* A heading or paragraph inside a form whose gap already spaces it. */
+.flush {
+  margin: 0;
+}

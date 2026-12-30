@@ -18,6 +18,7 @@ import { enqueue, type JobHandler, type RetryPolicy } from "../jobs/index.ts";
 import { readSetting } from "../settings/index.ts";
 import { currentClub, fail } from "./households.ts";
 import { checkRows, IMPORT_FIELDS, type ImportProblem, type ImportRow } from "./import-file.ts";
+import { auditPaymentImport, planPaymentImport, storeImportedPayments, type PaymentImportCounts } from "./import-payments-run.ts";
 import type { TermStatus } from "./members.ts";
 import { clubDate, termFor } from "./rules.ts";
 
@@ -65,6 +66,7 @@ export async function planImport(tx: ClubTransaction, importId: string): Promise
     .from(memberImport)
     .where(and(eq(memberImport.clubId, clubId), eq(memberImport.id, importId)));
   if (!found) fail("id", "notFound", "The import is not in this club");
+  if (found.kind !== "members") fail("kind", "payments", "A payment import is planned with planPaymentImport");
   const today = clubDate(new Date(), await readSetting(tx, clubId, "club.timeZone"));
   const fiscalYearStart = await readSetting(tx, clubId, "club.fiscalYearStart");
   const checked = checkRows(found.header, found.rows, found.mapping, today);
@@ -204,10 +206,20 @@ export async function planImport(tx: ClubTransaction, importId: string): Promise
   return { rows: planned, problems, counts };
 }
 
+/** Plans an import of either kind: members (planImport) or payment history (planPaymentImport). */
+async function planAny(tx: ClubTransaction, importId: string, kind: string): Promise<{ problems: { row: number; field: string; code: string }[]; counts: ImportCounts | PaymentImportCounts }> {
+  return kind === "payments" ? planPaymentImport(tx, importId) : planImport(tx, importId);
+}
+
 /** Refuses an import with problems; otherwise marks it queued and queues the job that runs it. */
-export async function startImport(tx: ClubTransaction, actor: string, importId: string): Promise<ImportCounts> {
+export async function startImport(tx: ClubTransaction, actor: string, importId: string): Promise<ImportCounts | PaymentImportCounts> {
   const clubId = await currentClub(tx);
-  const plan = await planImport(tx, importId);
+  const [found] = await tx
+    .select({ kind: memberImport.kind })
+    .from(memberImport)
+    .where(and(eq(memberImport.clubId, clubId), eq(memberImport.id, importId)));
+  if (!found) fail("id", "notFound", "The import is not in this club");
+  const plan = await planAny(tx, importId, found.kind);
   const [current] = await tx
     .select({ status: memberImport.status })
     .from(memberImport)
@@ -215,6 +227,7 @@ export async function startImport(tx: ClubTransaction, actor: string, importId: 
     .for("update");
   if (current!.status !== "draft") fail("status", "notDraft", "The import has already started");
   if (plan.problems.length) fail("problems", "exist", "Fix the problems before importing");
+  if (plan.counts.rows === 0) fail("rows", "empty", "The file has no rows to import");
   await tx
     .update(memberImport)
     .set({ status: "queued", updatedAt: sql`now()` })
@@ -229,7 +242,7 @@ export async function startImport(tx: ClubTransaction, actor: string, importId: 
 export async function runImport(tx: ClubTransaction, actor: string, importId: string): Promise<void> {
   const clubId = await currentClub(tx);
   const [current] = await tx
-    .select({ status: memberImport.status })
+    .select({ status: memberImport.status, kind: memberImport.kind })
     .from(memberImport)
     .where(and(eq(memberImport.clubId, clubId), eq(memberImport.id, importId)))
     .for("update");
@@ -238,6 +251,7 @@ export async function runImport(tx: ClubTransaction, actor: string, importId: st
   if (current.status !== "queued") return; // already run: a retry after a lost acknowledgement
   // One import at a time per club, so two imports can't both add the same person.
   await tx.execute(sql`select pg_advisory_xact_lock(hashtext('myarc:member-import'), hashtext(${clubId}))`);
+  if (current.kind === "payments") return runPaymentImport(tx, actor, clubId, importId);
   // Lock the club's households, as addHouseholdMember locks its one, so no add elsewhere can pass max_members meanwhile.
   await tx.select({ id: household.id }).from(household).where(eq(household.clubId, clubId)).for("update");
   const plan = await planImport(tx, importId);
@@ -280,6 +294,22 @@ export async function runImport(tx: ClubTransaction, actor: string, importId: st
   for (const p of plan.rows) if (p.term) await tx.insert(membershipTerm).values({ clubId, personId: p.personId!, ...p.term });
   await finish({ status: "done", counts: plan.counts, problems: [] });
   await recordAudit(tx, { actor, action: "memberImport.run", targetType: "member_import", targetId: importId, after: { status: "done", ...plan.counts } });
+}
+
+// Payment history: everything new, or only the problems, as for members.
+async function runPaymentImport(tx: ClubTransaction, actor: string, clubId: string, importId: string): Promise<void> {
+  const plan = await planPaymentImport(tx, importId);
+  const failed = plan.problems.length > 0;
+  if (!failed) await storeImportedPayments(tx, plan);
+  await tx
+    .update(memberImport)
+    .set({
+      ...(failed ? { status: "failed" as const, problems: plan.problems } : { status: "done" as const, counts: plan.counts, problems: [] }),
+      updatedAt: sql`now()`,
+      finishedAt: sql`now()`,
+    })
+    .where(and(eq(memberImport.clubId, clubId), eq(memberImport.id, importId)));
+  await auditPaymentImport(tx, actor, importId, failed ? { status: "failed", problems: plan.problems.length } : { status: "done", ...plan.counts });
 }
 
 export const memberImportJob: JobHandler<{ importId: string; actor: string }> = async ({ tx, payload }) => {

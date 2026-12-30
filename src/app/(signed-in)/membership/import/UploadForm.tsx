@@ -3,12 +3,14 @@ import { CircleAlert } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { startTransition, useActionState, useEffect, useRef, useState, type FormEvent } from "react";
 import { FileTrigger } from "react-aria-components";
-import { Alert, Button } from "@/ui";
+import { Alert, Button, RadioGroup } from "@/ui";
 import { uploadImport, type UploadState } from "./actions";
 import styles from "./import.module.css";
 
 const CSV_TYPES = [".csv", "text/csv"];
 const MAX_BYTES = 2 * 1024 * 1024;
+/** What a file can hold (docs/specs/payment-import.md); the first is chosen at first. */
+const KINDS = ["members", "payments"] as const;
 
 /** A problem the browser can see before sending: no file, not a CSV file by its name, empty, or too big. */
 function checkFile(file: File | null): string | null {
@@ -18,11 +20,12 @@ function checkFile(file: File | null): string | null {
   return file.size > MAX_BYTES ? "tooBig" : null;
 }
 
-/** Step 1's form: choose a CSV file and upload it; a refused file says why and how to fix it. */
+/** Step 1's form: say what the file holds, choose a CSV file and upload it; a refused file says why and how to fix it. */
 export function UploadForm() {
   const t = useTranslations("memberImport");
   const [state, formAction, pending] = useActionState<UploadState, FormData>(uploadImport, null);
   const [file, setFile] = useState<File | null>(null);
+  const [kind, setKind] = useState<string>(KINDS[0]);
   // A problem found here, and whether the server's answer is about an earlier file.
   const [local, setLocal] = useState<{ error: string; at: number } | null>(null);
   const [stale, setStale] = useState(false);
@@ -43,6 +46,7 @@ export function UploadForm() {
     setStale(false);
     const data = new FormData();
     data.set("file", file!);
+    data.set("kind", kind);
     startTransition(() => formAction(data));
   };
   const line = shown && "line" in shown ? (shown.line ?? 0) : 0;
@@ -56,6 +60,8 @@ export function UploadForm() {
     notCsv: t("fileErrors.notCsv"),
   };
   const error = shown && (messages[shown.error] ?? t("fileErrors.failed"));
+  const kindLabels = { members: t("kinds.members"), payments: t("kinds.payments") };
+  const kindHelp = { members: t("kindHelp.members"), payments: t("kindHelp.payments") };
   return (
     <form className={styles.form} onSubmit={submit} noValidate>
       {shown && (
@@ -67,6 +73,13 @@ export function UploadForm() {
           </Alert>
         </div>
       )}
+      <RadioGroup
+        id="import-kind"
+        label={t("kindLabel")}
+        value={kind}
+        onChange={setKind}
+        options={KINDS.map((id) => ({ id, label: kindLabels[id], details: kindHelp[id] }))}
+      />
       <div className={`${styles.file}${error ? ` ${styles.invalid}` : ""}`}>
         <span className="ma-label" id="file-label">
           {t("fileLabel")}

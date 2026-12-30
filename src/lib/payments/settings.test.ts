@@ -13,7 +13,8 @@ import { grantRole, seedDefaultRoles } from "@/lib/permissions";
 import { generateMasterKey } from "@/lib/secrets";
 import { getSetting, setSetting } from "@/lib/settings";
 import feeData from "./fee-guidance.json" with { type: "json" };
-import { feeGuidance, PaymentSettingsError, readPaymentSettings, saveManualInstructions, savePaymentCredentials, testPaymentConnection } from "./settings.ts";
+import { createPosition } from "@/lib/positions";
+import { feeGuidance, PaymentSettingsError, readNoticePositions, readPaymentSettings, saveManualInstructions, saveNoticePositions, savePaymentCredentials, testPaymentConnection } from "./settings.ts";
 import { paypalProvider } from "./paypal.ts";
 import { setStripeEndpointForTests, stripeProvider } from "./stripe.ts";
 import { testProvider } from "./test-adapter.ts";
@@ -286,5 +287,34 @@ describe("the instructions for paying by hand", () => {
     expect(await saveError(saveText(treasurer, "x".repeat(2001)))).toMatchObject({ reason: "invalid", fields: ["manualInstructions"] });
     expect(await saveError(saveText(member, "Pay me instead."))).toMatchObject({ reason: "forbidden" });
     expect((await read()).manualInstructions).toBe("Zelle to treasurer@example.org.");
+  });
+});
+
+describe("the positions told about payments", () => {
+  const list = () => withClub(clubId, (tx) => readNoticePositions(tx, clubId));
+  const save = (personId: string, ids: string[]) => withClub(clubId, (tx) => saveNoticePositions(tx, clubId, personId, ids));
+  const positionAudits = async () => (await audits()).filter((entry) => entry.targetId === "payments.noticePositions");
+
+  it("lists the club's positions, the Treasurer chosen by default, and saves the ticked ones by name", async () => {
+    const [treasurerId, secretaryId] = await withClub(clubId, async (tx) => [await createPosition(tx, "system", "Treasurer"), await createPosition(tx, "system", "Secretary")]);
+    expect(await list()).toEqual([
+      { id: secretaryId, name: "Secretary", chosen: false },
+      { id: treasurerId, name: "Treasurer", chosen: true },
+    ]);
+    await save(treasurer, [secretaryId!, treasurerId!]);
+    expect(await getSetting(clubId, "payments.noticePositions")).toEqual(["Secretary", "Treasurer"]);
+    expect(await positionAudits()).toHaveLength(1);
+    expect((await positionAudits())[0]).toMatchObject({ actor: treasurer, after: { value: ["Secretary", "Treasurer"] } });
+    await save(treasurer, [treasurerId!, secretaryId!]);
+    expect(await positionAudits()).toHaveLength(1);
+    // Clearing every box turns payment emails off.
+    await save(treasurer, []);
+    expect(await getSetting(clubId, "payments.noticePositions")).toEqual([]);
+  });
+
+  it("refuses a position that isn't the club's and anyone without finance.post, saving nothing", async () => {
+    expect(await saveError(save(treasurer, [randomUUID()]))).toMatchObject({ reason: "invalid", fields: ["noticePositions"] });
+    expect(await saveError(save(member, []))).toMatchObject({ reason: "forbidden" });
+    expect(await getSetting(clubId, "payments.noticePositions")).toEqual([]);
   });
 });

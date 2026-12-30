@@ -2,11 +2,12 @@
 // function runs inside the caller's withClub transaction, so an approval and the person, record,
 // household and term it creates commit or roll back together.
 import { and, eq, sql } from "drizzle-orm";
-import { application, LICENSE_CLASSES, memberRecord, membershipType, person, type ClubTransaction } from "@/db";
+import { application, applicationHouseholdMember, LICENSE_CLASSES, memberRecord, membershipType, person, type ClubTransaction } from "@/db";
 import { recordAudit } from "@/lib/audit";
 import { readSetting } from "@/lib/settings";
 import { ApplicationError, changeApplicationStatus, type ApplicationStatus } from "./applications.ts";
-import { createHousehold, MembershipError } from "./households.ts";
+import { listApplicationHouseholdMembers } from "./application-household.ts";
+import { addHouseholdMember, createHousehold, MembershipError } from "./households.ts";
 import { createMembershipTerm } from "./members.ts";
 import { updateMemberRecord, type LicenseClass } from "./record.ts";
 import { clubDate } from "./terms.ts";
@@ -77,30 +78,51 @@ export async function approveApplication(tx: ClubTransaction, actor: string, id:
   const { app, type } = await lockApplication(tx, clubId, id);
   if (!APPROVABLE.includes(app.status)) throw new ApplicationError("status", "notAllowed", `An application can't be approved from ${app.status}`);
   if (type.retiredAt) throw new ApplicationError("membershipTypeId", "retired", "The membership type is no longer offered");
-  if (app.callSign) {
+  const members = await listApplicationHouseholdMembers(tx, id);
+  if (members.length > 0 && !type.householdAllowed) throw new ApplicationError("householdMembers", "notAllowed", "The membership type no longer allows household members");
+  const callSigns: [string, string][] = [
+    ...(app.callSign ? [["callSign", app.callSign] as [string, string]] : []),
+    ...members.flatMap((m, index) => (m.callSign ? [[`householdMembers.${index}.callSign`, m.callSign] as [string, string]] : [])),
+  ];
+  for (const [field, callSign] of callSigns) {
     const [taken] = await tx
       .select({ id: memberRecord.id })
       .from(memberRecord)
-      .where(and(eq(memberRecord.clubId, clubId), eq(memberRecord.callSign, app.callSign)));
-    if (taken) throw new ApplicationError("callSign", "taken", "Another person has this call sign");
+      .where(and(eq(memberRecord.clubId, clubId), eq(memberRecord.callSign, callSign)));
+    if (taken) throw new ApplicationError(field, "taken", "Another person has this call sign");
   }
   await changeApplicationStatus(tx, actor, id, "approved", { message: options.message ?? "" });
-  const [created] = await tx.insert(person).values({ clubId, name: app.name, email: app.email }).returning({ id: person.id });
-  const personId = created!.id;
-  // The application holds the details; the audit entry points at it rather than copy them.
-  await recordAudit(tx, { actor, action: "person.create", targetType: "person", targetId: personId, after: { applicationId: id } });
-  const licenseClass = licenseClassCode(app.licenseClass);
-  if (app.callSign || licenseClass || app.licenseExpiresOn) {
-    await updateMemberRecord(tx, actor, personId, { callSign: app.callSign, licenseClass, licenseExpiresOn: app.licenseExpiresOn });
-  }
-  if (type.householdAllowed) await createHousehold(tx, actor, type.id, personId);
   const today = clubDate(new Date(), await readSetting(tx, clubId, "club.timeZone"));
+  // The application holds the details; each person's audit entry points at it rather than copy them.
+  const newMember = async (details: { name: string; email: string | null; callSign: string | null; licenseClass: string | null; licenseExpiresOn: string | null }) => {
+    const [created] = await tx.insert(person).values({ clubId, name: details.name, email: details.email }).returning({ id: person.id });
+    const personId = created!.id;
+    await recordAudit(tx, { actor, action: "person.create", targetType: "person", targetId: personId, after: { applicationId: id } });
+    const licenseClass = licenseClassCode(details.licenseClass);
+    if (details.callSign || licenseClass || details.licenseExpiresOn) {
+      await updateMemberRecord(tx, actor, personId, { callSign: details.callSign, licenseClass, licenseExpiresOn: details.licenseExpiresOn });
+    }
+    return personId;
+  };
+  const personId = await newMember(app);
+  const householdId = type.householdAllowed ? await createHousehold(tx, actor, type.id, personId) : null;
+  const householdPersonIds: string[] = [];
   await createMembershipTerm(tx, actor, { personId, membershipTypeId: type.id, joinDate: today, status: "active" });
+  for (const member of members) {
+    const memberId = await newMember({ ...member, email: null });
+    await addHouseholdMember(tx, actor, householdId!, memberId, member.householdRuleId);
+    await createMembershipTerm(tx, actor, { personId: memberId, membershipTypeId: type.id, joinDate: today, status: "active" });
+    await tx
+      .update(applicationHouseholdMember)
+      .set({ personId: memberId })
+      .where(and(eq(applicationHouseholdMember.clubId, clubId), eq(applicationHouseholdMember.id, member.id)));
+    householdPersonIds.push(memberId);
+  }
   await tx
     .update(application)
     .set({ personId, updatedAt: sql`now()` })
     .where(and(eq(application.clubId, clubId), eq(application.id, id)));
-  await recordAudit(tx, { actor, action: "application.update", targetType: "application", targetId: id, after: { changed: ["personId"], personId } });
+  await recordAudit(tx, { actor, action: "application.update", targetType: "application", targetId: id, after: { changed: ["personId"], personId, ...(householdPersonIds.length ? { householdPersonIds } : {}) } });
   return personId;
 }
 

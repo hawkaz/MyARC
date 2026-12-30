@@ -20,7 +20,19 @@ const APPROVE_HELP = "decision-approve-help";
  * only once there is a message. While the applicant owes an answer (waiting), only a message or a
  * rejection is possible. The page gives it a new key after each try, so the buttons come back.
  */
-export function DecisionForm({ applicationId, name, waiting, error }: { applicationId: string; name: string; waiting: boolean; error?: string | undefined }) {
+export function DecisionForm({
+  applicationId,
+  name,
+  waiting,
+  householdCount = 0,
+  error,
+}: {
+  applicationId: string;
+  name: string;
+  waiting: boolean;
+  householdCount?: number;
+  error?: string | undefined;
+}) {
   const t = useTranslations("approvals");
   const form = useRef<HTMLFormElement>(null);
   const intent = useRef<HTMLInputElement>(null);
@@ -59,7 +71,7 @@ export function DecisionForm({ applicationId, name, waiting, error }: { applicat
         {...(fieldError ? { isInvalid: true, errorMessage: fieldError } : {})}
       />
       <p id={APPROVE_HELP} className="ma-help">
-        {waiting ? t("waitingHelp") : t("approveHelp")}
+        {waiting ? t("waitingHelp") : householdCount > 0 ? t("approveHelpHousehold", { count: householdCount }) : t("approveHelp")}
       </p>
       <div className={styles.actions}>
         {!waiting && (

@@ -55,7 +55,7 @@ None new. The approval mode is a column of the membership type, as the type's ot
 
 ## Out of scope
 
-- Household members on the application form: #127 adds them; this issue creates the household with the primary member only.
+- Household members on the application form: #206 adds them (docs/specs/application-household-members.md), and approval then adds each to the household with a term under their rule; this issue created the household with the primary member only.
 - Recording manual payments (P1-08) and taking payment from the status page: they call `routeApplication` once they exist.
 - Matching an applicant to an existing person (a returning member). Approval refuses a call sign that is already on file, and the approver sorts it out.
 - The public form itself (#127): after `submitApplication` it calls `routeApplication` in the same transaction and puts `applicationStatusUrl` in the confirmation email.

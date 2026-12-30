@@ -1,23 +1,24 @@
 // Member imports and saved column matchings (P1-21, docs/specs/member-import.md, part 2). Every
 // function runs inside the caller's withClub transaction; queries filter on the club too.
 import { and, asc, desc, eq, sql } from "drizzle-orm";
-import { importMapping, memberImport, type ClubTransaction } from "@/db";
+import { importMapping, memberImport, type ClubTransaction, type ImportKind } from "@/db";
 import { recordAudit } from "@/lib/audit";
 import { assertPerson, currentClub, fail } from "./households.ts";
 import { checkRows, IMPORT_FIELDS, ImportFileError, parseCsv, type ImportMapping } from "./import-file.ts";
+import { checkPaymentRows, PAYMENT_IMPORT_FIELDS } from "./import-payments.ts";
 import { MAX_NAME_LENGTH } from "./types.ts";
 
 export type MemberImport = typeof memberImport.$inferSelect;
-export type SavedImportMapping = { id: string; name: string; mapping: ImportMapping };
+export type SavedImportMapping = { id: string; name: string; mapping: Record<string, string> };
 
 /** The largest file the wizard accepts, in bytes. */
 export const MAX_IMPORT_BYTES = 2 * 1024 * 1024;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-/** Only known fields, each naming a column; anything else is dropped. */
-function cleanMapping(mapping: Record<string, unknown>): ImportMapping {
-  const clean: ImportMapping = {};
-  for (const field of IMPORT_FIELDS) {
+/** Only the kind's fields, each naming a column; anything else is dropped. */
+function cleanMapping(kind: ImportKind, mapping: Record<string, unknown>): Record<string, string> {
+  const clean: Record<string, string> = {};
+  for (const field of kind === "payments" ? PAYMENT_IMPORT_FIELDS : IMPORT_FIELDS) {
     const column = mapping[field];
     if (typeof column === "string" && column !== "") clean[field] = column;
   }
@@ -28,7 +29,7 @@ function cleanMapping(mapping: Record<string, unknown>): ImportMapping {
  * Reads an uploaded file and keeps it as a draft import, with the matching suggested from its
  * column names left for the wizard. Throws ImportFileError for a file that can't be read.
  */
-export async function createMemberImport(tx: ClubTransaction, actor: string, fileName: string, bytes: Buffer): Promise<string> {
+export async function createMemberImport(tx: ClubTransaction, actor: string, fileName: string, bytes: Buffer, kind: ImportKind = "members"): Promise<string> {
   const clubId = await currentClub(tx);
   await assertPerson(tx, clubId, actor);
   if (bytes.length > MAX_IMPORT_BYTES) throw new ImportFileError("tooBig", "The file is larger than 2 MB");
@@ -39,7 +40,8 @@ export async function createMemberImport(tx: ClubTransaction, actor: string, fil
   const text = new TextDecoder("utf-8", { fatal: false }).decode(bytes);
   const { header, rows } = parseCsv(text);
   const name = fileName.trim().slice(0, MAX_NAME_LENGTH) || "import.csv";
-  const [created] = await tx.insert(memberImport).values({ clubId, fileName: name, header, rows, createdBy: actor }).returning({ id: memberImport.id });
+  if (kind !== "members" && kind !== "payments") fail("kind", "unknown", "The import kind is not known");
+  const [created] = await tx.insert(memberImport).values({ clubId, kind, fileName: name, header, rows, createdBy: actor }).returning({ id: memberImport.id });
   return created!.id;
 }
 
@@ -60,6 +62,7 @@ export async function listMemberImports(tx: ClubTransaction, limit = 10) {
   return tx
     .select({
       id: memberImport.id,
+      kind: memberImport.kind,
       fileName: memberImport.fileName,
       status: memberImport.status,
       rowCount: sql<number>`jsonb_array_length(${memberImport.rows})::int`,
@@ -78,36 +81,43 @@ export async function setImportMapping(tx: ClubTransaction, id: string, mapping:
   const found = await getMemberImport(tx, id);
   if (!found) fail("id", "notFound", "The import is not in this club");
   if (found.status !== "draft") fail("status", "notDraft", "The import has already started");
-  const clean = cleanMapping(mapping);
-  checkRows(found.header, [], clean, "2000-01-01");
+  const clean = cleanMapping(found.kind, mapping);
+  if (found.kind === "payments") checkPaymentRows(found.header, [], clean, "2000-01-01");
+  else checkRows(found.header, [], clean as ImportMapping, "2000-01-01");
   await tx
     .update(memberImport)
     .set({ mapping: clean, updatedAt: sql`now()` })
     .where(and(eq(memberImport.clubId, found.clubId), eq(memberImport.id, id)));
 }
 
-/** Saves a matching under a name, replacing one with that name, and audits it. */
-export async function saveImportMapping(tx: ClubTransaction, actor: string, name: string, mapping: Record<string, unknown>): Promise<string> {
+/** Saves a matching under a name, replacing the kind's one with that name, and audits it. */
+export async function saveImportMapping(
+  tx: ClubTransaction,
+  actor: string,
+  name: string,
+  mapping: Record<string, unknown>,
+  kind: ImportKind = "members",
+): Promise<string> {
   const clubId = await currentClub(tx);
   const trimmed = typeof name === "string" ? name.trim() : "";
   if (!trimmed) fail("name", "required", "A name is required");
   if (trimmed.length > MAX_NAME_LENGTH) fail("name", "tooLong", `The name is longer than ${MAX_NAME_LENGTH} characters`);
-  const clean = cleanMapping(mapping);
+  const clean = cleanMapping(kind, mapping);
   const [saved] = await tx
     .insert(importMapping)
-    .values({ clubId, name: trimmed, mapping: clean })
-    .onConflictDoUpdate({ target: [importMapping.clubId, importMapping.name], set: { mapping: clean, updatedAt: sql`now()` } })
+    .values({ clubId, kind, name: trimmed, mapping: clean })
+    .onConflictDoUpdate({ target: [importMapping.clubId, importMapping.kind, importMapping.name], set: { mapping: clean, updatedAt: sql`now()` } })
     .returning({ id: importMapping.id });
-  await recordAudit(tx, { actor, action: "importMapping.save", targetType: "import_mapping", targetId: saved!.id, after: { name: trimmed, mapping: clean } });
+  await recordAudit(tx, { actor, action: "importMapping.save", targetType: "import_mapping", targetId: saved!.id, after: { kind, name: trimmed, mapping: clean } });
   return saved!.id;
 }
 
-/** The club's saved matchings, by name. */
-export async function listImportMappings(tx: ClubTransaction): Promise<SavedImportMapping[]> {
+/** The club's saved matchings of one kind, by name. */
+export async function listImportMappings(tx: ClubTransaction, kind: ImportKind = "members"): Promise<SavedImportMapping[]> {
   const clubId = await currentClub(tx);
   return tx
     .select({ id: importMapping.id, name: importMapping.name, mapping: importMapping.mapping })
     .from(importMapping)
-    .where(eq(importMapping.clubId, clubId))
+    .where(and(eq(importMapping.clubId, clubId), eq(importMapping.kind, kind)))
     .orderBy(asc(importMapping.name));
 }

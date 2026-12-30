@@ -28,8 +28,8 @@ if (!process.env.MYARC_KEY_PATH) {
 }
 
 const clubLogoTest = /sign-in-club-logo\.spec\.ts$/;
-// These change club-wide state (branding, the membership module, roster visibility), so they run last, one project at a time.
-const brandingTest = /(branding|join-closed|roster-visibility)\.spec\.ts$/;
+// These change club-wide state (branding, the membership module, roster visibility, dashboard tiles, youth membership, the reviewed member details, payment email positions), so they run last, one project at a time.
+const brandingTest = /(branding|join-closed|roster-visibility|dashboard-tiles|youth-settings|youth-join|youth-consent|member-changes|payment-emails)\.spec\.ts$/;
 const installTest = /install\.spec\.ts$/;
 
 export default defineConfig({
@@ -55,8 +55,10 @@ export default defineConfig({
     // After desktop-logo, so the two never change the logo at the same time.
     { name: "phone-logo", use: { ...devices["Pixel 7"], launchOptions }, testMatch: clubLogoTest, dependencies: ["desktop-logo"] },
     // The branding test changes the club's name, colors and logo, so it runs last, one project at a time.
-    { name: "desktop-branding", use: { ...devices["Desktop Chrome"], launchOptions }, testMatch: brandingTest, dependencies: ["phone-logo"] },
-    { name: "phone-branding", use: { ...devices["Pixel 7"], launchOptions }, testMatch: brandingTest, dependencies: ["desktop-branding"] },
+    // One worker each: these files change club-wide state, so join-closed switching the membership module
+    // off must not overlap the roster visibility or dashboard tiles tests, which need it on.
+    { name: "desktop-branding", use: { ...devices["Desktop Chrome"], launchOptions }, testMatch: brandingTest, dependencies: ["phone-logo"], workers: 1 },
+    { name: "phone-branding", use: { ...devices["Pixel 7"], launchOptions }, testMatch: brandingTest, dependencies: ["desktop-branding"], workers: 1 },
   ],
   webServer: [
     {

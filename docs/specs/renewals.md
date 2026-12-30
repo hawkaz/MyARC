@@ -73,6 +73,9 @@ Members (they get the emails); the membership manager, who sets the intervals, g
 - The lapse notice is sent up to 7 days after the lapse date, so email set up a few days late still sends it, but terms lapsed long ago (such as imported ones) get none.
 - The daily run is at 09:05 in the club's time zone as read when the worker starts; a later time zone change takes effect at the next worker start.
 - "Before expiry" counts to and including the expiry date; a term expiring today with a 3-day interval gets its 3-day reminder today if it hasn't had it.
+- An email is audited after it is queued, in its own transaction, so a club without email set up gets no audit entries for emails that never went out; if that one write fails after the email is queued, the email goes unaudited rather than being sent twice.
+- The lapse notice window is worked out from the grace period as set on the day of the run, so changing the grace period moves the window for terms already lapsed.
+- The jobs status page names the job "Send renewal reminders and lapse members".
 - Reminder intervals are stored sorted from largest to smallest, without repeats.
 
 ## Open questions

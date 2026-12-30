@@ -102,8 +102,8 @@ describe("saved matchings", () => {
         .orderBy(auditEntry.seq),
     );
     expect(audits.map((a) => a.after)).toEqual([
-      { name: "Old system", mapping: { name: "Member", callSign: "Call" } },
-      { name: "Old system", mapping: { name: "Full name" } },
+      { kind: "members", name: "Old system", mapping: { name: "Member", callSign: "Call" } },
+      { kind: "members", name: "Old system", mapping: { name: "Full name" } },
     ]);
     expect(await problem(inA((tx) => saveImportMapping(tx, manager, "  ", { name: "Name" })))).toBe("name:required");
     expect(await inB((tx) => listImportMappings(tx))).toEqual([]);

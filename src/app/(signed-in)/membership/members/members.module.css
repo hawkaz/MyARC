@@ -83,3 +83,45 @@
   display: block;
   white-space: normal;
 }
+
+/* License flags: what happened, when, and the Clear button, wrapping on a phone. */
+.flags {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.flags h3 {
+  margin: 0;
+}
+
+.flagList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.flagList li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+
+/* Running text on My membership stays within a readable line length. */
+.measure {
+  max-width: var(--measure);
+}
+
+/* One link per household member, with room between them for touch. */
+.links {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

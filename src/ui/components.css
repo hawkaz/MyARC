@@ -7,6 +7,9 @@
 .ma-check[data-selected] .ma-check-mark { visibility: visible; }
 .ma-check[data-focus-visible] .ma-check-box { outline: 3px solid var(--focus-ring); outline-offset: 2px; }
 
+/* A link drawn as a button isn't underlined, like a button. */
+a.ma-btn { text-decoration: none; }
+
 /* bundle.css lets .ma-btn:hover override the danger fill; keep the fill so the text stays readable. */
 .ma-btn-danger:hover { background: var(--danger); border-color: var(--danger); }
 
@@ -101,3 +104,10 @@
 @media (forced-colors: active) {
   .ma-radio[data-selected] { border-width: 3px; }
 }
+
+/* Disclosure (with .ma-sort for the inherited font): a quiet button that shows detail one level down; the chevron turns when it is open. */
+.ma-disclosure-trigger { display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--control-height); padding: 0 var(--space-1); border: 0; background: none; color: var(--brand); font-weight: 600; cursor: pointer; }
+.ma-disclosure-trigger[data-focus-visible] { outline: 3px solid var(--focus-ring); outline-offset: 2px; border-radius: var(--radius-sm); }
+.ma-disclosure-icon { width: var(--icon-md); height: var(--icon-md); flex: none; }
+.ma-disclosure[data-expanded] .ma-disclosure-icon { transform: rotate(180deg); }
+.ma-disclosure-panel[data-expanded] { margin-top: var(--space-3); }

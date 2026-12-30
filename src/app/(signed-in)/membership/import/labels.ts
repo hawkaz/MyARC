@@ -1,10 +1,10 @@
 import { getTranslations } from "next-intl/server";
 import { formatCalendarDate } from "@/lib/format";
-import type { ImportProblem, MemberImport } from "@/lib/membership";
+import type { MemberImport } from "@/lib/membership";
 import type { ProblemRow } from "./ProblemsTable";
 
 /** Problems as table rows: the line, the field's name and the value it holds in the file, and a plain message for its code. */
-export async function problemRows(problems: ImportProblem[], found: Pick<MemberImport, "header" | "rows" | "mapping">): Promise<ProblemRow[]> {
+export async function problemRows(problems: { row: number; field: string; code: string }[], found: Pick<MemberImport, "header" | "rows" | "mapping">): Promise<ProblemRow[]> {
   const t = await getTranslations("memberImport");
   const fields: Record<string, string> = {
     name: t("fields.name"),
@@ -22,6 +22,12 @@ export async function problemRows(problems: ImportProblem[], found: Pick<MemberI
     status: t("fields.status"),
     household: t("fields.household"),
     householdRule: t("fields.householdRule"),
+    paidOn: t("fields.paidOn"),
+    amount: t("fields.amount"),
+    fee: t("fields.fee"),
+    purpose: t("fields.purpose"),
+    reference: t("fields.reference"),
+    payer: t("groups.payer"),
   };
   const messages: Record<string, string> = {
     name_required: t("problems.name_required"),
@@ -53,12 +59,34 @@ export async function problemRows(problems: ImportProblem[], found: Pick<MemberI
     household_differs: t("problems.household_differs"),
     householdRule_unknown: t("problems.householdRule_unknown"),
     householdRule_full: t("problems.householdRule_full"),
+    payer_required: t("problems.payer_required"),
+    payer_notFound: t("problems.payer_notFound"),
+    name_ambiguous: t("problems.name_ambiguous"),
+    paidOn_required: t("problems.paidOn_required"),
+    paidOn_invalid: t("problems.paidOn_invalid"),
+    paidOn_future: t("problems.paidOn_future"),
+    amount_required: t("problems.amount_required"),
+    amount_invalid: t("problems.amount_invalid"),
+    amount_zero: t("problems.amount_zero"),
+    amount_refund: t("problems.amount_refund"),
+    fee_invalid: t("problems.fee_invalid"),
+    fee_tooLarge: t("problems.fee_tooLarge"),
+    purpose_unknown: t("problems.purpose_unknown"),
+    reference_tooLong: t("problems.reference_tooLong"),
+    reference_repeated: t("problems.reference_repeated"),
   };
   const byLine = new Map(found.rows.map((row) => [row.line, row.cells]));
-  const valueOf = (problem: ImportProblem) => {
-    const column = found.mapping[problem.field] ?? (problem.field === "name" ? found.mapping.lastName : undefined);
-    const index = column ? found.header.indexOf(column) : -1;
-    return index < 0 ? "" : (byLine.get(problem.row)?.[index] ?? "");
+  // A payer problem shows the first of the row's call sign, email and name the file has.
+  const columnsOf = (field: string) =>
+    field === "payer" ? ["callSign", "email", "name", "lastName"] : field === "name" ? ["name", "lastName"] : [field];
+  const valueOf = (problem: { row: number; field: string }) => {
+    for (const field of columnsOf(problem.field)) {
+      const column = found.mapping[field];
+      const index = column ? found.header.indexOf(column) : -1;
+      const value = index < 0 ? "" : (byLine.get(problem.row)?.[index] ?? "");
+      if (value) return value;
+    }
+    return "";
   };
   return problems.map((problem, index) => ({
     id: String(index),

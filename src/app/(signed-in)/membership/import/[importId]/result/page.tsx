@@ -3,7 +3,8 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { withClub } from "@/db";
-import { getMemberImport, type ImportCounts, type ImportProblem } from "@/lib/membership";
+import { formatMoney } from "@/lib/format";
+import { getMemberImport, type ImportCounts } from "@/lib/membership";
 import { can } from "@/lib/permissions";
 import { Alert } from "@/ui";
 import { SignedInShell } from "../../../../SignedInShell";
@@ -31,8 +32,12 @@ export default async function ResultPage({ params }: { params: Promise<{ importI
   if (!found) notFound();
   if (found.status === "draft") redirect(`${importPath}/${importId}`);
   const t = await getTranslations("memberImport");
-  const counts = found.counts as ImportCounts | null;
-  const problems = found.status === "failed" ? await problemRows(found.problems as ImportProblem[], found) : [];
+  const counts = found.counts;
+  const problems = found.status === "failed" ? await problemRows(found.problems, found) : [];
+  const done = (c: Record<string, number>) =>
+    found.kind === "payments"
+      ? t("resultDonePayments", { count: c.newPayments ?? 0, amount: formatMoney(c.amountCents ?? 0) })
+      : t("resultDone", { newPeople: (c as ImportCounts).newPeople, terms: (c as ImportCounts).terms });
   return (
     <SignedInShell current={importPath}>
       <div className="ma-pagehead">
@@ -56,13 +61,13 @@ export default async function ResultPage({ params }: { params: Promise<{ importI
           (counts ? (
             <>
               <Alert tone="success" title={t("resultDoneTitle", { file: found.fileName })}>
-                {t("resultDone", { newPeople: counts.newPeople, terms: counts.terms })}
+                {done(counts)}
               </Alert>
               <section className={styles.section} aria-labelledby="counts-heading">
                 <h3 id="counts-heading" className="ma-title-3">
                   {t("countsDone")}
                 </h3>
-                <Counts counts={counts} />
+                <Counts counts={counts} kind={found.kind} />
               </section>
             </>
           ) : (

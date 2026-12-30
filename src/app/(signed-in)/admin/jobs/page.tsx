@@ -49,7 +49,13 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
     "backup.upload": t("names.backupUpload"),
     "export.create": t("names.exportCreate"),
     "fcc.import": t("names.fccImport"),
+    "fcc.license-check": t("names.fccLicenseCheck"),
+    "payments.notify": t("names.paymentNotices"),
+    "payments.daily-summary": t("names.paymentSummary"),
     "payments.paypal-payouts": t("names.paypalPayouts"),
+    "renewals.daily": t("names.renewals"),
+    "roster.pdf": t("names.rosterPdf"),
+    "membership.card": t("names.membershipCard"),
   };
   let jobs: JobSummary[] | null = null;
   try {

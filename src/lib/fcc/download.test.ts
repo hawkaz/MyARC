@@ -1,6 +1,6 @@
 // Resumable downloads (docs/specs/fcc-license-data.md), against a local server standing in for
 // the FCC: it can cut a response short, answers Range requests, and can change the file.
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
@@ -13,7 +13,9 @@ let server: Server;
 let url: string;
 let body = Buffer.alloc(0);
 let etag = '"v1"';
-let cutAt = 0;
+// When set, the next response sends only `at` bytes and is cut once the client has written them
+// to `part`, so the test doesn't depend on how fast the client reads.
+let cut: { at: number; part: string } | null = null;
 const ranges: (string | undefined)[] = [];
 
 beforeAll(async () => {
@@ -29,10 +31,20 @@ beforeAll(async () => {
     const rest = body.subarray(start);
     const headers = start ? { "content-range": `bytes ${start}-${body.length - 1}/${body.length}` } : {};
     res.writeHead(start ? 206 : 200, { etag, "content-length": rest.length, ...headers });
-    if (cutAt) {
-      const sent = rest.subarray(0, cutAt);
-      cutAt = 0;
-      res.write(sent, () => setTimeout(() => res.destroy(), 50));
+    if (cut) {
+      const { at, part } = cut;
+      cut = null;
+      res.write(rest.subarray(0, at));
+      const sizeOf = () => (existsSync(part) ? statSync(part).size : 0);
+      // The deadline only stops a client that never writes from hanging the test; it then fails
+      // on its assertions instead of on vitest's timeout.
+      const deadline = Date.now() + 2000;
+      const poll = setInterval(() => {
+        if (sizeOf() < at && Date.now() < deadline) return;
+        clearInterval(poll);
+        res.destroy();
+      }, 5);
+      res.on("close", () => clearInterval(poll));
       return;
     }
     res.end(rest);
@@ -55,8 +67,8 @@ const dest = () => join(root, String(++n), "l_amat.zip");
 
 describe("downloadFile", () => {
   it("resumes an interrupted download with a Range request", async () => {
-    cutAt = 1000;
     const file = dest();
+    cut = { at: 1000, part: `${file}.part` };
     await expect(downloadFile(url, file)).rejects.toThrow();
     expect(existsSync(file)).toBe(false);
     await downloadFile(url, file);
@@ -65,8 +77,8 @@ describe("downloadFile", () => {
   });
 
   it("starts over when the file changed since the partial download", async () => {
-    cutAt = 1000;
     const file = dest();
+    cut = { at: 1000, part: `${file}.part` };
     await expect(downloadFile(url, file)).rejects.toThrow();
     etag = '"v2"';
     body = Buffer.alloc(3000, 7);

@@ -192,8 +192,33 @@ export const renewalNotice = pgTable(
   ],
 );
 
+/**
+ * A one-click renewal link for one term (P1-12, docs/specs/renewal-links.md). Only the token's
+ * SHA-256 hash is stored; the link works until expires_on and is used up when the term is renewed.
+ */
+export const renewalLink = pgTable(
+  "renewal_link",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    clubId: clubIdColumn().default(sql.raw(CURRENT_CLUB_ID)),
+    membershipTermId: uuid("membership_term_id").notNull(),
+    tokenHash: text("token_hash").notNull(),
+    expiresOn: date("expires_on").notNull(),
+    usedAt: timestamp("used_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    unique("renewal_link_token_hash_unique").on(t.tokenHash),
+    index("renewal_link_term_idx").on(t.clubId, t.membershipTermId),
+    foreignKey({ name: "renewal_link_term_fk", columns: [t.clubId, t.membershipTermId], foreignColumns: [membershipTerm.clubId, membershipTerm.id] }),
+    clubPolicy(),
+  ],
+);
+
 /** FCC operator class codes, as in fcc_license: Technician, General, Amateur Extra, Advanced, Novice, Technician Plus. */
 export const LICENSE_CLASSES = ["T", "G", "E", "A", "N", "P"] as const;
+export const LICENSE_STATES = ["active", "expired", "cancelled"] as const;
+export const LICENSE_FLAG_KINDS = ["expired", "cancelled", "classChanged"] as const;
 
 /**
  * A person's license details and ARRL membership (P1-14, docs/specs/member-record.md); at most
@@ -213,6 +238,8 @@ export const memberRecord = pgTable(
     arrlExpiresOn: date("arrl_expires_on"),
     // Set by the FCC license check (rest of P1-15); null until it first runs for this person.
     fccRefreshedAt: timestamp("fcc_refreshed_at", { withTimezone: true }),
+    // What the FCC data said at the last license check (docs/specs/license-flags.md); null before the first.
+    licenseState: text("license_state", { enum: LICENSE_STATES }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
@@ -221,8 +248,42 @@ export const memberRecord = pgTable(
     unique("member_record_club_call_sign_unique").on(t.clubId, t.callSign),
     check("member_record_call_sign", sql`${t.callSign} ~ '^[A-Z0-9/]{3,12}$'`),
     check("member_record_license_class", sql`${t.licenseClass} in ('T', 'G', 'E', 'A', 'N', 'P')`),
+    check("member_record_license_state", sql`${t.licenseState} in ('active', 'expired', 'cancelled')`),
     check("member_record_arrl_expiry", sql`${t.arrlMember} or ${t.arrlExpiresOn} is null`),
     foreignKey({ name: "member_record_person_fk", columns: [t.clubId, t.personId], foreignColumns: [person.clubId, person.id] }),
+    clubPolicy(),
+  ],
+);
+
+/**
+ * A license to follow up after an FCC check (P1-15, docs/specs/license-flags.md): it expired, was
+ * cancelled or changed class. Kept after a manager clears it, with who cleared it and when.
+ */
+export const licenseFlag = pgTable(
+  "license_flag",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    clubId: clubIdColumn().default(sql.raw(CURRENT_CLUB_ID)),
+    personId: uuid("person_id").notNull(),
+    callSign: text("call_sign").notNull(),
+    kind: text("kind", { enum: LICENSE_FLAG_KINDS }).notNull(),
+    previousClass: text("previous_class", { enum: LICENSE_CLASSES }),
+    newClass: text("new_class", { enum: LICENSE_CLASSES }),
+    flaggedAt: timestamp("flagged_at", { withTimezone: true }).notNull().defaultNow(),
+    // When the email listing it was queued; null until then.
+    notifiedAt: timestamp("notified_at", { withTimezone: true }),
+    clearedAt: timestamp("cleared_at", { withTimezone: true }),
+    clearedBy: text("cleared_by"),
+  },
+  (t) => [
+    index("license_flag_person").on(t.clubId, t.personId),
+    check("license_flag_kind", sql`${t.kind} in ('expired', 'cancelled', 'classChanged')`),
+    check(
+      "license_flag_classes",
+      sql`(${t.kind} = 'classChanged' and ${t.previousClass} is not null and ${t.newClass} is not null) or (${t.kind} <> 'classChanged' and ${t.previousClass} is null and ${t.newClass} is null)`,
+    ),
+    check("license_flag_cleared", sql`${t.clearedBy} is null or ${t.clearedAt} is not null`),
+    foreignKey({ name: "license_flag_person_fk", columns: [t.clubId, t.personId], foreignColumns: [person.clubId, person.id] }),
     clubPolicy(),
   ],
 );

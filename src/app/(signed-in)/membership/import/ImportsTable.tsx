@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import { DataTable, StatusBadge, type DataTableColumn, type StatusTone } from "@/ui";
 import styles from "./import.module.css";
 
-export type ImportListRow = { id: string; fileName: string; rows: number; started: string; status: "draft" | "queued" | "done" | "failed" };
+export type ImportListRow = { id: string; kind: "members" | "payments"; fileName: string; rows: number; started: string; status: "draft" | "queued" | "done" | "failed" };
 
 const TONES: Record<ImportListRow["status"], StatusTone> = { draft: "info", queued: "info", done: "success", failed: "danger" };
 
@@ -12,6 +12,7 @@ const TONES: Record<ImportListRow["status"], StatusTone> = { draft: "info", queu
 export function ImportsTable({ rows }: { rows: ImportListRow[] }) {
   const t = useTranslations("memberImport");
   const statuses: Record<ImportListRow["status"], string> = { draft: t("statuses.draft"), queued: t("statuses.queued"), done: t("statuses.done"), failed: t("statuses.failed") };
+  const kinds: Record<ImportListRow["kind"], string> = { members: t("kinds.members"), payments: t("kinds.payments") };
   const columns: DataTableColumn<ImportListRow>[] = [
     {
       id: "file",
@@ -22,7 +23,7 @@ export function ImportsTable({ rows }: { rows: ImportListRow[] }) {
             {row.fileName}
           </Link>
           <span className="ma-muted">
-            {t("rowCount", { count: row.rows })} · {row.started}
+            {t("kindAndRows", { kind: kinds[row.kind], rows: t("rowCount", { count: row.rows }), started: row.started })}
           </span>
         </div>
       ),

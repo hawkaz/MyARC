@@ -1,9 +1,10 @@
 import { z } from "zod";
 import { defineSetting } from "./define.ts";
-import { ENTITY_TYPES, LOGO_TYPES, ROSTER_LEVELS, UPLOAD_FILE, US_STATES, type RosterField, type RosterLevel } from "./club-values.ts";
+import { DASHBOARD_LEVELS, ENTITY_TYPES, LOGO_TYPES, ROSTER_LEVELS, SELF_SERVICE_FIELDS, UPLOAD_FILE, US_STATES, type DashboardLevel, type DashboardTile, type RosterField, type RosterLevel, type SelfServiceField } from "./club-values.ts";
 
 const timeZones = new Set(["UTC", ...Intl.supportedValuesOf("timeZone")]);
 const rosterLevel = z.enum(ROSTER_LEVELS);
+const dashboardLevel = z.enum(DASHBOARD_LEVELS);
 const color = z.union([z.literal(""), z.string().regex(/^#[0-9a-f]{6}$/, "Must be a lowercase #rrggbb color")]);
 
 /**
@@ -67,6 +68,12 @@ export const settingRegistry = {
   }),
   /** How to pay the club by Zelle, cash or check, shown to applicants (P1-08, docs/specs/application-checkout.md); empty until the treasurer writes it. */
   "payments.manualInstructions": defineSetting({ schema: z.string().max(2000), default: "", secret: false }),
+  /** Positions told about payments (P1-10, docs/specs/payment-notifications.md), by name as auth.strongSignIn names them. */
+  "payments.noticePositions": defineSetting({
+    schema: z.array(z.string().trim().min(1).max(100)).max(50),
+    default: ["Treasurer"],
+    secret: false,
+  }),
   /** Days before expiry to remind a member to renew (P1-11, docs/specs/renewals.md), largest first, without repeats. */
   "renewals.reminderDays": defineSetting({
     schema: z
@@ -81,6 +88,8 @@ export const settingRegistry = {
   "renewals.graceDays": defineSetting({ schema: z.number().int().min(0).max(365), default: 30, secret: false }),
   /** The club's own text in the lapse notice; empty until the membership manager writes it. */
   "renewals.lapseNotice": defineSetting({ schema: z.string().max(2000), default: "", secret: false }),
+  /** Whether the club accepts members under 13, with a parent or guardian's consent (P1-20, docs/specs/youth-consent.md); off by default. */
+  "membership.youth": defineSetting({ schema: z.boolean(), default: false, secret: false }),
   /** Which transport delivers the club's email (P0-13); `none` until an administrator sets one up. */
   "email.transport": defineSetting({ schema: z.enum(["none", "smtp", "brevo"]), default: "none", secret: false }),
   /** The sender of the club's system email. */
@@ -146,6 +155,24 @@ export const settingRegistry = {
       address: rosterLevel,
     } satisfies Record<RosterField, typeof rosterLevel>),
     default: { name: "members", callSign: "members", licenseClass: "members", membershipType: "members", email: "members", phone: "board", address: "board" },
+    secret: false,
+  }),
+  /** Who sees each membership dashboard tile (P1-22, docs/specs/membership-dashboard.md): members or the board only. */
+  "dashboard.tiles": defineSetting<Record<DashboardTile, DashboardLevel>>({
+    schema: z.strictObject({
+      members: dashboardLevel,
+      movement: dashboardLevel,
+      history: dashboardLevel,
+      officers: dashboardLevel,
+      arrl: dashboardLevel,
+    } satisfies Record<DashboardTile, typeof dashboardLevel>),
+    default: { members: "members", movement: "board", history: "board", officers: "members", arrl: "board" },
+    secret: false,
+  }),
+  /** Which details a member changes wait for the membership manager (P1-13, docs/specs/my-membership.md). */
+  "membership.reviewedFields": defineSetting<SelfServiceField[]>({
+    schema: z.array(z.enum(SELF_SERVICE_FIELDS)).refine((fields) => new Set(fields).size === fields.length, "Each detail at most once"),
+    default: ["name", "callSign"],
     secret: false,
   }),
   "backup.storageSecretKey": defineSetting({ schema: z.string(), default: "", secret: true }),

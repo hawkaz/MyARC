@@ -71,7 +71,7 @@ None new. Field definitions are data in `application_field`, per club.
 
 - The public form, call sign lookup, confirmation email and spam protection (#127).
 - Approval modes, the queue, the status page, emails to approvers and creating the person and term (#128).
-- Household members on an application: #127 adds them with the form, and #128 creates the household (#122).
+- Household members on an application: docs/specs/application-household-members.md (#206) stores them, prices them into `price_cents`, adds them to the join form (#127) and creates them in the household on approval (#128, #122).
 - Linking a payment: a payment points at its application through `purpose_type = 'application'` and `purpose_id` (payments-core).
 - Deleting fields or applications, and fields shared by every type.
 

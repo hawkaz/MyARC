@@ -138,6 +138,79 @@
     "passkeyFailedTitle": "Your passkey couldn't be used",
     "passkeyFailedBody": "It may have been removed, or the connection failed. Send a code to sign in instead."
   },
+  "youthConsent": {
+    "pageTitle": "Parental consent · {clubName}",
+    "title": "Consent for your child's application",
+    "intro": "Hello {guardianName}. Someone under 13 has started an application to join {clubName} and gave your name and email address as their parent or guardian. Read what the club collects, then give your consent if you agree.",
+    "collectedTitle": "What the club collects",
+    "collectedNow": "So far the club has only the child's date of birth, which shows they are under 13, and your name and email address. It collected these only to ask for your consent.",
+    "collectedNext": "If you give consent, the application asks for the child's name, an email address, their call sign and license details if they have a license, any household members the membership covers, and the club's own questions.",
+    "useTitle": "How the club uses it",
+    "use": "{clubName} uses this information only to decide on the application and to run the membership. It doesn't sell it. It shares it only with the club's members as its roster settings allow, and with the services it uses to send email and take payments.",
+    "rightsTitle": "Your choices",
+    "rights": "If you don't give consent within 7 days of the request, the club deletes the date of birth and your details. Whatever you decide, you can contact {clubName} at any time to see what it holds about your child, to withdraw consent, or to have the information deleted.",
+    "contact": "Contact {clubName}:",
+    "confirm": "I'm this child's parent or legal guardian, and I give my consent for {clubName} to collect and use their information as described above.",
+    "give": "Give consent",
+    "giving": "Giving consent…",
+    "unticked": "Tick the box to confirm you're the child's parent or guardian and give consent.",
+    "failed": "This link no longer works: it may have run out or been used for an application. Consent wasn't recorded.",
+    "reload": "Load this page again",
+    "network": "Consent couldn't be recorded. Check your connection and try again.",
+    "noEmail": "The club can't send email right now, so it can't confirm your consent and nothing was recorded. Try again later, or contact the club.",
+    "given": "Consent given",
+    "givenText": "Thank you. The club has recorded your consent, and we've emailed you a confirmation. Fill in the rest of the application below, with your child if you like.",
+    "closed": "The club isn't taking applications online right now. Ask a club officer how to join.",
+    "refusedTitle": "This link can't be used",
+    "refusedText": "It may have run out, been used already for an application, or been copied wrongly from the email.",
+    "refusedNext": "To apply, start again from the join page, or contact {clubName}.",
+    "startAgain": "Go to the join page"
+  },
+  "youthJoin": {
+    "ageTitle": "Your date of birth",
+    "ageIntro": "The club asks everyone applying for their date of birth before anything else.",
+    "dateOfBirth": "Date of birth",
+    "dateOfBirthHelp": "Year, month and day, such as 1990-06-30.",
+    "guardianTitle": "Ask a parent or guardian",
+    "guardianIntro": "{clubName} needs a parent or guardian's consent before you can apply. Enter their name and email address, and we'll email them a link. When they give consent, the rest of the application opens from that link.",
+    "guardianName": "Parent or guardian's name",
+    "guardianEmail": "Parent or guardian's email",
+    "guardianEmailHelp": "The consent link is sent here.",
+    "continue": "Continue",
+    "send": "Email my parent or guardian",
+    "sending": "Sending…",
+    "back": "Back",
+    "website": "Leave this empty",
+    "problem": "There's a problem with your answers",
+    "sentTitle": "Ask your parent or guardian to check their email",
+    "sent": "We've emailed your parent or guardian",
+    "sentBody": "We sent a link to {email}. When they give consent, the rest of the application opens from that link. It works for 7 days.",
+    "failed": {
+      "expired": "This form was open too long. Try again: your answers are still here.",
+      "tooFast": "That was very quick. Wait a few seconds, then try again.",
+      "rateLimited": "Too many applications have come from your connection in the last hour. Try again later.",
+      "closed": "The club isn't taking applications online right now. Nothing was sent.",
+      "network": "That didn't reach the club. Check your connection and try again: your answers are still here.",
+      "noEmail": "The club can't email a parent or guardian right now, so it can't take this application online. Nothing was kept. Ask a club officer how to join."
+    },
+    "errors": {
+      "dateOfBirth": {
+        "required": "Enter your date of birth.",
+        "notDate": "Enter a real date as year, month and day, such as 1990-06-30.",
+        "future": "Enter a date of birth that isn't after today.",
+        "tooOld": "Check the year of your date of birth.",
+        "notUnder13": "This date of birth is 13 or more years ago, so no parent or guardian's consent is needed. Go back and continue to the application."
+      },
+      "guardianName": {
+        "required": "Enter your parent or guardian's name.",
+        "tooLong": "Shorten the name to 200 characters."
+      },
+      "guardianEmail": {
+        "required": "Enter your parent or guardian's email address.",
+        "invalid": "Enter an email address such as name@example.org."
+      }
+    }
+  },
   "join": {
     "pageTitle": "Apply for membership · {clubName}",
     "myarc": "MyARC",
@@ -147,12 +220,14 @@
     "steps": {
       "type": "Choose a membership type",
       "details": "Your details",
+      "household": "Household members",
       "questions": "The club's questions",
       "check": "Check your answers"
     },
     "intro": {
       "type": "Choose the membership type you're applying for.",
       "details": "If you have a call sign, enter it first: your name and license details are filled in from the Federal Communications Commission (FCC) records.",
+      "household": "Add the people in your household this membership covers. If they have call signs, enter them first to fill in their details. You can also apply on your own.",
       "questions": "The club asks these questions of everyone applying for this membership.",
       "check": "Check your answers, then send your application. You'll get an email with a link to follow it."
     },
@@ -165,7 +240,8 @@
       "closed": "The club isn't taking applications online right now. Nothing was sent.",
       "network": "Your application couldn't be sent. Check your connection and send it again: your answers are still here.",
       "retired": "That membership type is no longer offered. Load this page again to see the types on offer: nothing was sent.",
-      "changed": "The club changed this form since you opened it. Load this page again to see it as it is now: nothing was sent."
+      "changed": "The club changed this form since you opened it. Load this page again to see it as it is now: nothing was sent.",
+      "consent": "This consent link no longer works, so nothing was sent. Load this page again to see why."
     },
     "type": "Membership type",
     "typeDetails": "{price}. {term}.",
@@ -212,11 +288,39 @@
       "tooLong": "This is too long. Shorten it to 200 characters for a name, or 254 for an email address.",
       "answerRequired": "Answer this question.",
       "answerDate": "Enter the date as year, month and day, such as 2030-06-30.",
-      "answerInvalid": "Check this answer."
+      "answerInvalid": "Check this answer.",
+      "householdKind": "Choose the kind of household member.",
+      "householdName": "Enter the household member's name.",
+      "householdFull": "There are more household members of this kind than the membership allows. Choose another kind, or remove a household member.",
+      "householdDuplicate": "This call sign is already on this application. Check it, or leave it empty.",
+      "householdNotAllowed": "This membership type doesn't cover household members. Remove them, or choose another type."
     },
     "sentPay": "Your membership costs {amount}. The club looks at your application once it's paid. The link in the email also takes you back to pay.",
     "sentPayNoEmail": "Your membership costs {amount}. The club looks at your application once it's paid. No email was sent, so bookmark the next page: it's where you see where your application stands.",
-    "sentPayLink": "Pay {amount}"
+    "sentPayLink": "Pay {amount}",
+    "householdKindDetails": "{price} each, up to {max}. {votes}",
+    "householdVotes": "Can vote.",
+    "householdNoVote": "Can't vote.",
+    "householdEmpty": "No household members added yet.",
+    "householdMember": "Household member {number}",
+    "householdKind": "Kind of household member",
+    "householdCallSignHelp": "Optional. Leave it empty if they don't have a license.",
+    "householdLookupFound": "Found {callSign} in the FCC records and filled in their details. Change anything that's wrong.",
+    "householdLookupFoundKept": "Found {callSign} in the FCC records. Their details are as you typed them.",
+    "householdAdd": "Add household member",
+    "householdRemove": "Remove",
+    "householdRemoveLabel": "Remove household member {number}, {name}",
+    "householdLimit": "You have added the most household members this membership allows ({max}).",
+    "householdNone": "None",
+    "total": "Total for this application: {amount}",
+    "free": "Free",
+    "householdFieldLabel": "Household member {number}, {field}",
+    "householdRemoveUnnamed": "Remove household member {number}"
+  },
+  "licenseFlags": {
+    "expired": "{callSign} ({name}): expired.\n{memberUrl}",
+    "cancelled": "{callSign} ({name}): cancelled.\n{memberUrl}",
+    "classChanged": "{callSign} ({name}): class changed from {previousClass} to {newClass}.\n{memberUrl}"
   },
   "email": {
     "test": {
@@ -230,6 +334,14 @@
     "applicationWaiting": {
       "subject": "Application waiting for approval: {applicantName}",
       "body": "{applicantName} has applied for {typeName} membership of {clubName}, and the application is waiting for approval.\n\nApprove it, reject it or ask for more information here:\n{queueUrl}"
+    },
+    "youthConsentRequest": {
+      "subject": "{clubName} needs your consent for a membership application",
+      "body": "Hello {guardianName},\n\nSomeone under 13 has started an application to join {clubName}, an amateur radio club, and gave your name and this email address as their parent or guardian. The club needs your consent before it collects anything else about them.\n\nSo far the club has only the child's date of birth, which shows they are under 13, and your name and email address. It collected these only to ask for your consent.\n\nIf you give consent, the application asks for the child's name, an email address, their call sign and license details if they have a license, any household members the membership covers, and the club's own questions. The club uses these only to decide on the application and to run the membership. It doesn't sell them. It shares them only with the club's members as its roster settings allow, and with the services it uses to send email and take payments.\n\nRead more and give consent here within {days} days:\n{consentUrl}\n\nIf you don't give consent within {days} days, the club deletes the date of birth and your details. Whatever you decide, you can contact {clubName} at {contact} at any time to see what it holds about your child, to withdraw consent, or to have the information deleted.\n\nIf you don't know about this application, you can ignore this email."
+    },
+    "youthConsentGiven": {
+      "subject": "You gave consent for an application to {clubName}",
+      "body": "Hello {guardianName},\n\nThank you. You gave consent for your child to apply for membership of {clubName}, and the club has recorded it with your name and the date.\n\nThe rest of the application opens from the same link for {days} days:\n{consentUrl}\n\nIf you didn't give this consent, or you want to withdraw it, contact {clubName} at {contact}. You can also ask the club at any time to show you what it holds about your child, or to delete it."
     },
     "applicationReceived": {
       "subject": "Your application to {clubName}",
@@ -247,9 +359,29 @@
       "subject": "Welcome to {clubName}",
       "body": "Hello {name},\n\nYour membership application to {clubName} has been approved. Welcome to the club.\n\nYour application's page:\n{statusUrl}"
     },
+    "licenseFlags": {
+      "subject": "{count, plural, one {# license} other {# licenses}} to check at {clubName}",
+      "body": "The FCC's latest license data shows {count, plural, one {a change} other {changes}} to check for members of {clubName}:\n\n{list}\n\nEach one stays flagged on the member's page, linked above, until you clear it there."
+    },
+    "renewalReminder": {
+      "subject": "Your {clubName} membership expires on {expiresOn}",
+      "body": "Hello {name},\n\nYour {typeName} membership of {clubName} expires on {expiresOn}, {days, plural, one {in # day} other {in # days}}. Renew before then to stay a member in good standing.\n\nRenew and pay online, no sign-in needed:\n{renewUrl}\n\nOr contact the club or pay at a meeting. If you have already renewed, thank you, and you can ignore this email."
+    },
+    "renewalLapsed": {
+      "subject": "Your {clubName} membership has lapsed",
+      "body": "Hello {name},\n\nYour {typeName} membership of {clubName} expired on {expiresOn}, and the grace period has ended, so your membership has lapsed.\n\n{notice}"
+    },
     "applicationRejected": {
       "subject": "Your application to {clubName}",
       "body": "Hello {name},\n\n{clubName} has decided on your membership application. Read the decision on your application's page:\n{statusUrl}"
+    },
+    "paymentReceived": {
+      "subject": "Payment received by {clubName}",
+      "body": "{clubName} received a payment:\n\n{details}\n\nSee it in the payment list:\n{listUrl}\n\nTo get one summary a day instead of an email per payment, choose here:\n{choiceUrl}"
+    },
+    "paymentSummary": {
+      "subject": "Payments received by {clubName} on {date}",
+      "body": "{clubName} received {count, plural, one {# payment} other {# payments}} on {date}, {total} in all:\n\n{lines}\n\nSee them in the payment list:\n{listUrl}\n\nTo get an email per payment instead of this summary, choose here:\n{choiceUrl}"
     }
   },
   "permissions": {
@@ -298,11 +430,19 @@
     "applicationFields": "Application questions",
     "approvals": "Approvals",
     "membershipTypes": "Membership types",
+    "renewals": "Renewals",
     "payments": "Payments",
     "memberImport": "Import members",
     "roster": "Roster",
     "rosterVisibility": "Roster visibility",
-    "rosterPrivacy": "Roster privacy"
+    "rosterPrivacy": "Roster privacy",
+    "myMembership": "My membership",
+    "memberChanges": "Detail changes",
+    "recordPayment": "Record a payment",
+    "paymentList": "Payment list",
+    "dashboardTiles": "Dashboard tiles",
+    "youthMembership": "Youth membership",
+    "paymentEmails": "Payment emails"
   },
   "rosterVisibility": {
     "title": "Roster visibility",
@@ -326,6 +466,159 @@
     "error": "Nothing was saved",
     "forbidden": "You no longer have permission to change roster visibility.",
     "failed": "Something went wrong on the server. Try again."
+  },
+  "dashboardTiles": {
+    "title": "Dashboard tiles",
+    "intro": "Choose which membership tiles members see on their dashboard.",
+    "viewDashboard": "View the dashboard",
+    "levels": {
+      "members": "Members and the board",
+      "board": "Board only"
+    },
+    "levelDetails": {
+      "members": "People with a current membership, including the grace period, and the board.",
+      "board": "Only officers allowed to view membership records. By default these are the Administrator and Membership Manager roles. They always see every tile."
+    },
+    "memberCount": "Member count",
+    "save": "Save dashboard tiles",
+    "saved": "Dashboard tiles saved",
+    "savedShown": "Members see: {tiles}.",
+    "savedNone": "Members see no membership tiles.",
+    "error": "Nothing was saved",
+    "forbidden": "You no longer have permission to change the dashboard tiles.",
+    "failed": "Something went wrong on the server. Try again."
+  },
+  "memberChanges": {
+    "title": "Detail changes to check",
+    "intro": "Members asked to change these details. Approve a change to save it on their record, or reject it to keep what is saved.",
+    "listLabel": "Changes waiting",
+    "none": "No changes are waiting. Members’ changes to the details below appear here.",
+    "what": "{field} change for {name}",
+    "whatTitle": "{field} change for {name}",
+    "theChange": "the change",
+    "member": "Member",
+    "before": "Saved now",
+    "after": "Asked for",
+    "askedBy": "Asked",
+    "askedOn": "By {name} on {date}",
+    "empty": "(empty)",
+    "approve": "Approve",
+    "reject": "Reject",
+    "approveLabel": "Approve {what}",
+    "rejectLabel": "Reject {what}",
+    "rejectTitle": "Reject the {what}?",
+    "rejectBody": "The saved detail stays as it is. The member can ask again.",
+    "rejecting": "Rejecting…",
+    "cancel": "Keep it waiting",
+    "approved": "Approved: {what}. It is saved on the member’s record.",
+    "rejected": "Rejected: {what}. The saved detail stays as it is.",
+    "notApproved": "Couldn’t approve {what}",
+    "notApprovedBecause": "{reason} The change is still waiting: reject it, or contact the member.",
+    "errors": {
+      "callSign": {
+        "taken": "Another person in the club now has this call sign, so it can’t be saved.",
+        "invalid": "The call sign asked for isn’t a valid call sign."
+      },
+      "name": {
+        "required": "The name asked for is empty.",
+        "tooLong": "The name asked for is longer than 200 characters."
+      },
+      "phone": {
+        "tooLong": "The phone number asked for is longer than 40 characters."
+      },
+      "address": {
+        "tooLong": "The address asked for is longer than 500 characters."
+      }
+    },
+    "notDecided": "Couldn’t decide {what}",
+    "failed": "Nothing was changed. It may have been decided already, or you may no longer manage memberships; reload the page to check.",
+    "hiddenValue": "Hidden: only officers who see every roster field see phone numbers and addresses",
+    "errorTitle": "The detail changes couldn’t be shown",
+    "errorBody": "Nothing was changed. Show them again, or come back later if it keeps happening.",
+    "tryAgain": "Show detail changes again",
+    "settingsTitle": "Details to check",
+    "settingsLegend": "Changes members make to these details wait for you",
+    "settingsHelp": "Other details are saved as soon as the member saves them. Both kinds are recorded in the audit log.",
+    "settingsSave": "Save details to check",
+    "settingsSaved": "Saved. Members’ changes now follow these choices.",
+    "settingsFailed": "Nothing was saved. Try again in a few minutes."
+  },
+  "myMembership": {
+    "title": "My membership",
+    "card": "My membership card",
+    "intro": "Here is what the club has on record for you, {name}.",
+    "noTerms": "You don’t have a membership term yet. Ask the membership manager how to join or renew.",
+    "noPayments": "You haven’t made any payments yet.",
+    "preferences": "Roster privacy",
+    "fields": {
+      "email": "email address",
+      "phone": "phone number",
+      "address": "address"
+    },
+    "hidden": "Hidden from other members on the roster: your {fields}. Officers who see every roster field still see what you hide.",
+    "nothingHidden": "You don’t hide anything from other members on the roster.",
+    "changePrivacy": "Change what other members see",
+    "errorTitle": "Your membership couldn’t be shown",
+    "errorBody": "Your details couldn’t be loaded. Show them again, or come back later if it keeps happening.",
+    "tryAgain": "Show my membership again",
+    "editTitle": "Change my details",
+    "editOtherTitle": "Change details for {name}",
+    "edit": "Change my details",
+    "editOther": "Change details for {name}",
+    "householdDetails": "Your household’s details",
+    "editHousehold": "As the household’s primary member, you can also change the details of the people in your household.",
+    "details": {
+      "name": "Name",
+      "phone": "Phone",
+      "address": "Address",
+      "callSign": "Call sign"
+    },
+    "help": {
+      "name": "As it should appear on the roster and your membership card.",
+      "phone": "As you want it shown on the roster, such as 555-0100.",
+      "address": "Put each line on its own line, as it should appear on the roster.",
+      "callSign": "As the FCC issued it, such as N0CALL. Leave empty if there is none."
+    },
+    "helpOther": {
+      "name": "As it should appear on the roster and their membership card.",
+      "phone": "As they want it shown on the roster, such as 555-0100."
+    },
+    "reviewedHelp": "The membership manager checks a change to this before it is saved.",
+    "reviewedIntro": "Your club’s membership manager checks changes to the {fields} before they are saved. Other changes are saved straight away.",
+    "noneReviewed": "Changes are saved straight away.",
+    "waitingTitle": "Waiting for the membership manager",
+    "waitingItem": "{field}: {value}",
+    "empty": "(empty)",
+    "cancel": "Cancel",
+    "save": "Save details",
+    "failed": "Your details couldn’t be saved",
+    "failedFor": "The details for {name} couldn’t be saved",
+    "failedFix": "Nothing was changed. Try again in a few minutes, or ask the membership manager.",
+    "detailsReset": "Nothing was changed. The form shows the saved details again. Make your changes again, then save.",
+    "saved": "Details saved",
+    "savedFor": "Details saved for {name}",
+    "editErrorTitle": "The details form couldn’t be shown",
+    "editErrorBody": "Nothing was changed. Show the form again, or come back later if it keeps happening.",
+    "editTryAgain": "Show the form again",
+    "savedChanged": "Saved: {fields}.",
+    "savedQueued": "Sent to the membership manager to check: {fields}. Your saved details stay as they are until the change is approved.",
+    "savedNothing": "Nothing had changed, so nothing was saved.",
+    "errors": {
+      "name": {
+        "required": "Enter a name.",
+        "tooLong": "Enter a name of at most 200 characters."
+      },
+      "phone": {
+        "tooLong": "Enter a phone number of at most 40 characters."
+      },
+      "address": {
+        "tooLong": "Enter an address of at most 500 characters."
+      },
+      "callSign": {
+        "invalid": "Enter a call sign of 3 to 12 letters, digits or /, like N0CALL.",
+        "taken": "Another person in the club has this call sign. Check it, or ask the membership manager."
+      }
+    }
   },
   "rosterPrivacy": {
     "title": "Roster privacy",
@@ -474,7 +767,44 @@
     "emptyTitle": "Nothing needs you yet",
     "emptyBody": "Renewals, payments and other tasks will show here when your club has them.",
     "chooseModules": "Choose your club's modules",
-    "loading": "Loading your dashboard…"
+    "loading": "Loading your dashboard…",
+    "tiles": {
+      "members": {
+        "title": "Members",
+        "body": "{count, plural, one {# person has} other {# people have}} a current membership, including the grace period.",
+        "empty": "Nobody has a current membership yet."
+      },
+      "movement": {
+        "title": "This membership year",
+        "period": "{start} to {end}",
+        "new": "New members",
+        "renewed": "Renewed",
+        "lapsed": "Lapsed"
+      },
+      "history": {
+        "title": "Members by month",
+        "summary": "{members, plural, one {# member} other {# members}} in {month}, compared with {first} in {firstMonth}.",
+        "table": "Members at the end of each month",
+        "month": "Month",
+        "members": "Members",
+        "empty": "No months to show yet.",
+        "show": "Show members for each month"
+      },
+      "officers": {
+        "title": "Officers",
+        "vacant": "Vacant",
+        "empty": "Your club hasn't added any positions yet.",
+        "addPositions": "Add your club's positions"
+      },
+      "arrl": {
+        "title": "ARRL members",
+        "body": "{arrl} of {voting, plural, one {# voting member is an ARRL member} other {# voting members are ARRL members}}.",
+        "empty": "No voting members yet."
+      }
+    },
+    "errorTitle": "The dashboard couldn't load",
+    "errorBody": "Nothing was changed. Try again in a few minutes.",
+    "tryAgain": "Reload dashboard"
   },
   "admin": {
     "title": "Settings",
@@ -526,7 +856,13 @@
       "backupUpload": "Upload backup",
       "exportCreate": "Make data export",
       "fccImport": "Update FCC license data",
-      "paypalPayouts": "Read PayPal payouts"
+      "fccLicenseCheck": "Check members' FCC licenses",
+      "paypalPayouts": "Read PayPal payouts",
+      "renewals": "Send renewal reminders and lapse members",
+      "rosterPdf": "Make a roster PDF",
+      "membershipCard": "Make a membership card PDF",
+      "paymentNotices": "Email officers about payments",
+      "paymentSummary": "Email the daily payment summary"
     },
     "empty": "No jobs yet. Jobs appear here when the club sends email or makes a backup.",
     "emptyFiltered": "No jobs in this state. Choose All states to see every job.",
@@ -884,6 +1220,11 @@
       "provider_payout_id": "Processor payout ID",
       "arrived_at": "Arrived at",
       "provider_event_id": "Processor event ID",
+      "payer_name": "Payer name",
+      "reference": "Reference",
+      "recorded_by_person_id": "Recorded by ID",
+      "requested_by_person_id": "Requested by ID",
+      "method": "Method",
       "event_type": "Event type",
       "outcome": "Outcome",
       "received_at": "Received at",
@@ -914,6 +1255,13 @@
       "arrl_member": "ARRL member",
       "arrl_expires_on": "ARRL membership expires on",
       "fcc_refreshed_at": "FCC data last refreshed at",
+      "license_state": "License state at last FCC check",
+      "previous_class": "Previous license class",
+      "new_class": "New license class",
+      "flagged_at": "Flagged at",
+      "notified_at": "Emailed at",
+      "cleared_at": "Cleared at",
+      "cleared_by": "Cleared by",
       "answers": "Answers",
       "submitted_at": "Submitted at",
       "decided_at": "Decided at",
@@ -926,6 +1274,8 @@
       "membership_term_id": "Term ID",
       "days_before": "Days before expiry",
       "sent_at": "Sent at",
+      "expires_on": "Expires on",
+      "used_at": "Used at",
       "from_applicant": "From the applicant",
       "file_name": "File name",
       "header": "Column names",
@@ -939,7 +1289,19 @@
       "address": "Address",
       "hide_email": "Email hidden from members",
       "hide_phone": "Phone hidden from members",
-      "hide_address": "Address hidden from members"
+      "date_of_birth": "Date of birth",
+      "guardian_name": "Parent or guardian name",
+      "guardian_email": "Parent or guardian email",
+      "expires_at": "Expires at",
+      "consented_at": "Consent given at",
+      "youth_consent_id": "Parental consent ID",
+      "hide_address": "Address hidden from members",
+      "mode": "How told",
+      "summary_date": "Summary date",
+      "field": "Detail",
+      "old_value": "Value before",
+      "new_value": "Value asked for",
+      "decided_by_person_id": "Decided by ID"
     },
     "startAgain": "Start a new export",
     "busy": "An export is already being made. You can start another when it finishes.",
@@ -1176,6 +1538,22 @@
     "cancel": "Cancel",
     "saved": "Details saved",
     "savedText": "The member details for {name} are up to date.",
+    "flags": "License flags",
+    "flagsHelp": "From the FCC's latest license data. Check each one with the member, then clear it.",
+    "flagKinds": {
+      "expired": "Expired",
+      "cancelled": "Cancelled",
+      "classChanged": "Class changed"
+    },
+    "flagClassChange": "From {previousClass} to {newClass}.",
+    "flaggedOn": "Flagged {date}.",
+    "clearFlag": "Clear flag",
+    "clearFlagNamed": "Clear flag: {kind}, {date}",
+    "flagCleared": "Flag cleared",
+    "flagClearedText": "{kind} flag cleared for {name}. The audit log records who cleared it.",
+    "flagNotCleared": "That flag couldn't be cleared",
+    "flagNotClearedGone": "Nothing was changed. It may have been cleared already. Reload the page to see the current flags.",
+    "flagNotClearedFailed": "Nothing was changed. Try again in a few minutes.",
     "errorTitle": "{count, plural, one {Fix this to save} other {Fix these to save}}",
     "failed": "Nothing was saved",
     "failedFix": "Your changes were not saved. Select Save details again; if it fails again, try later.",
@@ -1200,7 +1578,15 @@
       "address": {
         "tooLong": "Enter an address of at most 500 characters."
       }
-    }
+    },
+    "payments": "Payments",
+    "noPayments": "No payments recorded for this member.",
+    "paymentDate": "Date",
+    "paymentAmount": "Amount",
+    "paymentStatus": "Status",
+    "paymentMethod": "Paid with",
+    "paymentsTable": "Payments made",
+    "morePayments": "Showing the newest {count} payments only. The payment list shows them all."
   },
   "applicationFields": {
     "title": "Application questions",
@@ -1270,6 +1656,53 @@
     "failedChange": "The question couldn't be changed.",
     "remove": "Remove",
     "noTypesLink": "Go to membership types"
+  },
+  "youthSettings": {
+    "title": "Youth membership",
+    "intro": "With youth membership on, the join form asks each applicant's date of birth first. For an applicant under 13, it asks only for a parent or guardian's name and email, and emails them a link to give consent. The rest of the application opens only after they give it. Requests without consent are deleted after 7 days.",
+    "law": "This follows the US Children's Online Privacy Protection Rule (COPPA, 16 CFR Part 312) using email consent with a confirmation email. COPPA covers commercial websites, and it may not cover your club. This isn't legal advice: check with your board or a lawyer if you're unsure.",
+    "enabled": "Accept members under 13 with a parent or guardian's consent",
+    "enabledHelp": "When this is off, the join form doesn't ask for a date of birth.",
+    "save": "Save youth membership",
+    "saving": "Saving…",
+    "savedOn": "Youth membership is on",
+    "savedOnNext": "The join form now asks each applicant's date of birth.",
+    "savedOff": "Youth membership is off",
+    "savedOffNext": "The join form no longer asks for a date of birth.",
+    "invalid": "Youth membership wasn't saved",
+    "failed": "Nothing was changed. Try again in a moment.",
+    "forbidden": "Nothing was changed: you no longer have permission to change membership settings."
+  },
+  "renewalSettings": {
+    "title": "Renewals",
+    "intro": "Members get a reminder email before their term expires and keep good standing through the grace period. After that their membership lapses and they get the lapse notice. Reminders stop as soon as a member renews.",
+    "reminderDays": "Reminder days",
+    "reminderDaysHelp": "Days before the expiry date to send a reminder, separated by commas, such as 30, 14, 3. Up to 6, each from 1 to 365.",
+    "graceDays": "Grace period in days",
+    "graceDaysHelp": "Days after the expiry date that a member keeps good standing before their membership lapses. Enter 0 to lapse a membership the day after its expiry date.",
+    "lapseNotice": "Lapse notice",
+    "lapseNoticeHelp": "Your text in the email a member gets when their membership lapses, such as how to rejoin. Up to 2,000 characters.",
+    "save": "Save renewal settings",
+    "saving": "Saving…",
+    "saved": "Renewal settings saved",
+    "savedNext": "The next daily run, each morning at 9:05, uses them.",
+    "invalid": "The renewal settings weren't saved",
+    "invalidFix": "Fix these and save again:",
+    "failed": "Nothing was changed. Try again in a moment.",
+    "forbidden": "Nothing was changed: you no longer have permission to change membership settings.",
+    "errors": {
+      "reminderDays": {
+        "required": "Enter at least one reminder day, such as 30.",
+        "outOfRange": "Enter reminder days as whole numbers from 1 to 365, separated by commas.",
+        "tooMany": "Enter up to 6 reminder days."
+      },
+      "graceDays": {
+        "outOfRange": "Enter a grace period from 0 to 365 days."
+      },
+      "lapseNotice": {
+        "tooLong": "Shorten the lapse notice to 2,000 characters."
+      }
+    }
   },
   "paymentSettings": {
     "title": "Payments",
@@ -1410,7 +1843,18 @@
         "fee": "PayPal offers a lower rate to US charities it has confirmed as 501(c)(3) organizations. Check PayPal's current rates.",
         "feeLink": "PayPal fees"
       }
-    }
+    },
+    "noticeTitle": "Payment emails",
+    "noticeIntro": "Whoever holds these positions is emailed about each payment, or gets a summary each morning if they choose. Emails say who paid, how much, for what and how, never card or bank details. Clear every box to send no payment emails.",
+    "noticeLegend": "Positions told about payments",
+    "noticeNone": "The club has no positions yet.",
+    "noticeAddPositions": "Add positions",
+    "noticeSave": "Save payment email positions",
+    "noticeSaved": "Payment email positions saved.",
+    "noticeSavedNone": "No position is chosen, so no payment emails are sent.",
+    "noticeError": "The positions weren't saved.",
+    "noticeInvalid": "Someone removed one of these positions while you were choosing. Nothing was changed. Choose the positions again and save.",
+    "noticeSavedTo": "Payment emails go to whoever holds: {positions}."
   },
   "approvals": {
     "title": "Approvals",
@@ -1494,8 +1938,19 @@
         "notAllowed": "The application changed while you were looking at it. Check its status and try again."
       },
       "forbidden": "You no longer have permission to decide applications.",
-      "failed": "Something went wrong. Try again."
-    }
+      "failed": "Something went wrong. Try again.",
+      "householdMembers": {
+        "callSign": {
+          "taken": "Another person already has {callSign}, the call sign of household member {name}. Check the member records, or ask the applicant."
+        },
+        "notAllowed": "This membership type no longer allows household members. Ask the applicant to apply again, or reject the application."
+      }
+    },
+    "householdMembers": "Household members",
+    "householdKind": "Kind of household member",
+    "householdCount": "{count, plural, one {# household member} other {# household members}}",
+    "approveHelpHousehold": "Creates the member and {count, plural, one {# household member} other {# household members}} from this application, each with their record and term, in one household. If you write a message, the applicant sees it.",
+    "decidedApprovedHousehold": "Approved on {date}. The records of the member and {count, plural, one {# household member} other {# household members}} have been created, in one household."
   },
   "applicationStatus": {
     "pageTitle": "Your application to {clubName}",
@@ -1562,7 +2017,7 @@
     "manualNext": "If you pay this way, your application moves on once the club records your payment."
   },
   "memberImport": {
-    "title": "Import members",
+    "title": "Import members and payments",
     "step": "Step {step} of 4: {name}",
     "steps": {
       "upload": "Upload the file",
@@ -1570,8 +2025,8 @@
       "preview": "Check the preview",
       "result": "Import"
     },
-    "intro": "Bring your members over from the club’s previous system. Export them from it as a CSV file with one row per person and the column names in the first row. Nothing is saved until you check the preview and import.",
-    "fileLabel": "Member file",
+    "intro": "Bring your members, and then their past payments, over from the club’s previous system. Export each as a CSV file with the column names in the first row. Nothing is saved until you check the preview and import.",
+    "fileLabel": "File to import",
     "fileHelp": "A CSV file of up to 2 MB and 5,000 rows.",
     "chooseFile": "Choose CSV file",
     "chosen": "Chosen: {name}",
@@ -1603,7 +2058,9 @@
       "person": "Person",
       "record": "License and ARRL membership",
       "term": "Membership term",
-      "household": "Household"
+      "household": "Household",
+      "payer": "Who paid",
+      "payment": "Payment"
     },
     "notInFile": "Not in the file",
     "nameHelp": "Choose a column for Name, or for First name and Last name.",
@@ -1620,7 +2077,8 @@
       "mapping": "Choose a column for Name, or for First name and Last name.",
       "name": "Give the matching a name of up to 100 characters, or leave it empty.",
       "notDraft": "This import has already started, so its column choices can’t change.",
-      "failed": "The column choices couldn’t be saved. Nothing changed. Try again."
+      "failed": "The column choices couldn’t be saved. Nothing changed. Try again.",
+      "paymentMapping": "Choose columns for Paid on and Amount, and for Call sign, Email or Name."
     },
     "fields": {
       "name": "Name",
@@ -1637,12 +2095,17 @@
       "endDate": "Expiry date",
       "status": "Status",
       "household": "Household",
-      "householdRule": "Household rule"
+      "householdRule": "Household rule",
+      "paidOn": "Paid on",
+      "amount": "Amount",
+      "fee": "Fee",
+      "purpose": "For",
+      "reference": "Reference"
     },
     "uploadFailed": "The file wasn’t uploaded",
     "rowCount": "{count, plural, one {# row} other {# rows}}",
     "matchFailed": "The column choices weren’t saved",
-    "fixFile": "See what to fix under Member file.",
+    "fixFile": "See what to fix under File to import.",
     "stepsLabel": "Steps",
     "columnWithExample": "{name} (first value: {value})",
     "columnEmpty": "{name} (empty)",
@@ -1665,7 +2128,13 @@
       "terms": "Membership terms",
       "households": "New households",
       "householdMembers": "Household members added",
-      "unchanged": "Rows with nothing to add"
+      "unchanged": "Rows with nothing to add",
+      "newPayments": "New payments",
+      "recorded": "Payments already recorded",
+      "payers": "People who paid",
+      "amountCents": "Total paid",
+      "feeCents": "Total fees",
+      "netCents": "Total after fees"
     },
     "countsLabel": "What the import adds",
     "problemsTitle": "{count, plural, one {# problem to fix} other {# problems to fix}}",
@@ -1696,7 +2165,8 @@
     "startErrors": {
       "problems": "The club’s records changed and the file now has problems. Check the preview again.",
       "notDraft": "This import has already started.",
-      "failed": "The import couldn’t be started. Nothing changed. Try again."
+      "failed": "The import couldn’t be started. Nothing changed. Try again.",
+      "empty": "The file has no rows, so there is nothing to import. Upload a file with rows."
     },
     "startFailed": "The import wasn’t started",
     "resultQueued": "The import is running. It usually takes under a minute.",
@@ -1734,7 +2204,22 @@
       "household_primary": "The household needs exactly one primary member. Mark one row Primary (or leave its rule empty).",
       "household_differs": "Already in another household. Change it on the member page, or in the file.",
       "householdRule_unknown": "Not a household rule of the primary member’s membership type. Use a rule’s name as it is on the type.",
-      "householdRule_full": "More household members under this rule than it allows. Remove a member or use another rule."
+      "householdRule_full": "More household members under this rule than it allows. Remove a member or use another rule.",
+      "payer_required": "No call sign, email or name. Add who paid.",
+      "payer_notFound": "No one in the club matches this call sign, email or name. Import the member first, or correct the row.",
+      "name_ambiguous": "More than one person in the club has this name. Add a call sign or email to the row.",
+      "paidOn_required": "No date. Add the date it was paid.",
+      "paidOn_invalid": "Not a date. Use a date like 2027-01-15 or 1/15/2027.",
+      "paidOn_future": "This date is after today. Correct the date.",
+      "amount_required": "No amount. Add the amount paid.",
+      "amount_invalid": "Not an amount. Use dollars and cents, such as 30.00.",
+      "amount_zero": "The amount is 0. Leave the row out, or correct the amount.",
+      "amount_refund": "A negative amount is a refund, and refunds aren’t imported. Leave the row out.",
+      "fee_invalid": "Not an amount. Use dollars and cents, such as 1.17, or leave it empty.",
+      "fee_tooLarge": "The fee is more than the amount. Correct the fee or the amount.",
+      "purpose_unknown": "Not Dues, Donation or Other. Correct it or leave it empty.",
+      "reference_tooLong": "Longer than 200 characters. Shorten it or leave it empty.",
+      "reference_repeated": "An earlier row has the same reference. Each payment needs its own, or leave it empty."
     },
     "value": "Value",
     "emptyValue": "(empty)",
@@ -1747,7 +2232,38 @@
     "backToChoices": "Back: change the column choices",
     "resultUnknown": "The import finished, but its counts weren’t recorded.",
     "noRowsTitle": "No rows to import",
-    "termAndHousehold": "Term and household"
+    "termAndHousehold": "Term and household",
+    "kindLabel": "What’s in the file",
+    "kinds": {
+      "members": "Members and households",
+      "payments": "Payment history"
+    },
+    "kindHelp": {
+      "members": "One row per person, with their membership term and household.",
+      "payments": "One row per past payment. Import the members first, so each payment is matched to the person who paid."
+    },
+    "kindAndRows": "{kind} · {rows} · {started}",
+    "payerHelp": "Choose a column for Call sign, Email or Name. Each payment is matched to a person already in the club: by call sign, then email, then name.",
+    "amountHelp": "Dollars and cents, such as 30, 30.00 or $1,234.56. Refunds and negative amounts aren’t imported.",
+    "feeHelp": "What a processor such as PayPal kept, written the same way. Empty means no fee.",
+    "purposeHelp": "Dues (Membership, Dues or Renewal), Donation (or Gift), or Other. Empty means Other.",
+    "referenceHelp": "Optional. The previous system’s payment or receipt number, so importing the same payment again adds nothing even if other details changed.",
+    "payer": "Who paid",
+    "payment": "Payment",
+    "paymentText": "{amount} on {date}, {purpose}",
+    "feeText": "Fee {fee}",
+    "purposes": {
+      "renewal": "Dues",
+      "donation": "Donation",
+      "other": "Other"
+    },
+    "alreadyRecorded": "Already recorded",
+    "notMatched": "No one in the club matches",
+    "paymentSampleTable": "The first payments as they will be imported",
+    "resultDonePayments": "{count, plural, one {# payment added.} other {# payments added.}} The file’s payments total {amount}. They’re kept as past payments, so no one is charged.",
+    "importPayments": "Import payments",
+    "paymentUnreadable": "Can’t be read: see the problems",
+    "noRowsPayments": "The file has column names but no payments. Export it again with the payments in it."
   },
   "roster": {
     "title": "Roster",
@@ -1766,6 +2282,22 @@
     "errorBody": "Something went wrong on the server, and nothing was shown. Try again in a moment.",
     "tryAgain": "Try again",
     "count": "{count, plural, one {# member} other {# members}}",
+    "pdfTitle": "Roster · {clubName}",
+    "pdfSummary": "{clubName}, {date}. {count, plural, one {# member} other {# members}}, with what the club shares with you.",
+    "pdfNoMembers": "No current members match.",
+    "filterLabel": "Filter the roster",
+    "filterType": "Membership type",
+    "filterStatus": "Status",
+    "filterHousehold": "Household",
+    "filterAll": "All",
+    "filterShow": "Show members",
+    "filteredEmpty": "No current members match this filter.",
+    "downloadsTitle": "Download the roster",
+    "downloadsIntro": "A spreadsheet file (CSV) of the members listed below, with only what you see on this page.",
+    "downloadCsv": "Download spreadsheet (CSV)",
+    "showAll": "Show all members",
+    "createPdf": "Create PDF",
+    "pdfIntro": "Or create a PDF of the same members to print or share. It takes a few seconds, and you download it on the next page.",
     "fields": {
       "name": "Name",
       "callSign": "Call sign",
@@ -1775,5 +2307,293 @@
       "phone": "Phone",
       "address": "Address"
     }
+  },
+  "manualPayment": {
+    "title": "Record a payment",
+    "intro": "Record a payment made by Zelle, cash or check. It moves the application or renewal on, as a card payment does.",
+    "fields": {
+      "purpose": "What it's for",
+      "purposeHelp": "An application waiting for payment, or a member's renewal.",
+      "purposePlaceholder": "Choose an application or renewal",
+      "method": "How it was paid",
+      "payerName": "Paid by",
+      "payerNameHelp": "The name on the check or Zelle payment, or of the person who paid cash.",
+      "reference": "Reference",
+      "referenceHelp": "The check number or Zelle confirmation. Not needed for cash.",
+      "paidOn": "Date paid",
+      "amount": "Amount",
+      "amountHelp": "In dollars, such as 25 or 25.00."
+    },
+    "methods": {
+      "check": "Check",
+      "cash": "Cash",
+      "zelle": "Zelle"
+    },
+    "applicationOption": "Application: {name}, {type}, {due} due",
+    "renewalOption": "Renewal: {name}, {type}, expires {date}",
+    "record": "Record payment",
+    "recording": "Recording…",
+    "invalid": "The payment wasn't recorded",
+    "invalidFix": "Fix these and record it again:",
+    "errors": {
+      "purpose": "Choose an application waiting for payment or a renewal that is due",
+      "method": "Choose how it was paid",
+      "payerName": "Enter who paid, up to 200 characters",
+      "reference": "Enter the check number or Zelle confirmation, up to 100 characters",
+      "paidOn": "Enter the date it was paid, not after today and not before 2000",
+      "amountCents": "Enter an amount in dollars from $0.01 to $100,000, such as 25.00",
+      "form": "Reload the page and try again"
+    },
+    "notRecorded": "The payment wasn't recorded",
+    "forbidden": "You no longer have permission to record payments.",
+    "failed": "The payment wasn't saved. Try again, and if it keeps failing, tell your club's administrator.",
+    "recorded": "Recorded {amount} {method, select, cash {in cash} zelle {by Zelle} other {by check}} from {name}",
+    "duplicate": "This payment was already recorded, so nothing new was recorded",
+    "effects": {
+      "approved": "The application is approved and the membership has started.",
+      "waitingForApproval": "The application is paid and waits for approval.",
+      "waitingForPayment": "The application still has an amount due.",
+      "renewed": "The membership is renewed.",
+      "notRenewed": "The payments so far don't cover the renewal yet, so the membership isn't renewed."
+    },
+    "emptyTitle": "Nothing to record a payment for",
+    "empty": "Applications appear here while they wait for payment, and members while their renewal is due. Nothing is waiting now."
+  },
+  "renewal": {
+    "pageTitle": "Renew your membership · {clubName}",
+    "title": "Renew your membership",
+    "member": "Member",
+    "type": "Membership type",
+    "expires": "Expires on",
+    "expired": "Expired on",
+    "graceText": "Your membership is in its grace period. Renew now to stay a member in good standing.",
+    "graceBadge": "Grace period",
+    "checkoutDescription": "{typeName} membership renewal",
+    "payTitle": "Pay {amount}",
+    "payOnline": "You pay on the payment processor's secure page. The club never sees your card number.",
+    "payWith": "Pay with {provider}",
+    "payBusy": "Opening the payment page…",
+    "otherWays": "Other ways to pay",
+    "noWays": "The club hasn't set up a way to pay online yet. Contact the club to renew.",
+    "manualNext": "If you pay this way, your membership is renewed once the club records your payment.",
+    "confirming": "Waiting for confirmation",
+    "confirmingText": "The club is waiting for the payment processor to confirm your payment. This page updates once it does, usually within a minute.",
+    "slow": "Confirmation is taking longer",
+    "slowText": "The payment processor hasn't confirmed your payment yet. If you paid, don't pay again: your membership is renewed once it's confirmed. If you haven't heard by tomorrow, contact the club.",
+    "paid": "Renewal paid",
+    "paidText": "Thank you. Your membership in {clubName} is renewed, and the club has a record of your payment.",
+    "cancelled": "Payment cancelled",
+    "cancelledText": "Nothing was charged. You can pay when you're ready.",
+    "payFailed": "The payment couldn't be started",
+    "payErrors": {
+      "failed": "The payment page couldn't be opened just now. Try again, or pay another way.",
+      "provider": "That way to pay isn't available any more. Reload this page to see the ways you can pay, or contact the club.",
+      "notDue": "There's nothing to pay for this renewal now. Contact the club if you think that's wrong.",
+      "notFound": "This renewal link can't be used any more. Sign in or contact the club to renew."
+    },
+    "refusedTitle": "This renewal link can't be used",
+    "refusedText": "The link may have expired, been used already, or been copied only in part from the email.",
+    "refusedNext": "To renew, sign in or contact the club.",
+    "signIn": "Sign in"
+  },
+  "membershipCard": {
+    "pdfTitle": "Membership card · {clubName}",
+    "heading": "{clubName} · {callSign}",
+    "callSign": "Call sign",
+    "type": "Membership type",
+    "expires": "Expires",
+    "none": "None",
+    "noExpiry": "No expiry date",
+    "grace": "{date}, in grace period",
+    "line": "{label}: {value}",
+    "title": "My membership card",
+    "intro": "Show this card when someone asks whether you are a member of the club.",
+    "emptyTitle": "You don’t have a membership card yet",
+    "emptyBody": "You don’t have a current membership, so there’s no card to show. Ask the membership manager how to join or renew.",
+    "back": "Back to My membership",
+    "errorTitle": "Your card couldn’t be shown",
+    "errorBody": "Your card couldn’t be loaded. Show it again, or come back later if it keeps happening.",
+    "tryAgain": "Show my card again"
+  },
+  "cardPdf": {
+    "title": "Membership card PDF",
+    "intro": "A card PDF prints at wallet size. Cut along the dashed line.",
+    "none": "You haven’t asked for a card PDF yet",
+    "noneHelp": "Choose Create card PDF on your membership card.",
+    "waiting": "Making the card PDF",
+    "waitingFor": "Making the card PDF for {name}",
+    "waitingHelp": "It usually takes a few seconds, and this page updates by itself.",
+    "slow": "This is taking longer than usual",
+    "slowHelp": "Try again later, or tell the club’s administrator.",
+    "failed": "The card PDF couldn’t be made",
+    "failedFor": "The card PDF for {name} couldn’t be made",
+    "failedHelp": "Choose Create card PDF again. If it keeps failing, tell the club’s administrator.",
+    "ready": "The card PDF for {name} is ready",
+    "readyAt": "Made {at} ({zone} time). You can download it for {hours} hours.",
+    "download": "Download PDF",
+    "gone": "The card PDF is no longer available",
+    "goneHelp": "Card PDFs are kept for a day, and only while the card is current. Choose Create card PDF again.",
+    "back": "Back to my membership card",
+    "backToMember": "Back to {name}",
+    "notStarted": "The card PDF wasn’t started",
+    "notStartedHelp": "Nothing was queued. Choose Create card PDF again.",
+    "create": "Create card PDF"
+  },
+  "rosterPdf": {
+    "title": "Roster PDF",
+    "intro": "Your roster PDF has the members you chose with the filter, and only what you see on the roster.",
+    "none": "You haven’t asked for a roster PDF yet",
+    "noneHelp": "Choose Create PDF on the roster.",
+    "waiting": "Making your PDF",
+    "waitingHelp": "It usually takes a few seconds, and this page updates by itself.",
+    "slow": "This is taking longer than usual",
+    "slowHelp": "Try again later, or tell the club’s administrator.",
+    "failed": "Your PDF couldn’t be made",
+    "failedHelp": "Go back to the roster and choose Create PDF again. If it keeps failing, tell the club’s administrator.",
+    "ready": "Your PDF is ready",
+    "readyAt": "Made {at} ({zone} time). You can download it for {hours} hours.",
+    "download": "Download PDF",
+    "gone": "Your PDF is no longer available",
+    "goneHelp": "PDFs are kept for a day, and only while you see the roster as you did then. Go back to the roster and choose Create PDF again.",
+    "backToRoster": "Back to the roster",
+    "notStarted": "Nothing was started",
+    "notStartedHelp": "Your PDF wasn’t started. Go back to the roster and choose Create PDF again.",
+    "pageTitle": "Roster PDF · {clubName}"
+  },
+  "paymentList": {
+    "title": "Payment list",
+    "intro": "Every payment, refund and payout the club has recorded, newest first. Fees are what each processor actually charged.",
+    "timeZone": "Dates are in the club's time zone, {zone}.",
+    "filters": "Filter payments",
+    "from": "From",
+    "to": "To",
+    "provider": "Paid with",
+    "allProviders": "Any method",
+    "status": "Status",
+    "allStatuses": "Any status",
+    "filter": "Show payments",
+    "clear": "Clear filters",
+    "payments": "Payments",
+    "payouts": "Payouts",
+    "payoutsIntro": "Transfers from a processor to the club's bank account. A negative amount is money the processor took back. The status filter applies to payments only.",
+    "date": "Date",
+    "payer": "Payer",
+    "unknownPayer": "Not known",
+    "method": "Paid with",
+    "gross": "Gross",
+    "fee": "Fee",
+    "net": "Net",
+    "amount": "Amount",
+    "arrived": "Arrived",
+    "statusColumn": "Status",
+    "refunded": "{amount} refunded",
+    "pending": "Refund of {amount} pending",
+    "empty": "No payments match. Change the dates or choose Clear filters.",
+    "emptyNone": "No payments yet. They show here once members pay online or you record a payment.",
+    "emptyPayouts": "No payouts match these filters.",
+    "more": "Showing the newest {count} only. Narrow the dates to see older ones.",
+    "statuses": {
+      "paid": "Paid",
+      "partlyRefunded": "Partly refunded",
+      "refunded": "Refunded"
+    },
+    "providers": {
+      "stripe": "Stripe",
+      "square": "Square",
+      "paypal": "PayPal",
+      "zelle": "Zelle",
+      "cash": "Cash",
+      "check": "Check",
+      "import": "Imported"
+    },
+    "paymentsTable": "Payments found",
+    "emptyPayoutsNone": "No payouts yet. They show here once a processor sends money to the club's bank account.",
+    "refund": "Refund",
+    "refundLabel": "Refund the payment from {payer} on {date}",
+    "refundedTitle": "Refund recorded",
+    "refundedText": "Refund of {amount} to {payer} recorded against the original payment.",
+    "requestedTitle": "Refund sent to the processor",
+    "requestedText": "Refund of {amount} to {payer} sent to {provider}. It shows as pending until {provider} confirms it, usually within a few minutes."
+  },
+  "refund": {
+    "title": "Refund a payment",
+    "back": "Back to the payment list",
+    "payment": "Payment",
+    "payer": "Payer",
+    "paidOn": "Paid on",
+    "method": "Paid with",
+    "gross": "Amount paid",
+    "fee": "Processor fee",
+    "left": "Left to refund",
+    "earlier": "Earlier refunds",
+    "earlierTable": "Earlier refunds of this payment",
+    "refundedOn": "Refunded on",
+    "amount": "Amount",
+    "noEarlier": "No refunds of this payment yet.",
+    "pendingNote": "A refund of {amount} is waiting for the processor to confirm it.",
+    "nothingLeftTitle": "Refunded in full",
+    "nothingLeft": "Nothing is left to refund on this payment.",
+    "processorIntro": "MyARC asks {provider} to send the money back to the payer's card or account. The processor decides how much of its fee it returns; that shows once it confirms the refund.",
+    "manualIntro": "Record a refund you made outside MyARC, by Zelle, cash or check.",
+    "fields": {
+      "amount": "Amount to refund",
+      "amountHelp": "Up to {left}.",
+      "method": "How the money went back",
+      "reference": "Reference",
+      "referenceHelp": "The Zelle confirmation or check number. Not needed for cash.",
+      "refundedOn": "Date refunded"
+    },
+    "methods": {
+      "check": "Check",
+      "cash": "Cash",
+      "zelle": "Zelle"
+    },
+    "submit": "Refund payment",
+    "confirmTitle": "Refund {amount} to {payer}?",
+    "confirmProcessor": "{provider} sends the money back. This can't be undone.",
+    "confirmManual": "The refund is recorded against the payment. This can't be undone.",
+    "confirm": "Refund {amount}",
+    "cancel": "Cancel",
+    "busy": "Refunding…",
+    "invalid": "The refund wasn't recorded",
+    "invalidFix": "Fix these and try again:",
+    "errors": {
+      "amountCents": "Enter an amount from $0.01 to {left}.",
+      "tooMuch": "Enter {left} or less. That is what is left to refund.",
+      "method": "Choose how the money went back.",
+      "reference": "Enter the reference (up to 100 characters); it is needed for Zelle and check.",
+      "refundedOn": "Enter a date from the payment's date to today.",
+      "form": "Reload the page and try again."
+    },
+    "notRefunded": "The refund didn't go through",
+    "forbidden": "Only people who can record payments can refund them.",
+    "notConnected": "{provider} isn't connected any more. Connect it in the payment settings, then try again.",
+    "failed": "The processor refused the refund or couldn't be reached. Nothing was refunded. Try again, or check the payment in the processor's dashboard.",
+    "notFound": "This payment isn't in the club's records. Go back to the payment list and choose the payment again.",
+    "error": "The refund couldn't be saved. Check the payment list before trying again: if the payment was refunded through a processor, the processor may already have it."
+  },
+  "paymentNotice": {
+    "line": "{amount} from {payer} for {purpose, select, application {a membership application} renewal {a membership renewal} other {something else}}, paid by {method, select, stripe {Stripe} square {Square} paypal {PayPal} zelle {Zelle} cash {cash} check {check} other {{method}}} on {paidOn}",
+    "unknownPayer": "a payer MyARC doesn't know",
+    "totalSeparator": " and "
+  },
+  "paymentEmails": {
+    "title": "Payment emails",
+    "intro": "You are emailed about payments to the club while you hold a position the club chose: {positions}.",
+    "notRecipient": "You get no payment emails now: the club emails whoever holds a position it chose. Your choice is kept for when you do.",
+    "noEmail": "Your account has no email address. Ask an officer to add one to your member record.",
+    "label": "How to hear about payments",
+    "each": "An email for each payment",
+    "eachDetails": "Sent within a few minutes of the payment being recorded.",
+    "daily": "A daily summary",
+    "dailyDetails": "One email each morning listing the previous day's payments. Nothing is sent on a day with none.",
+    "save": "Save payment email choice",
+    "saved": "Your choice is saved.",
+    "savedEach": "You'll get an email for each payment.",
+    "savedDaily": "You'll get a daily summary.",
+    "error": "Nothing was saved",
+    "saving": "Saving…",
+    "noEmailTitle": "No payment emails can reach you",
+    "failed": "Something went wrong on the server. Try again."
   }
 }
