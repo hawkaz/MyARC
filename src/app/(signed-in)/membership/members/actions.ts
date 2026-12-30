@@ -48,11 +48,13 @@ export async function clearFlag(form: FormData): Promise<void> {
   const { clubId, person } = await viewer();
   const personId = String(form.get("personId") ?? "");
   const flagId = String(form.get("flagId") ?? "");
-  let cleared = false;
+  let result = "notCleared=gone";
   try {
-    cleared = await withClub(clubId, async (tx) => (await can(tx, person.id, "membership.manage")) && (await clearLicenseFlag(tx, person.id, flagId)) === personId);
+    const kind = await withClub(clubId, async (tx) => ((await can(tx, person.id, "membership.manage")) ? clearLicenseFlag(tx, person.id, personId, flagId) : null));
+    if (kind) result = `cleared=${kind}`;
   } catch (error) {
     console.error("Clearing a license flag failed:", error);
+    result = "notCleared=failed";
   }
-  redirect(`/membership/members/${encodeURIComponent(personId)}?${cleared ? "cleared" : "notCleared"}`);
+  redirect(`/membership/members/${encodeURIComponent(personId)}?${result}`);
 }

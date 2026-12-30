@@ -80,14 +80,14 @@ export default async function MemberPage({ params, searchParams }: { params: Pro
         {cleared !== undefined && (
           <SaveResult>
             <Alert tone="success" title={t("flagCleared")}>
-              {t("flagClearedText", { name })}
+              {t("flagClearedText", { name, kind: cleared in flagKinds ? flagKinds[cleared as keyof typeof flagKinds] : t("flags") })}
             </Alert>
           </SaveResult>
         )}
         {notCleared !== undefined && (
           <SaveResult>
             <Alert tone="danger" title={t("flagNotCleared")}>
-              {t("flagNotClearedText")}
+              {notCleared === "failed" ? t("flagNotClearedFailed") : t("flagNotClearedGone")}
             </Alert>
           </SaveResult>
         )}
@@ -109,11 +109,12 @@ export default async function MemberPage({ params, searchParams }: { params: Pro
               <p className="ma-help">{t("flagsHelp")}</p>
               <ul className={styles.flagList}>
                 {flags.map((flag) => {
-                  const flagged = formatDateTime(flag.flaggedAt, { timeZone });
+                  const flagged = formatDate(flag.flaggedAt, { timeZone });
                   return (
                     <li key={flag.id}>
                       <StatusBadge tone={flagTones[flag.kind]}>{flagKinds[flag.kind]}</StatusBadge>
                       <span>
+                        <span className="ma-callsign">{flag.callSign}</span>.{" "}
                         {flag.previousClass && flag.newClass && (
                           <>{t("flagClassChange", { previousClass: labels.classes[flag.previousClass], newClass: labels.classes[flag.newClass] })} </>
                         )}
@@ -123,7 +124,7 @@ export default async function MemberPage({ params, searchParams }: { params: Pro
                         <form action={clearFlag}>
                           <input type="hidden" name="personId" value={personId} />
                           <input type="hidden" name="flagId" value={flag.id} />
-                          <Button type="submit" compact aria-label={t("clearFlagNamed", { kind: flagKinds[flag.kind], date: flagged })}>
+                          <Button type="submit" aria-label={t("clearFlagNamed", { kind: flagKinds[flag.kind], date: flagged })}>
                             {t("clearFlag")}
                           </Button>
                         </form>

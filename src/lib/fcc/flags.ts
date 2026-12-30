@@ -79,16 +79,17 @@ export async function listLicenseFlags(tx: ClubTransaction, personId: string): P
 }
 
 /**
- * Clears a flag, recording who and when, with a licenseFlag.clear audit entry. Returns the
- * person's ID, or null (changing nothing) when the flag isn't the club's or is already cleared.
+ * Clears one of the person's flags, recording who and when, with a licenseFlag.clear audit entry.
+ * Returns the flag's kind, or null (changing nothing) when it isn't this person's in the club or
+ * is already cleared.
  */
-export async function clearLicenseFlag(tx: ClubTransaction, actor: string, flagId: string): Promise<string | null> {
-  if (!UUID.test(flagId)) return null;
+export async function clearLicenseFlag(tx: ClubTransaction, actor: string, personId: string, flagId: string): Promise<LicenseFlag["kind"] | null> {
+  if (!UUID.test(flagId) || !UUID.test(personId)) return null;
   const clubId = await currentClub(tx);
   const [cleared] = await tx
     .update(licenseFlag)
     .set({ clearedAt: sql`now()`, clearedBy: actor })
-    .where(and(eq(licenseFlag.clubId, clubId), eq(licenseFlag.id, flagId), isNull(licenseFlag.clearedAt)))
+    .where(and(eq(licenseFlag.clubId, clubId), eq(licenseFlag.personId, personId), eq(licenseFlag.id, flagId), isNull(licenseFlag.clearedAt)))
     .returning({ personId: licenseFlag.personId, callSign: licenseFlag.callSign, kind: licenseFlag.kind });
   if (!cleared) return null;
   await recordAudit(tx, {
@@ -99,5 +100,5 @@ export async function clearLicenseFlag(tx: ClubTransaction, actor: string, flagI
     before: null,
     after: { personId: cleared.personId, callSign: cleared.callSign, kind: cleared.kind },
   });
-  return cleared.personId;
+  return cleared.kind;
 }

@@ -189,8 +189,11 @@ describe("listLicenseFlags and clearLicenseFlag", () => {
 
   it("clears a flag once, audited, and only in its own club", async () => {
     const [flag] = await withClub(clubA, (tx) => listLicenseFlags(tx, expired));
-    expect(await withClub(clubB, (tx) => clearLicenseFlag(tx, "manager", flag!.id))).toBeNull();
-    expect(await withClub(clubA, (tx) => clearLicenseFlag(tx, "manager", flag!.id))).toBe(expired);
+    expect(await withClub(clubB, (tx) => clearLicenseFlag(tx, "manager", expired, flag!.id))).toBeNull();
+    // Another person's page can't clear it.
+    expect(await withClub(clubA, (tx) => clearLicenseFlag(tx, "manager", upgraded, flag!.id))).toBeNull();
+    expect(await withClub(clubA, (tx) => listLicenseFlags(tx, expired))).toHaveLength(1);
+    expect(await withClub(clubA, (tx) => clearLicenseFlag(tx, "manager", expired, flag!.id))).toBe("expired");
     expect(await withClub(clubA, (tx) => listLicenseFlags(tx, expired))).toEqual([]);
     const [stored] = await withClub(clubA, (tx) => tx.select().from(licenseFlag).where(eq(licenseFlag.id, flag!.id)));
     expect(stored).toMatchObject({ clearedBy: "manager" });
@@ -198,8 +201,8 @@ describe("listLicenseFlags and clearLicenseFlag", () => {
     expect(await clears(flag!.id)).toEqual([{ actor: "manager", after: { personId: expired, callSign: "N0FLB", kind: "expired" } }]);
 
     // Already cleared: nothing changes.
-    expect(await withClub(clubA, (tx) => clearLicenseFlag(tx, "manager", flag!.id))).toBeNull();
+    expect(await withClub(clubA, (tx) => clearLicenseFlag(tx, "manager", expired, flag!.id))).toBeNull();
     expect(await clears(flag!.id)).toHaveLength(1);
-    expect(await withClub(clubA, (tx) => clearLicenseFlag(tx, "manager", "not-an-id"))).toBeNull();
+    expect(await withClub(clubA, (tx) => clearLicenseFlag(tx, "manager", expired, "not-an-id"))).toBeNull();
   });
 });
