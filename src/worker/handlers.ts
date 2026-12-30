@@ -8,6 +8,7 @@ import { EXPORT_JOB, EXPORT_RETRY, exportJob } from "./jobs/export.ts";
 import { NOTIFY_APPROVERS_JOB, NOTIFY_APPROVERS_RETRY, notifyApproversJob } from "../lib/membership/notify.ts";
 import { MEMBER_IMPORT_JOB, MEMBER_IMPORT_RETRY, memberImportJob } from "../lib/membership/import-run.ts";
 import { FCC_IMPORT_JOB, FCC_IMPORT_RETRY, fccImportJob } from "./jobs/fcc-import.ts";
+import { FCC_LICENSE_CHECK_JOB, FCC_LICENSE_CHECK_RETRY, fccLicenseCheckJob } from "./jobs/fcc-license-check.ts";
 import { RENEWALS_JOB, RENEWALS_RETRY, renewalsJob } from "./jobs/renewals.ts";
 import { ROSTER_PDF_JOB, ROSTER_PDF_RETRY } from "../lib/membership/roster-export.ts";
 import { rosterPdfJob } from "../lib/membership/roster-pdf.ts";
@@ -26,6 +27,7 @@ export const handlers: HandlerEntry[] = [
   { name: BACKUP_UPLOAD_JOB, handler: createBackupUploadHandler(), retry: BACKUP_UPLOAD_RETRY },
   { name: EXPORT_JOB, handler: exportJob, retry: EXPORT_RETRY },
   { name: FCC_IMPORT_JOB, handler: fccImportJob, retry: FCC_IMPORT_RETRY },
+  { name: FCC_LICENSE_CHECK_JOB, handler: fccLicenseCheckJob, retry: FCC_LICENSE_CHECK_RETRY },
   { name: PAYPAL_PAYOUTS_JOB, handler: paypalPayoutsJob, retry: PAYPAL_PAYOUTS_RETRY },
   { name: MEMBER_IMPORT_JOB, handler: memberImportJob, retry: MEMBER_IMPORT_RETRY },
   { name: NOTIFY_APPROVERS_JOB, handler: notifyApproversJob, retry: NOTIFY_APPROVERS_RETRY },
