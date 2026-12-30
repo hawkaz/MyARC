@@ -43,6 +43,7 @@ export async function SignedInShell({ current, children, allowWeak }: { current:
     recordPayment: tNav("recordPayment"),
     roster: tNav("roster"),
     rosterVisibility: tNav("rosterVisibility"),
+    dashboardTiles: tNav("dashboardTiles"),
     rosterPrivacy: tNav("rosterPrivacy"),
   };
   const nav: NavItem[] = items.map(({ href, icon, label, group }) => ({

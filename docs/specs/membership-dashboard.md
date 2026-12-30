@@ -33,6 +33,8 @@ The board sees the club's membership at a glance on the signed-in dashboard, and
 6. `dashboardViewerLevel(tx, personId)` returns `board` with `membership.view`, else `members` with a current term, else null; null for everyone while the membership module is off.
 7. `dashboardFor(tx, personId, today)` returns `{ level, tiles }` where `tiles` holds only the tiles the viewer may see, each with its data, in tile order; nothing is read for a tile the viewer may not see. A null level gives no tiles.
 8. Part 2: the dashboard shows the tiles `dashboardFor` returns, as in "Screens and states". The board sees all five, a member with the default setting sees the member count and officers, and someone without a current term sees none. The chart's table is reachable by keyboard and screen reader, and the page passes the axe WCAG 2.2 AA checks on phone and desktop in light and dark themes.
+9. Part 3: `/admin/dashboard` (menu: Dashboard tiles, in the officers group, permission `membership.manage`) explains who members and the board are, then shows one select per tile (Members and the board, or Board only) with the club's current setting selected. Saving calls `setDashboardTiles`, so it is audited, and shows "Dashboard tiles saved" above the form with the tiles members now see (or that they see none). Anyone without `membership.manage` gets not found; a save after the permission is gone changes nothing and says so.
+10. End-to-end tests: the membership manager shows members by month to members and a member then sees it on the dashboard; a member gets not found on the screen; a save after losing the permission changes nothing. The screen passes the axe WCAG 2.2 AA checks on phone and desktop in light and dark themes.
 
 ## Screens and states
 
@@ -43,7 +45,7 @@ The board sees the club's membership at a glance on the signed-in dashboard, and
   - Officers: each position with its holder or "Vacant"; with no positions, a sentence, and for people with `admin.positions` a link to add them.
   - ARRL members: the share as a percentage and "1 of 2 voting members are ARRL members."; with no voting members, a sentence.
   - Loading: the existing "Loading your dashboard…". Error: a danger alert saying the dashboard couldn't load, with Reload dashboard. Someone who sees no tiles sees only the tasks card.
-- **Tile visibility** (part 3).
+- **Dashboard tiles** (`/admin/dashboard`, part 3): heading, a sentence, what each level means (as a list), a link to the dashboard, a select per tile (the member count's is labelled "Member count", so it doesn't read like the level) and Save dashboard tiles; the result shows above the form. Success: a success alert naming the tiles members see. Error: a danger alert, nothing saved (no permission any more, or a server failure). No loading file: it reads one setting, as the roster visibility screen does.
 
 ## Settings
 
@@ -68,4 +70,6 @@ None.
 - Members by month uses term dates, not statuses, because statuses aren't kept by date; a member in their grace period after the month's last day is not counted for that month.
 - The Officers tile lists every position and its holder, as the Officer history page does: positions have no flag saying which the bylaws name as officers.
 - Numbers and month names use the app's default locale, as `src/lib/format.ts` does; there is no club locale setting.
+- "The board" on the tile visibility screen means the officers allowed to view membership records, and the screen says so, as Roster visibility explains its "Board only" level; it may differ from the bylaws' board.
+- The tile visibility screen's end-to-end tests run with the branding tests, one project at a time, because they change a club-wide setting that `e2e/dashboard.spec.ts` reads; they put the default back when they finish.
 - Lapsed uses the expiry date of the lapsed term, so a term that expired just before the period and lapsed after its grace period started counts in the period it expired.
