@@ -27,16 +27,26 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 // The membership manager's queue of detail changes members asked for, and which details wait for it (P1-13, docs/specs/my-membership.md).
-export default async function MemberChangesPage({ searchParams }: { searchParams: Promise<{ decided?: string; error?: string; settings?: string }> }) {
+export default async function MemberChangesPage({ searchParams }: { searchParams: Promise<{ decided?: string; error?: string; settings?: string; at?: string }> }) {
   const { clubId, person } = await viewer();
   const found = await withClub(clubId, async (tx) => {
     if (!(await can(tx, person.id, "membership.manage"))) return null;
-    const [changes, reviewed, seesMembers] = await Promise.all([listMemberChanges(tx), getReviewedFields(tx), can(tx, person.id, "membership.view")]);
-    return { changes, reviewed, seesMembers };
+    const [changes, reviewed, seesMembers, seesContact] = await Promise.all([
+      listMemberChanges(tx),
+      getReviewedFields(tx),
+      can(tx, person.id, "membership.view"),
+      // Phone and address follow the roster's rule, as on the member page: only officers who see every roster field see them.
+      can(tx, person.id, "directory.viewAll"),
+    ]);
+    // Values the viewer may not see never reach the page.
+    const shown = changes.map((change) =>
+      seesContact || (change.field !== "phone" && change.field !== "address") ? change : { ...change, oldValue: null, newValue: null, hidden: true as const },
+    );
+    return { changes: shown, reviewed, seesMembers };
   });
   if (!found) notFound();
   const { changes, reviewed, seesMembers } = found;
-  const { decided, error, settings } = await searchParams;
+  const { decided, error, settings, at } = await searchParams;
   const t = await getTranslations("memberChanges");
   const words = await changeWords();
   const timeZone = await getSetting(clubId, "club.timeZone");
@@ -55,7 +65,7 @@ export default async function MemberChangesPage({ searchParams }: { searchParams
         )}
         {error && (
           <SaveResult>
-            <Alert tone="danger" title={t("notApproved")}>
+            <Alert tone="danger" title={fieldError ? t("notApproved") : t("notDecided")}>
               {fieldError ? t("notApprovedBecause", { reason: fieldError }) : t("failed")}
             </Alert>
           </SaveResult>
@@ -80,13 +90,14 @@ export default async function MemberChangesPage({ searchParams }: { searchParams
                   </h2>
                   <dl className={styles.values}>
                     <dt>{t("before")}</dt>
-                    <dd>{change.oldValue ?? t("empty")}</dd>
+                    <dd>{"hidden" in change ? t("hiddenValue") : (change.oldValue ?? t("empty"))}</dd>
                     <dt>{t("after")}</dt>
-                    <dd>{change.newValue ?? t("empty")}</dd>
+                    <dd>{"hidden" in change ? t("hiddenValue") : (change.newValue ?? t("empty"))}</dd>
                     <dt>{t("askedBy")}</dt>
                     <dd>{t("askedOn", { name: change.requestedByName, date: formatDate(change.createdAt, { timeZone }) })}</dd>
                   </dl>
-                  <DecisionButtons changeId={change.id} what={what} />
+                  {/* A new key after each try, so the buttons come back after a refused decision. */}
+                  <DecisionButtons key={`${change.id}-${at ?? ""}`} changeId={change.id} what={what} />
                 </li>
               );
             })}

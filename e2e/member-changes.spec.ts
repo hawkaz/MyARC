@@ -1,11 +1,12 @@
+import { randomBytes } from "node:crypto";
 import AxeBuilder from "@axe-core/playwright";
 import { and, asc, eq } from "drizzle-orm";
 import { expect, test, type Page } from "@playwright/test";
 import messages from "../messages/en-US.json" with { type: "json" };
-import { auditEntry, memberChange, person, withClub } from "../src/db/index.ts";
-import { changeOwnDetails } from "../src/lib/membership/index.ts";
+import { auditEntry, memberChange, person, role, roleGrant, rolePermission, withClub } from "../src/db/index.ts";
+import { changeOwnDetails, updateMemberRecord } from "../src/lib/membership/index.ts";
 import { getSetting, setSetting } from "../src/lib/settings/index.ts";
-import { addMember, personIdOf, seedClub } from "./support/seed.ts";
+import { addMember, personIdOf, revokeMemberRole, seedClub } from "./support/seed.ts";
 import { signIn } from "./support/sign-in.ts";
 
 // The membership manager's queue of detail changes and the details to check (P1-13, docs/specs/my-membership.md, part 4).
@@ -81,12 +82,16 @@ for (const colorScheme of ["light", "dark"] as const) {
 }
 
 test("the manager makes phone a detail to check, and a member's phone change then waits", async ({ page }, info) => {
-  await signIn(page, await addMember(clubId, "membershipManager", `Settings Manager ${info.project.name}`));
+  const email = await addMember(clubId, "membershipManager", `Settings Manager ${info.project.name}`);
+  const manager = await personIdOf(clubId, email);
+  await signIn(page, email);
   await page.goto(path);
   await page.getByRole("checkbox", { name: messages.myMembership.details.phone }).check();
   await page.getByRole("button", { name: m.settingsSave }).click();
   await expect(page.locator(".ma-alert").filter({ hasText: m.settingsSaved })).toBeVisible();
   expect(await getSetting(clubId, "membership.reviewedFields")).toEqual(["name", "phone", "callSign"]);
+  const [audit] = await withClub(clubId, (tx) => tx.select().from(auditEntry).where(and(eq(auditEntry.actor, manager), eq(auditEntry.action, "setting.update"))));
+  expect(audit).toMatchObject({ targetId: "membership.reviewedFields", after: { value: ["name", "phone", "callSign"] } });
   const member = await personIdOf(clubId, await addMember(clubId, undefined, `Phone Change ${info.project.name}`));
   expect(await withClub(clubId, (tx) => changeOwnDetails(tx, member, member, { phone: "555-0188" }))).toEqual({ changed: [], queued: ["phone"] });
   await page.reload();
@@ -103,4 +108,58 @@ test("a member gets not found on the queue, and the waiting change stays as it w
   const [pending] = await withClub(clubId, (tx) => tx.select({ id: memberChange.id }).from(memberChange).where(and(eq(memberChange.personId, member), eq(memberChange.status, "pending"))));
   expect(pending).toBeTruthy();
   expect(await nameOf(member)).toBe(`Forged Change ${info.project.name}`);
+});
+
+test("an approval the value no longer passes says why, keeps the change waiting, and the buttons work again", async ({ page }, info) => {
+  const member = await personIdOf(clubId, await addMember(clubId, undefined, `Call Change ${info.project.name}`));
+  const other = await personIdOf(clubId, await addMember(clubId, undefined, `Call Holder ${info.project.name}`));
+  // The database outlives a run, so each run takes a call sign of its own.
+  const callSign = `N9${Array.from(randomBytes(4), (byte) => String.fromCharCode(65 + (byte % 26))).join("")}`;
+  await withClub(clubId, (tx) => changeOwnDetails(tx, member, member, { callSign }));
+  // Another person takes the call sign before the manager decides.
+  await withClub(clubId, (tx) => updateMemberRecord(tx, "system", other, { callSign }));
+  await signIn(page, await addMember(clubId, "membershipManager", `Call Manager ${info.project.name}`));
+  await page.goto(path);
+  await card(page, `Call Change ${info.project.name}`).getByRole("button", { name: new RegExp(`^${m.approve}`) }).click();
+  const alert = page.locator(".ma-alert").filter({ hasText: m.notApproved });
+  await expect(alert).toContainText(messages.myMembership.errors.callSign.taken);
+  const buttons = card(page, `Call Change ${info.project.name}`);
+  await expect(buttons.getByRole("button", { name: new RegExp(`^${m.reject}`) })).toBeEnabled();
+  await expect(buttons.getByRole("button", { name: new RegExp(`^${m.reject}`) })).not.toHaveAttribute("aria-disabled", "true");
+  const rows = await withClub(clubId, (tx) => tx.select({ status: memberChange.status }).from(memberChange).where(eq(memberChange.personId, member)));
+  expect(rows).toEqual([{ status: "pending" }]);
+  await expectAccessible(page);
+});
+
+test("a decision after losing membership.manage changes nothing", async ({ page }, info) => {
+  const member = await personIdOf(clubId, await addMember(clubId, undefined, `Lost Change ${info.project.name}`));
+  await withClub(clubId, (tx) => changeOwnDetails(tx, member, member, { name: `Lost Renamed ${info.project.name}` }));
+  const email = await addMember(clubId, "membershipManager", `Lost Manager ${info.project.name}`);
+  await signIn(page, email);
+  await page.goto(path);
+  await revokeMemberRole(clubId, email, "membershipManager");
+  await card(page, `Lost Change ${info.project.name}`).getByRole("button", { name: new RegExp(`^${m.approve}`) }).click();
+  // The page answers not found now; the change still waits and the name is unchanged.
+  await expect(page.getByRole("heading", { level: 1, name: m.title })).toHaveCount(0);
+  expect(await nameOf(member)).toBe(`Lost Change ${info.project.name}`);
+  const rows = await withClub(clubId, (tx) => tx.select({ status: memberChange.status }).from(memberChange).where(eq(memberChange.personId, member)));
+  expect(rows).toEqual([{ status: "pending" }]);
+});
+
+test("a manager who doesn't see every roster field sees no phone or address values", async ({ page }, info) => {
+  await setSetting(clubId, "membership.reviewedFields", ["name", "phone", "callSign"]);
+  const member = await personIdOf(clubId, await addMember(clubId, undefined, `Hidden Phone ${info.project.name}`));
+  await withClub(clubId, (tx) => changeOwnDetails(tx, member, member, { phone: "555-0161" }));
+  await setSetting(clubId, "membership.reviewedFields", ["name", "callSign"]);
+  const email = await addMember(clubId, undefined, `Narrow Manager ${info.project.name}`);
+  const manager = await personIdOf(clubId, email);
+  await withClub(clubId, async (tx) => {
+    const [added] = await tx.insert(role).values({ key: `narrow-${manager}` }).returning({ id: role.id });
+    await tx.insert(rolePermission).values({ roleId: added!.id, permission: "membership.manage" });
+    await tx.insert(roleGrant).values({ roleId: added!.id, personId: manager });
+  });
+  await signIn(page, email);
+  const response = await page.goto(path);
+  await expect(card(page, `Hidden Phone ${info.project.name}`)).toContainText(m.hiddenValue);
+  expect(await response!.text()).not.toContain("555-0161");
 });
