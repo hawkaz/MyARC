@@ -96,16 +96,17 @@ for (const colorScheme of ["light", "dark"] as const) {
       await page.getByRole("link", { name: m.changePrivacy }).click();
       await expect(page).toHaveURL(/\/account\/roster$/);
     });
+
+    test("someone with no terms or household sees the empty states", async ({ page }, info) => {
+      await signIn(page, await addMember(clubId, undefined, `Nell New Applicant ${colorScheme}`));
+      await page.goto("/membership/me");
+      await expect(page.getByText(m.noTerms)).toBeVisible();
+      await expect(page.getByRole("region", { name: members.household, exact: true }).getByText(members.noHousehold)).toBeVisible();
+      await expect(page.getByText(m.noPayments)).toBeVisible();
+      await expect(page.getByText(m.nothingHidden)).toBeVisible();
+      await expectAccessible(page);
+      await page.screenshot({ path: `screenshots/my-membership-empty-${info.project.name}-${colorScheme}.png`, fullPage: true });
+    });
   });
 }
 
-test("someone with no terms or household sees the empty states", async ({ page }, info) => {
-  await signIn(page, await addMember(clubId, undefined, "Nell New Applicant"));
-  await page.goto("/membership/me");
-  await expect(page.getByText(m.noTerms)).toBeVisible();
-  await expect(page.getByRole("region", { name: members.household, exact: true }).getByText(members.noHousehold)).toBeVisible();
-  await expect(page.getByText(m.noPayments)).toBeVisible();
-  await expect(page.getByText(m.nothingHidden)).toBeVisible();
-  await expectAccessible(page);
-  await page.screenshot({ path: `screenshots/my-membership-empty-${info.project.name}-light.png`, fullPage: true });
-});

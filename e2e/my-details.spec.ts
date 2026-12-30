@@ -3,7 +3,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { and, eq } from "drizzle-orm";
 import { expect, test, type Page } from "@playwright/test";
 import messages from "../messages/en-US.json" with { type: "json" };
-import { memberChange, person, withClub } from "../src/db/index.ts";
+import { auditEntry, memberChange, person, withClub } from "../src/db/index.ts";
 import { addHouseholdMember, createHousehold } from "../src/lib/membership/index.ts";
 import { addHouseholdKind, addMember, addMembershipType, personIdOf, retireType, seedClub } from "./support/seed.ts";
 import { signIn } from "./support/sign-in.ts";
@@ -63,6 +63,10 @@ for (const colorScheme of ["light", "dark"] as const) {
       await page.getByRole("link", { name: m.edit }).click();
       await expect(page.getByRole("heading", { level: 1, name: m.editTitle })).toBeVisible();
       await expect(page.getByLabel(m.details.name)).toHaveValue(`Pat Details ${label}`);
+      // Name and call sign are checked first, and say so; phone and address don't.
+      await expect(page.getByLabel(m.details.name)).toHaveAccessibleDescription(new RegExp(m.reviewedHelp));
+      await expect(page.getByLabel(m.details.callSign)).toHaveAccessibleDescription(new RegExp(m.reviewedHelp));
+      await expect(page.getByLabel(m.details.phone)).not.toHaveAccessibleDescription(new RegExp(m.reviewedHelp));
       await page.getByLabel(m.details.phone).fill("555-0123");
       await page.getByLabel(m.details.name).fill(`Patricia Details ${label}`);
       await expectAccessible(page);
@@ -78,19 +82,26 @@ for (const colorScheme of ["light", "dark"] as const) {
       await page.screenshot({ path: `screenshots/my-details-saved-${info.project.name}-${colorScheme}.png`, fullPage: true });
       expect(await stored(primary)).toEqual({ name: `Pat Details ${label}`, phone: "555-0123" });
       expect(await waiting(primary)).toEqual([{ field: "name", newValue: `Patricia Details ${label}` }]);
+      // The edit page lists it too, and the name field still shows what is saved.
+      await page.getByRole("link", { name: m.edit }).click();
+      await expect(page.locator(".ma-alert").filter({ hasText: m.waitingTitle })).toContainText(`Patricia Details ${label}`);
+      await expect(page.getByLabel(m.details.name)).toHaveValue(`Pat Details ${label}`);
     });
   });
 }
 
-test("a primary member changes their spouse's phone; the spouse can't change the primary", async ({ page }, info) => {
+test("a primary member changes their spouse's phone and asks to rename them; the spouse can't change the primary", async ({ page }, info) => {
   const { email, primary, spouse, spouseEmail } = await household(`${info.project.name} spouse`);
   await signIn(page, email);
   await page.goto("/membership/me");
   await page.getByRole("link", { name: m.editOther.replace("{name}", `Sam Details ${info.project.name} spouse`) }).click();
   await page.getByLabel(m.details.phone).fill("555-0145");
+  await page.getByLabel(m.details.name).fill(`Samantha Details ${info.project.name}`);
   await page.getByRole("button", { name: m.save }).click();
   await expect(page.locator(".ma-alert").filter({ hasText: m.saved })).toBeVisible();
   expect((await stored(spouse)).phone).toBe("555-0145");
+  // The household member's waiting change names them.
+  await expect(page.locator(".ma-alert").filter({ hasText: m.waitingTitle })).toContainText(`Sam Details ${info.project.name} spouse · ${m.details.name}: Samantha Details ${info.project.name}`);
 
   await page.context().clearCookies();
   await signIn(page, spouseEmail);
@@ -109,13 +120,21 @@ test("a forged person, or a refused call sign, changes nothing", async ({ page }
   await page.getByLabel(m.details.phone).fill("555-0666");
   await page.getByRole("button", { name: m.save }).click();
   await expect(page.locator(".ma-alert").filter({ hasText: m.failedFix })).toBeVisible();
+  // Back on the member's own form; nothing stored, queued or audited for anyone.
+  expect(page.url()).not.toContain("person=");
+  await expect(page.getByLabel(m.details.name)).toHaveValue("Pat Details forged");
   expect((await stored(stranger)).phone).toBeNull();
+  expect(await waiting(stranger)).toEqual([]);
+  expect(await waiting(primary)).toEqual([]);
+  const audits = await withClub(clubId, (tx) => tx.select({ seq: auditEntry.seq }).from(auditEntry).where(eq(auditEntry.actor, primary)));
+  expect(audits).toEqual([]);
 
   await page.goto("/membership/me/edit");
   await page.getByLabel(m.details.callSign).fill("N0 BAD");
   await page.getByLabel(m.details.phone).fill("555-0999");
   await page.getByRole("button", { name: m.save }).click();
   await expect(page.locator(".ma-error").filter({ hasText: m.errors.callSign.invalid })).toBeVisible();
+  await expect(page.getByRole("link", { name: m.errors.callSign.invalid })).toHaveAttribute("href", "#callSign");
   await expect(page.getByText(m.detailsReset)).toBeVisible();
   expect(page.url()).not.toContain("555-0999");
   expect((await stored(primary)).phone).toBeNull();
