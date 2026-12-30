@@ -1,22 +1,19 @@
 // One-click renewal links (P1-12, docs/specs/renewal-links.md). A link is a random token for one
 // term's renewal checkout; only its SHA-256 hash is stored, as the emailed sign-in codes are
 // (Better Auth's storeOTP: "hashed"). Relative imports only: the worker makes links in reminders.
-import { createHash, randomBytes } from "node:crypto";
 import { sql } from "drizzle-orm";
 import type { ClubTransaction } from "../../db/index.ts";
 import { readSetting } from "../settings/index.ts";
 import { currentClub, MembershipError } from "./households.ts";
+import { hashLinkToken, LINK_TOKEN, newLinkToken } from "./link-token.ts";
 import { renewed } from "./renewals.ts";
 
-/** 32 random bytes in base64url: 43 characters. */
-const TOKEN = /^[A-Za-z0-9_-]{43}$/;
+const TOKEN = LINK_TOKEN;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 /** The stored form of a token: SHA-256, base64url without padding. */
-export function hashRenewalToken(token: string): string {
-  return createHash("sha256").update(token, "utf8").digest("base64url");
-}
+export const hashRenewalToken = hashLinkToken;
 
 /** The term a working link opens checkout for. */
 export type RenewalLinkTerm = { linkId: string; termId: string; personId: string; membershipTypeId: string; endDate: string; status: "active" | "grace" };
@@ -29,7 +26,7 @@ export async function createRenewalLink(tx: ClubTransaction, termId: string, tod
   const clubId = await currentClub(tx);
   if (!UUID.test(termId) || !DATE.test(today)) throw new MembershipError("id", "notFound", "The term is not in this club");
   const graceDays = await readSetting(tx, clubId, "renewals.graceDays");
-  const token = randomBytes(32).toString("base64url");
+  const token = newLinkToken();
   const { rows } = await tx.execute(sql`
     insert into renewal_link (club_id, membership_term_id, token_hash, expires_on)
     select t.club_id, t.id, ${hashRenewalToken(token)}, t.end_date + ${graceDays}::int from membership_term t
