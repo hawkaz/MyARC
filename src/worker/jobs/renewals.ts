@@ -5,6 +5,7 @@ import { withClub, type ClubTransaction } from "../../db/index.ts";
 import { recordAudit } from "../../lib/audit/index.ts";
 import { EmailNotConfiguredError, sendEmail, type EmailTemplate } from "../../lib/email/index.ts";
 import { scheduleClubJob, type JobHandler, type RetryPolicy } from "../../lib/jobs/index.ts";
+import { createRenewalLink, hashRenewalToken } from "../../lib/membership/renewal-links.ts";
 import { renewed, updateTermStatuses } from "../../lib/membership/renewals.ts";
 import { clubDate } from "../../lib/membership/rules.ts";
 import { getSetting, readSetting } from "../../lib/settings/index.ts";
@@ -17,7 +18,7 @@ export const RENEWALS_CRON = "5 9 * * *";
 const LAPSE_NOTICE_DAYS = 7;
 
 type Due = { termId: string; personId: string; name: string; email: string; typeName: string; endDate: string; daysBefore: number | null };
-type Setup = { clubName: string; lapseNotice: string; today: string };
+type Setup = { clubName: string; lapseNotice: string; today: string; address: string };
 
 /** Runs the club's renewals for the club's date at now. Returns how many emails were queued. */
 export async function runRenewals(clubId: string, now: Date = new Date()): Promise<number> {
@@ -29,6 +30,7 @@ export async function runRenewals(clubId: string, now: Date = new Date()): Promi
     return {
       today,
       clubName: rows[0]?.name ?? "",
+      address: await readSetting(tx, clubId, "club.address"),
       days: await readSetting(tx, clubId, "renewals.reminderDays"),
       graceDays: await readSetting(tx, clubId, "renewals.graceDays"),
       lapseNotice: await readSetting(tx, clubId, "renewals.lapseNotice"),
@@ -75,9 +77,9 @@ async function dueLapseNotices(tx: ClubTransaction, clubId: string, today: strin
 }
 
 /**
- * Claims the email in its own committed transaction, queues it, then audits it. The claim is
- * deleted only when nothing was queued, so a failure later never sends it twice; a claim another
- * run took first, or a term renewed meanwhile, sends nothing.
+ * Claims the email in its own committed transaction, with a new renewal link for a reminder, queues
+ * it, then audits it. The claim and link are deleted only when nothing was queued, so a failure
+ * later never sends it twice; a claim another run took first, or a term renewed meanwhile, sends nothing.
  */
 async function send(clubId: string, setup: Setup, notice: Due): Promise<"sent" | "skipped" | "notConfigured"> {
   const kind = notice.daysBefore === null ? "lapse" : "reminder";
@@ -90,11 +92,14 @@ async function send(clubId: string, setup: Setup, notice: Due): Promise<"sent" |
       where t.club_id = ${clubId} and t.id = ${notice.termId} and t.status = ${kind === "lapse" ? "lapsed" : "active"} and not ${renewed("t")}
       on conflict do nothing
       returning id`);
-    return rows[0]?.id;
+    const id = rows[0]?.id;
+    // The token is only ever in this email: the table keeps its hash (docs/specs/renewal-links.md).
+    return id && { id, token: kind === "reminder" ? await createRenewalLink(tx, notice.termId, setup.today) : null };
   });
   if (!claimed) return "skipped";
   const expiresOn = new Intl.DateTimeFormat("en-US", { dateStyle: "long", timeZone: "UTC" }).format(new Date(`${notice.endDate}T00:00:00Z`));
   const values: Record<string, string> = { name: notice.name, clubName: setup.clubName, typeName: notice.typeName, expiresOn };
+  if (claimed.token) values.renewUrl = new URL(`/renew/${claimed.token}`, setup.address).toString();
   if (kind === "reminder") values.days = String(notice.daysBefore);
   else values.notice = setup.lapseNotice.trim();
   const template: EmailTemplate = kind === "reminder" ? "renewalReminder" : "renewalLapsed";
@@ -105,7 +110,12 @@ async function send(clubId: string, setup: Setup, notice: Due): Promise<"sent" |
   } catch (error) {
     if (!(error instanceof EmailNotConfiguredError)) throw error;
   } finally {
-    if (!queued) await withClub(clubId, (tx) => tx.execute(sql`delete from renewal_notice where club_id = ${clubId} and id = ${claimed}`));
+    if (!queued) {
+      await withClub(clubId, async (tx) => {
+        if (claimed.token) await tx.execute(sql`delete from renewal_link where club_id = ${clubId} and token_hash = ${hashRenewalToken(claimed.token)}`);
+        await tx.execute(sql`delete from renewal_notice where club_id = ${clubId} and id = ${claimed.id}`);
+      });
+    }
   }
   if (!queued) return "notConfigured";
   // No address or name in the entry: the term and the interval say which email it was.
