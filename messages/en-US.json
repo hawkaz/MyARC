@@ -1050,6 +1050,12 @@
       "address": "Address",
       "hide_email": "Email hidden from members",
       "hide_phone": "Phone hidden from members",
+      "date_of_birth": "Date of birth",
+      "guardian_name": "Parent or guardian name",
+      "guardian_email": "Parent or guardian email",
+      "expires_at": "Expires at",
+      "consented_at": "Consent given at",
+      "youth_consent_id": "Parental consent ID",
       "hide_address": "Address hidden from members"
     },
     "startAgain": "Start a new export",
