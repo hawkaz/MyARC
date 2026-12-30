@@ -243,6 +243,11 @@
     "householdFieldLabel": "Household member {number}, {field}",
     "householdRemoveUnnamed": "Remove household member {number}"
   },
+  "licenseFlags": {
+    "expired": "{callSign} ({name}): expired.\n{memberUrl}",
+    "cancelled": "{callSign} ({name}): cancelled.\n{memberUrl}",
+    "classChanged": "{callSign} ({name}): class changed from {previousClass} to {newClass}.\n{memberUrl}"
+  },
   "email": {
     "test": {
       "subject": "Test email from {clubName}",
@@ -271,6 +276,10 @@
     "applicationApproved": {
       "subject": "Welcome to {clubName}",
       "body": "Hello {name},\n\nYour membership application to {clubName} has been approved. Welcome to the club.\n\nYour application's page:\n{statusUrl}"
+    },
+    "licenseFlags": {
+      "subject": "{count, plural, one {# license} other {# licenses}} to check at {clubName}",
+      "body": "The FCC's latest license data shows {count, plural, one {a change} other {changes}} to check for members of {clubName}:\n\n{list}\n\nEach one stays flagged on the member's page, linked above, until you clear it there."
     },
     "renewalReminder": {
       "subject": "Your {clubName} membership expires on {expiresOn}",
@@ -622,6 +631,7 @@
       "backupUpload": "Upload backup",
       "exportCreate": "Make data export",
       "fccImport": "Update FCC license data",
+      "fccLicenseCheck": "Check members' FCC licenses",
       "paypalPayouts": "Read PayPal payouts",
       "renewals": "Send renewal reminders and lapse members",
       "rosterPdf": "Make a roster PDF"
