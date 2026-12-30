@@ -1,5 +1,5 @@
 "use client";
-import { useTranslations } from "next-intl";
+import { useMessages, useTranslations } from "next-intl";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Alert, Button, TextField } from "@/ui";
 import { askConsent, checkAge } from "./actions";
@@ -22,6 +22,8 @@ const AGE = "age";
  */
 export function YouthGate({ types, token: firstToken, clubName }: { types: JoinType[]; token: string; clubName: string }) {
   const t = useTranslations("youthJoin");
+  // Per-field and per-failure text is read by key from the message file, which a literal t() call can't do.
+  const text = useMessages().youthJoin;
   const [step, setStep] = useState<"age" | "guardian" | "join" | "sent">("age");
   const [values, setValues] = useState<Record<Field, string>>({ dateOfBirth: "", guardianName: "", guardianEmail: "" });
   const [errors, setErrors] = useState<Problem[]>([]);
@@ -50,8 +52,9 @@ export function YouthGate({ types, token: firstToken, clubName }: { types: JoinT
 
   if (step === "join") return <JoinForm types={types} token={firstToken} clubName={clubName} dateOfBirth={values.dateOfBirth.trim()} />;
 
-  const message = (problem: Problem) => t(`errors.${problem.field}.${problem.code}` as Parameters<typeof t>[0]);
-  const known = (problem: Problem) => t.has(`errors.${problem.field}.${problem.code}` as Parameters<typeof t>[0]);
+  const codes = (field: Field): Record<string, string> => text.errors[field];
+  const message = (problem: Problem) => codes(problem.field)[problem.code] ?? "";
+  const known = (problem: Problem) => Object.hasOwn(codes(problem.field), problem.code);
   const invalid = (field: Field) => {
     const error = errors.find((e) => e.field === field);
     return error ? { isInvalid: true, errorMessage: message(error) } : {};
@@ -108,7 +111,7 @@ export function YouthGate({ types, token: firstToken, clubName }: { types: JoinT
     );
   }
 
-  const label = (field: Field) => t(field);
+  const label = (field: Field) => text[field];
   return (
     <form className={styles.form} onSubmit={submit} noValidate aria-busy={busy}>
       <div>
@@ -121,7 +124,7 @@ export function YouthGate({ types, token: firstToken, clubName }: { types: JoinT
       {(errors.length > 0 || failure) && (
         <div ref={summary} tabIndex={-1} className={styles.summary}>
           {failure ? (
-            <Alert tone="danger" title={t(`failed.${failure}`)} />
+            <Alert tone="danger" title={text.failed[failure]} />
           ) : (
             <Alert
               tone="danger"
