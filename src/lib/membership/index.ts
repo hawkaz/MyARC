@@ -206,3 +206,5 @@ export {
   type SelfServiceChanges,
   type SelfServicePerson,
 } from "./changes.ts";
+// Membership cards (P1-16, docs/specs/membership-cards.md).
+export { cardHeading, cardLines, mayGetCard, membershipCard, type MembershipCard } from "./card.ts";
