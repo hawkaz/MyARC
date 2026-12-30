@@ -2382,6 +2382,16 @@
     "refusedNext": "To renew, sign in or contact the club.",
     "signIn": "Sign in"
   },
+  "membershipCard": {
+    "heading": "{clubName} · {callSign}",
+    "callSign": "Call sign",
+    "type": "Membership",
+    "expires": "Expires",
+    "none": "None",
+    "noExpiry": "No expiry date",
+    "grace": "{date}, in grace period",
+    "line": "{label}: {value}"
+  },
   "rosterPdf": {
     "title": "Roster PDF",
     "intro": "Your roster PDF has the members you chose with the filter, and only what you see on the roster.",
