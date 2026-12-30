@@ -14,7 +14,7 @@ import { viewer } from "../../viewer";
 import { SaveResult } from "../SaveResult";
 import styles from "../admin.module.css";
 import { startExport } from "./actions";
-import { Refresh } from "./Refresh";
+import { Refresh } from "../../../Refresh";
 
 export const dynamic = "force-dynamic";
 
