@@ -18,7 +18,8 @@ export type Roster = { level: RosterLevel; fields: RosterField[]; rows: RosterRo
  * Who to list (docs/specs/roster-export.md): the shown membership type, a current status and a
  * household. Status and household need membership.view; the type needs that or a visible type field.
  */
-export type RosterFilter = { membershipTypeId?: string; status?: "active" | "grace"; householdId?: string };
+export const ROSTER_FILTER_STATUSES = ["active", "grace"] as const;
+export type RosterFilter = { membershipTypeId?: string; status?: (typeof ROSTER_FILTER_STATUSES)[number]; householdId?: string };
 
 const RANK: Record<RosterLevel, number> = { public: 0, members: 1, board: 2 };
 const PREFERENCES = ["hideEmail", "hidePhone", "hideAddress"] as const;
@@ -214,4 +215,55 @@ function rosterFilters(clubId: string, filter: RosterFilter, membershipView: boo
     conditions.map((condition) => sql` and ${condition}`),
     sql``,
   );
+}
+
+export type RosterFilterOptions = {
+  /** The types the roster shows for its members (each member's first current type by name), by name; null when the viewer may not filter by type. */
+  types: { id: string; name: string }[] | null;
+  /** Whether the viewer may filter by status and household. */
+  statusAndHousehold: boolean;
+  /** Households with a current member, named by their primary member; empty without the permission. */
+  households: { id: string; name: string }[];
+};
+
+/**
+ * The filters this viewer may use on the roster, with their choices (docs/specs/roster-export.md). The
+ * filter's chosen type stays a choice even when no member holds it now, so the form shows it.
+ */
+export async function rosterFilterOptions(tx: ClubTransaction, viewerPersonId: string | null, chosenTypeId?: string): Promise<RosterFilterOptions> {
+  const clubId = await currentClub(tx);
+  const membershipView = viewerPersonId !== null && (await can(tx, viewerPersonId, "membership.view"));
+  const { fields } = membershipView ? { fields: ROSTER_FIELDS } : await rosterFields(tx, viewerPersonId);
+  const types = membershipView || fields.includes("membershipType")
+    ? (
+        await tx.execute<{ id: string; name: string }>(sql`
+          select ty.id, ty.name from (
+            select distinct on (t.person_id) mt.id, mt.name
+            from membership_term t
+            join membership_type mt on mt.club_id = t.club_id and mt.id = t.membership_type_id
+            where t.club_id = ${clubId} and t.status in ('active', 'grace')
+            order by t.person_id, mt.name) ty
+            union
+            select id, name from membership_type where club_id = ${clubId} and id::text = ${chosenTypeId ?? ""}
+          order by name, id`)
+      ).rows
+    : null;
+  if (!membershipView) return { types, statusAndHousehold: false, households: [] };
+  const { rows: households } = await tx.execute<{ id: string; name: string }>(sql`
+    with current_members as (${currentMembers(clubId)})
+    select h.id, p.name
+    from household h
+    join household_member pm on pm.club_id = h.club_id and pm.household_id = h.id and pm.removed_at is null and pm.household_rule_id is null
+    join person p on p.club_id = h.club_id and p.id = pm.person_id
+    where h.club_id = ${clubId}
+      and exists (select 1 from household_member hm join current_members c on c.person_id = hm.person_id
+        where hm.club_id = ${clubId} and hm.household_id = h.id and hm.removed_at is null)
+    order by p.name, h.id`);
+  return { types, statusAndHousehold: true, households };
+}
+
+async function rosterFields(tx: ClubTransaction, viewerPersonId: string | null): Promise<{ fields: readonly RosterField[] }> {
+  const level = await rosterViewerLevel(tx, viewerPersonId);
+  const visibility = await getRosterVisibility(tx);
+  return { fields: ROSTER_FIELDS.filter((field) => RANK[level] >= RANK[visibility[field]]) };
 }
