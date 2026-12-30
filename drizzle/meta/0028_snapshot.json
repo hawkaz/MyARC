@@ -1,5 +1,5 @@
 {
-  "id": "56b0d5ba-81bf-4a26-91a7-4d03d6eb51cd",
+  "id": "9abf7a06-f063-47bd-8e9a-f2dd50ad909f",
   "prevId": "0cd68e33-0702-400c-82c8-18ff10a9bbba",
   "version": "7",
   "dialect": "postgresql",
@@ -2255,6 +2255,163 @@
       },
       "isRLSEnabled": false
     },
+    "public.license_flag": {
+      "name": "license_flag",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "club_id": {
+          "name": "club_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "nullif(current_setting('app.club_id', true), '')::uuid"
+        },
+        "person_id": {
+          "name": "person_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "call_sign": {
+          "name": "call_sign",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "kind": {
+          "name": "kind",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "previous_class": {
+          "name": "previous_class",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "new_class": {
+          "name": "new_class",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "flagged_at": {
+          "name": "flagged_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "notified_at": {
+          "name": "notified_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "cleared_at": {
+          "name": "cleared_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "cleared_by": {
+          "name": "cleared_by",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "license_flag_person": {
+          "name": "license_flag_person",
+          "columns": [
+            {
+              "expression": "club_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "person_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "license_flag_club_id_club_id_fk": {
+          "name": "license_flag_club_id_club_id_fk",
+          "tableFrom": "license_flag",
+          "tableTo": "club",
+          "columnsFrom": [
+            "club_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "license_flag_person_fk": {
+          "name": "license_flag_person_fk",
+          "tableFrom": "license_flag",
+          "tableTo": "person",
+          "columnsFrom": [
+            "club_id",
+            "person_id"
+          ],
+          "columnsTo": [
+            "club_id",
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {
+        "club_isolation": {
+          "name": "club_isolation",
+          "as": "PERMISSIVE",
+          "for": "ALL",
+          "to": [
+            "public"
+          ],
+          "using": "\"club_id\" = nullif(current_setting('app.club_id', true), '')::uuid",
+          "withCheck": "\"club_id\" = nullif(current_setting('app.club_id', true), '')::uuid"
+        }
+      },
+      "checkConstraints": {
+        "license_flag_kind": {
+          "name": "license_flag_kind",
+          "value": "\"license_flag\".\"kind\" in ('expired', 'cancelled', 'classChanged')"
+        },
+        "license_flag_classes": {
+          "name": "license_flag_classes",
+          "value": "(\"license_flag\".\"kind\" = 'classChanged' and \"license_flag\".\"previous_class\" is not null and \"license_flag\".\"new_class\" is not null) or (\"license_flag\".\"kind\" <> 'classChanged' and \"license_flag\".\"previous_class\" is null and \"license_flag\".\"new_class\" is null)"
+        },
+        "license_flag_cleared": {
+          "name": "license_flag_cleared",
+          "value": "\"license_flag\".\"cleared_by\" is null or \"license_flag\".\"cleared_at\" is not null"
+        }
+      },
+      "isRLSEnabled": false
+    },
     "public.member_record": {
       "name": "member_record",
       "schema": "",
@@ -2313,6 +2470,12 @@
         "fcc_refreshed_at": {
           "name": "fcc_refreshed_at",
           "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "license_state": {
+          "name": "license_state",
+          "type": "text",
           "primaryKey": false,
           "notNull": false
         },
@@ -2401,6 +2564,10 @@
         "member_record_license_class": {
           "name": "member_record_license_class",
           "value": "\"member_record\".\"license_class\" in ('T', 'G', 'E', 'A', 'N', 'P')"
+        },
+        "member_record_license_state": {
+          "name": "member_record_license_state",
+          "value": "\"member_record\".\"license_state\" in ('active', 'expired', 'cancelled')"
         },
         "member_record_arrl_expiry": {
           "name": "member_record_arrl_expiry",
@@ -3964,12 +4131,6 @@
           "primaryKey": false,
           "notNull": false
         },
-        "youth_consent_id": {
-          "name": "youth_consent_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        },
         "created_at": {
           "name": "created_at",
           "type": "timestamp with time zone",
@@ -4051,21 +4212,6 @@
           ],
           "onDelete": "restrict",
           "onUpdate": "no action"
-        },
-        "application_youth_consent_fk": {
-          "name": "application_youth_consent_fk",
-          "tableFrom": "application",
-          "tableTo": "youth_consent",
-          "columnsFrom": [
-            "club_id",
-            "youth_consent_id"
-          ],
-          "columnsTo": [
-            "club_id",
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -4076,13 +4222,6 @@
           "columns": [
             "club_id",
             "id"
-          ]
-        },
-        "application_youth_consent_unique": {
-          "name": "application_youth_consent_unique",
-          "nullsNotDistinct": false,
-          "columns": [
-            "youth_consent_id"
           ]
         }
       },
@@ -4630,145 +4769,6 @@
           "value": "\"application_household_member\".\"license_lookup\" is null or \"application_household_member\".\"license_lookup\" in ('found', 'not_found')"
         }
       },
-      "isRLSEnabled": false
-    },
-    "public.youth_consent": {
-      "name": "youth_consent",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true,
-          "default": "gen_random_uuid()"
-        },
-        "club_id": {
-          "name": "club_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "nullif(current_setting('app.club_id', true), '')::uuid"
-        },
-        "date_of_birth": {
-          "name": "date_of_birth",
-          "type": "date",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "guardian_name": {
-          "name": "guardian_name",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "guardian_email": {
-          "name": "guardian_email",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "token_hash": {
-          "name": "token_hash",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "expires_at": {
-          "name": "expires_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "consented_at": {
-          "name": "consented_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "used_at": {
-          "name": "used_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        }
-      },
-      "indexes": {
-        "youth_consent_expires_idx": {
-          "name": "youth_consent_expires_idx",
-          "columns": [
-            {
-              "expression": "club_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "expires_at",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "youth_consent_club_id_club_id_fk": {
-          "name": "youth_consent_club_id_club_id_fk",
-          "tableFrom": "youth_consent",
-          "tableTo": "club",
-          "columnsFrom": [
-            "club_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "no action",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {
-        "youth_consent_club_id_id_unique": {
-          "name": "youth_consent_club_id_id_unique",
-          "nullsNotDistinct": false,
-          "columns": [
-            "club_id",
-            "id"
-          ]
-        },
-        "youth_consent_token_hash_unique": {
-          "name": "youth_consent_token_hash_unique",
-          "nullsNotDistinct": false,
-          "columns": [
-            "token_hash"
-          ]
-        }
-      },
-      "policies": {
-        "club_isolation": {
-          "name": "club_isolation",
-          "as": "PERMISSIVE",
-          "for": "ALL",
-          "to": [
-            "public"
-          ],
-          "using": "\"club_id\" = nullif(current_setting('app.club_id', true), '')::uuid",
-          "withCheck": "\"club_id\" = nullif(current_setting('app.club_id', true), '')::uuid"
-        }
-      },
-      "checkConstraints": {},
       "isRLSEnabled": false
     },
     "public.fcc_license": {

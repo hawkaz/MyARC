@@ -338,6 +338,7 @@
     "rosterVisibility": "Roster visibility",
     "rosterPrivacy": "Roster privacy",
     "recordPayment": "Record a payment",
+    "paymentList": "Payment list",
     "dashboardTiles": "Dashboard tiles",
     "youthMembership": "Youth membership"
   },
@@ -1015,6 +1016,13 @@
       "arrl_member": "ARRL member",
       "arrl_expires_on": "ARRL membership expires on",
       "fcc_refreshed_at": "FCC data last refreshed at",
+      "license_state": "License state at last FCC check",
+      "previous_class": "Previous license class",
+      "new_class": "New license class",
+      "flagged_at": "Flagged at",
+      "notified_at": "Emailed at",
+      "cleared_at": "Cleared at",
+      "cleared_by": "Cleared by",
       "answers": "Answers",
       "submitted_at": "Submitted at",
       "decided_at": "Decided at",
@@ -1309,7 +1317,15 @@
       "address": {
         "tooLong": "Enter an address of at most 500 characters."
       }
-    }
+    },
+    "payments": "Payments",
+    "noPayments": "No payments recorded for this member.",
+    "paymentDate": "Date",
+    "paymentAmount": "Amount",
+    "paymentStatus": "Status",
+    "paymentMethod": "Paid with",
+    "paymentsTable": "Payments made",
+    "morePayments": "Showing the newest {count} payments only. The payment list shows them all."
   },
   "applicationFields": {
     "title": "Application questions",
@@ -2105,5 +2121,54 @@
     "refusedText": "The link may have expired, been used already, or been copied only in part from the email.",
     "refusedNext": "To renew, sign in or contact the club.",
     "signIn": "Sign in"
+  },
+  "paymentList": {
+    "title": "Payment list",
+    "intro": "Every payment, refund and payout the club has recorded, newest first. Fees are what each processor actually charged.",
+    "timeZone": "Dates are in the club's time zone, {zone}.",
+    "filters": "Filter payments",
+    "from": "From",
+    "to": "To",
+    "provider": "Paid with",
+    "allProviders": "Any method",
+    "status": "Status",
+    "allStatuses": "Any status",
+    "filter": "Show payments",
+    "clear": "Clear filters",
+    "payments": "Payments",
+    "payouts": "Payouts",
+    "payoutsIntro": "Transfers from a processor to the club's bank account. A negative amount is money the processor took back. The status filter applies to payments only.",
+    "date": "Date",
+    "payer": "Payer",
+    "unknownPayer": "Not known",
+    "method": "Paid with",
+    "gross": "Gross",
+    "fee": "Fee",
+    "net": "Net",
+    "amount": "Amount",
+    "arrived": "Arrived",
+    "statusColumn": "Status",
+    "refunded": "{amount} refunded",
+    "pending": "Refund of {amount} pending",
+    "empty": "No payments match. Change the dates or choose Clear filters.",
+    "emptyNone": "No payments yet. They show here once members pay online or you record a payment.",
+    "emptyPayouts": "No payouts match these filters.",
+    "more": "Showing the newest {count} only. Narrow the dates to see older ones.",
+    "statuses": {
+      "paid": "Paid",
+      "partlyRefunded": "Partly refunded",
+      "refunded": "Refunded"
+    },
+    "providers": {
+      "stripe": "Stripe",
+      "square": "Square",
+      "paypal": "PayPal",
+      "zelle": "Zelle",
+      "cash": "Cash",
+      "check": "Check",
+      "import": "Imported"
+    },
+    "paymentsTable": "Payments found",
+    "emptyPayoutsNone": "No payouts yet. They show here once a processor sends money to the club's bank account."
   }
 }

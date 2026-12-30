@@ -1,4 +1,4 @@
-import { CalendarClock, ClipboardList, FileUp, Inbox, CreditCard, HandCoins, DatabaseBackup, Download, History, House, IdCard, Info, KeyRound, ListChecks, Mail, Palette, Settings, ShieldCheck, ShieldUser, UsersRound, Contact, Eye, EyeOff, LayoutDashboard, Baby } from "lucide-react";
+import { CalendarClock, ClipboardList, FileUp, Inbox, CreditCard, HandCoins, ReceiptText, DatabaseBackup, Download, History, House, IdCard, Info, KeyRound, ListChecks, Mail, Palette, Settings, ShieldCheck, ShieldUser, UsersRound, Contact, Eye, EyeOff, LayoutDashboard, Baby } from "lucide-react";
 import { defineModule, definePermissions, ModuleError, type ModuleDefinition } from "./define.ts";
 
 /**
@@ -56,6 +56,7 @@ export const builtinModules = [
     key: "finance",
     permissions: definePermissions("finance", ["view", "post"]),
     menu: [
+      { href: "/finance/payments", label: "paymentList", icon: ReceiptText, group: "officers", permission: "finance.view" },
       { href: "/admin/payments", label: "payments", icon: CreditCard, group: "officers", permission: "finance.post" },
       { href: "/finance/payments/record", label: "recordPayment", icon: HandCoins, group: "officers", permission: "finance.post" },
     ],
