@@ -39,7 +39,7 @@ for (const colorScheme of ["light", "dark"] as const) {
     test("an administrator sees each transport's fields, the field errors and the test result", async ({ page }, info) => {
       const email = await addMember(clubId, "administrator");
       await signIn(page, email);
-      await page.getByRole("link", { name: messages.nav.email, includeHidden: true }).first().waitFor({ state: "attached" });
+      await page.getByRole("link", { name: messages.nav.email, exact: true, includeHidden: true }).first().waitFor({ state: "attached" });
       await page.goto("/admin/email");
       await expect(page.getByRole("heading", { level: 1, name: e.title })).toBeVisible();
       await expect(page.getByLabel(e.host, { exact: true })).toHaveValue("127.0.0.1");
@@ -98,7 +98,7 @@ for (const colorScheme of ["light", "dark"] as const) {
 
     test("someone without admin.settings gets no menu item and no page", async ({ page }) => {
       await signIn(page, await addMember(clubId, "treasurer"));
-      await expect(page.getByRole("link", { name: messages.nav.email, includeHidden: true })).toHaveCount(0);
+      await expect(page.getByRole("link", { name: messages.nav.email, exact: true, includeHidden: true })).toHaveCount(0);
       const response = await page.goto("/admin/email");
       expect(response?.status()).toBe(404);
     });
