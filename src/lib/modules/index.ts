@@ -10,7 +10,10 @@ export { defineModule, definePermissions, ModuleError, type ModuleDefinition, ty
 export { builtinModules, listModules, moduleByKey, registerModule } from "./registry.ts";
 export { isModuleOn, moduleStates, setModuleEnabled } from "./state.ts";
 
-/** The menu items the person may see: from modules that are on, and only those whose permission they have. */
+/**
+ * The menu items the person may see: from modules that are on, and only those whose permission they have. Items without a
+ * group come first, then each group's, each in module order, so a group's items stay together under one heading.
+ */
 export async function menuFor(tx: ClubTransaction, personId: string): Promise<ModuleMenuItem[]> {
   const items: ModuleMenuItem[] = [];
   for (const { module, on } of await moduleStates(tx)) {
@@ -19,7 +22,8 @@ export async function menuFor(tx: ClubTransaction, personId: string): Promise<Mo
       if (!item.permission || (await can(tx, personId, item.permission as Permission))) items.push(item);
     }
   }
-  return items;
+  const groups = [...new Set(items.map((item) => item.group).filter((group) => group !== undefined))];
+  return [...items.filter((item) => !item.group), ...groups.flatMap((group) => items.filter((item) => item.group === group))];
 }
 
 /** False when the notification type's module is off; the notifications feature checks this before sending. */

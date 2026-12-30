@@ -22,7 +22,8 @@ test.beforeAll(async ({ baseURL }) => {
 
 // Types this spec made are retired, so other specs' type lists stay as they were.
 test.afterAll(async () => {
-  for (const id of types) await retireType(clubId, id);
+  // A type already retired (by a retried worker) needs nothing more.
+  for (const id of types) await retireType(clubId, id).catch(() => undefined);
 });
 
 async function expectAccessible(page: Page) {
