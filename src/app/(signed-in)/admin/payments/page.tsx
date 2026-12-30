@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import { withClub } from "@/db";
 import { formatCalendarDate } from "@/lib/format";
-import { feeGuidance, readPaymentSettings } from "@/lib/payments/settings";
+import { feeGuidance, readNoticePositions, readPaymentSettings } from "@/lib/payments/settings";
 import { can } from "@/lib/permissions";
 import { StatusBadge } from "@/ui";
 import { SignedInShell } from "../../SignedInShell";
@@ -12,6 +12,7 @@ import { viewer } from "../../viewer";
 import styles from "../admin.module.css";
 import own from "./payments.module.css";
 import { InstructionsForm } from "./InstructionsForm";
+import { NoticePositionsForm } from "./NoticePositionsForm";
 import { providerWords } from "./text";
 
 export const dynamic = "force-dynamic";
@@ -27,7 +28,9 @@ export async function generateMetadata(): Promise<Metadata> {
 // Each processor's keys, webhook address and test are on its own page, so every page has one primary action.
 export default async function PaymentSettingsPage() {
   const { clubId, person } = await viewer();
-  const settings = await withClub(clubId, async (tx) => ((await can(tx, person.id, "finance.post")) ? readPaymentSettings(tx, clubId) : null));
+  const settings = await withClub(clubId, async (tx) =>
+    (await can(tx, person.id, "finance.post")) ? { ...(await readPaymentSettings(tx, clubId)), noticePositions: await readNoticePositions(tx, clubId) } : null,
+  );
   if (!settings) notFound();
   const t = await getTranslations("paymentSettings");
   const locale = await getLocale();
@@ -60,6 +63,13 @@ export default async function PaymentSettingsPage() {
           </h2>
           <p className={`ma-muted ${own.intro}`}>{t("manualIntro")}</p>
           <InstructionsForm saved={settings.manualInstructions} />
+        </section>
+        <section className={styles.section} aria-labelledby="notice-title">
+          <h2 id="notice-title" className="ma-title-2">
+            {t("noticeTitle")}
+          </h2>
+          <p className={`ma-muted ${own.intro}`}>{t("noticeIntro")}</p>
+          <NoticePositionsForm positions={settings.noticePositions} />
         </section>
         <section className={styles.section} aria-labelledby="fees-title">
           <h2 id="fees-title" className="ma-title-2">

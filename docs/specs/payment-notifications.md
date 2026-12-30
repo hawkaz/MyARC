@@ -39,13 +39,13 @@ Whoever holds a chosen position (the treasurer by default) receives the emails a
 ### Screens (part 3)
 
 10. On `/admin/payments`, people with `finance.post` choose which positions are told about payments from the club's positions; saving writes `payments.noticePositions` with an audit entry.
-11. `/account/payment-emails` lets a signed-in person choose an email per payment or a daily summary; it says when they hold no chosen position. Both emails link to it.
+11. `/account/payment-emails`, in every signed-in person's menu, lets them choose an email per payment or a daily summary; it says when they hold no chosen position, and warns when their account has no email address. Both emails link to it.
 12. All interface text comes from `messages/en-US.json`; the screens use only `src/ui` components, work by keyboard alone and pass the axe WCAG 2.2 AA checks on phone and desktop in light and dark themes.
 
 ## Screens and states
 
-- **Payment emails (admin payment settings):** a checkbox group of the club's positions, Treasurer ticked by default, with Save. Empty: the club has no positions, with a link to the positions page. Success and error alerts as on the other payment settings forms.
-- **Payment emails (account):** a radio group, Email per payment or Daily summary, with Save. A person who holds no chosen position sees that they get no payment emails now, and can still choose for when they do.
+- **Payment emails (admin payment settings):** a checkbox group of the club's positions, Treasurer ticked by default, with a secondary Save (Save instructions stays the page's one primary action). Success names the positions saved, or says no payment emails are sent when none is chosen. Empty: the club has no positions, with a link to the positions page. Success and error alerts as on the other payment settings forms.
+- **Payment emails (account):** a radio group, Email per payment or Daily summary, with Save, which shows it is saving while the form is sent. A person who holds no chosen position sees that they get no payment emails now, and can still choose for when they do.
 
 ## Settings
 
