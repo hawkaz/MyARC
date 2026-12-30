@@ -8,7 +8,7 @@ export type TermRow = { id: string; type: string; dates: string; status: string;
 export type HouseholdRow = { id: string; name: string; role: string };
 
 /** A member's terms, newest first; the dates sit under the type, so the status keeps its word on a phone. */
-export function TermsTable({ rows }: { rows: TermRow[] }) {
+export function TermsTable({ rows, empty }: { rows: TermRow[]; empty?: string }) {
   const t = useTranslations("members");
   const columns: DataTableColumn<TermRow>[] = [
     {
@@ -28,7 +28,7 @@ export function TermsTable({ rows }: { rows: TermRow[] }) {
       ),
     },
   ];
-  return <DataTable label={t("terms")} columns={columns} rows={rows} empty={t("noTerms")} />;
+  return <DataTable label={t("terms")} columns={columns} rows={rows} empty={empty ?? t("noTerms")} />;
 }
 
 /** The people in the member's current household and how each is covered. */
@@ -44,7 +44,7 @@ export function HouseholdTable({ rows }: { rows: HouseholdRow[] }) {
 export type MemberPaymentRow = Pick<PaymentListRow, "id" | "date" | "method" | "gross" | "status" | "statusLabel" | "refunded" | "pending">;
 
 /** A member's payments on their member record: date, method, amount and whether it was refunded. */
-export function MemberPaymentsTable({ rows }: { rows: MemberPaymentRow[] }) {
+export function MemberPaymentsTable({ rows, empty }: { rows: MemberPaymentRow[]; empty?: string }) {
   const t = useTranslations("members");
   const columns: DataTableColumn<MemberPaymentRow>[] = [
     { id: "date", name: t("paymentDate"), cell: (row) => row.date },
@@ -52,5 +52,5 @@ export function MemberPaymentsTable({ rows }: { rows: MemberPaymentRow[] }) {
     { id: "amount", name: t("paymentAmount"), numeric: true, cell: (row) => row.gross },
     { id: "method", name: t("paymentMethod"), cell: (row) => row.method },
   ];
-  return <DataTable label={t("paymentsTable")} columns={columns} rows={rows} empty={t("noPayments")} />;
+  return <DataTable label={t("paymentsTable")} columns={columns} rows={rows} empty={empty ?? t("noPayments")} />;
 }

@@ -110,3 +110,8 @@
   align-items: center;
   gap: var(--space-2) var(--space-3);
 }
+
+/* Running text on My membership stays within a readable line length. */
+.measure {
+  max-width: var(--measure);
+}
