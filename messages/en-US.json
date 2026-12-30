@@ -243,6 +243,11 @@
     "householdFieldLabel": "Household member {number}, {field}",
     "householdRemoveUnnamed": "Remove household member {number}"
   },
+  "licenseFlags": {
+    "expired": "{callSign} ({name}): expired.\n{memberUrl}",
+    "cancelled": "{callSign} ({name}): cancelled.\n{memberUrl}",
+    "classChanged": "{callSign} ({name}): class changed from {previousClass} to {newClass}.\n{memberUrl}"
+  },
   "email": {
     "test": {
       "subject": "Test email from {clubName}",
@@ -271,6 +276,10 @@
     "applicationApproved": {
       "subject": "Welcome to {clubName}",
       "body": "Hello {name},\n\nYour membership application to {clubName} has been approved. Welcome to the club.\n\nYour application's page:\n{statusUrl}"
+    },
+    "licenseFlags": {
+      "subject": "{count, plural, one {# license} other {# licenses}} to check at {clubName}",
+      "body": "The FCC's latest license data shows {count, plural, one {a change} other {changes}} to check for members of {clubName}:\n\n{list}\n\nEach one stays flagged on the member's page, linked above, until you clear it there."
     },
     "renewalReminder": {
       "subject": "Your {clubName} membership expires on {expiresOn}",
@@ -339,7 +348,8 @@
     "rosterPrivacy": "Roster privacy",
     "recordPayment": "Record a payment",
     "paymentList": "Payment list",
-    "dashboardTiles": "Dashboard tiles"
+    "dashboardTiles": "Dashboard tiles",
+    "youthMembership": "Youth membership"
   },
   "rosterVisibility": {
     "title": "Roster visibility",
@@ -621,6 +631,7 @@
       "backupUpload": "Upload backup",
       "exportCreate": "Make data export",
       "fccImport": "Update FCC license data",
+      "fccLicenseCheck": "Check members' FCC licenses",
       "paypalPayouts": "Read PayPal payouts",
       "renewals": "Send renewal reminders and lapse members",
       "rosterPdf": "Make a roster PDF"
@@ -1397,6 +1408,22 @@
     "failedChange": "The question couldn't be changed.",
     "remove": "Remove",
     "noTypesLink": "Go to membership types"
+  },
+  "youthSettings": {
+    "title": "Youth membership",
+    "intro": "With youth membership on, the join form asks each applicant's date of birth first. For an applicant under 13, it asks only for a parent or guardian's name and email, and emails them a link to give consent. The rest of the application opens only after they give it. Requests without consent are deleted after 7 days.",
+    "law": "This follows the US Children's Online Privacy Protection Rule (COPPA, 16 CFR Part 312) using email consent with a confirmation email. COPPA covers commercial websites, and it may not cover your club. This isn't legal advice: check with your board or a lawyer if you're unsure.",
+    "enabled": "Accept members under 13 with a parent or guardian's consent",
+    "enabledHelp": "When this is off, the join form doesn't ask for a date of birth.",
+    "save": "Save youth membership",
+    "saving": "Saving…",
+    "savedOn": "Youth membership is on",
+    "savedOnNext": "The join form now asks each applicant's date of birth.",
+    "savedOff": "Youth membership is off",
+    "savedOffNext": "The join form no longer asks for a date of birth.",
+    "invalid": "Youth membership wasn't saved",
+    "failed": "Nothing was changed. Try again in a moment.",
+    "forbidden": "Nothing was changed: you no longer have permission to change membership settings."
   },
   "renewalSettings": {
     "title": "Renewals",

@@ -88,6 +88,8 @@ export const settingRegistry = {
   "renewals.graceDays": defineSetting({ schema: z.number().int().min(0).max(365), default: 30, secret: false }),
   /** The club's own text in the lapse notice; empty until the membership manager writes it. */
   "renewals.lapseNotice": defineSetting({ schema: z.string().max(2000), default: "", secret: false }),
+  /** Whether the club accepts members under 13, with a parent or guardian's consent (P1-20, docs/specs/youth-consent.md); off by default. */
+  "membership.youth": defineSetting({ schema: z.boolean(), default: false, secret: false }),
   /** Which transport delivers the club's email (P0-13); `none` until an administrator sets one up. */
   "email.transport": defineSetting({ schema: z.enum(["none", "smtp", "brevo"]), default: "none", secret: false }),
   /** The sender of the club's system email. */
