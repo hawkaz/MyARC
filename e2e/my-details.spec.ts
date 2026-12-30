@@ -20,7 +20,8 @@ test.beforeAll(async ({ baseURL }) => {
 });
 
 test.afterAll(async () => {
-  for (const id of types) await retireType(clubId, id);
+  // A type already retired (by a retried worker) needs nothing more.
+  for (const id of types) await retireType(clubId, id).catch(() => undefined);
 });
 
 async function expectAccessible(page: Page) {
