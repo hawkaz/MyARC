@@ -92,3 +92,8 @@ The Children's Online Privacy Protection Rule, 16 CFR Part 312 ("COPPA"), as ame
 - The age is worked out on the club's date, not the visitor's.
 - The guardian's email may be the address the application is later sent with.
 - Requests used by an application are kept with it as the record of consent, as long as the application is.
+- The date of birth step has no step number: it decides which steps follow. The guardian step is "Step 2 of 2".
+- The date of birth is checked again on the server when the application is sent, so a hand-made request can't skip it; a refusal there (`dateOfBirth`) shows the form's "load this page again" failure, since the gate already checked it.
+- Without email set up, the guardian step's request is deleted again at once and the form says the club can't take applications for members under 13 online.
+- Asking for consent counts towards the form's hourly limit per address, and has the same hidden field and timing checks.
+- The notice says the club doesn't give the information to anyone outside the club. A club that shows its roster's names publicly (docs/specs/roster.md) would show a member under 13 there too; keeping members under 13 off a public roster is left for a later issue, and a club that shares its roster publicly should check that against the rule.
