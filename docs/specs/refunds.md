@@ -33,7 +33,7 @@ The treasurer and anyone else with `finance.view` (the list) or `finance.post` (
 7. `listPayouts` gives payouts newest first with amount and arrival, filtered by the same dates and provider.
 8. `refund_request` is in the full data export, with column headings from `messages/en-US.json`.
 
-### Screens (part 2)
+### Screens (part 2: the list and member record; part 3: the refund screen)
 
 9. `/finance/payments`, for people with `finance.view` (a 404 for anyone else), lists payments with date, payer, provider, gross, fee, net and status, and payouts below, with filters for date range, provider and status that keep their values in the address.
 10. For people with `finance.post`, each payment that has something left to refund links to `/finance/payments/<id>/refund`, which shows the payment, what is left and its refunds, and refunds all or part of it: through the processor for a processor payment, or by hand (method, reference, date) for any other. Saving validates each field and links to it from an error summary; success returns to the list with what was refunded.
@@ -43,7 +43,7 @@ The treasurer and anyone else with `finance.view` (the list) or `finance.post` (
 
 ## Screens and states
 
-- **Payments:** filters, then a table of payments and a table of payouts. Empty: says no payments match and how to clear the filters. Error: an invalid filter value is ignored and the filter shows empty.
+- **Payment list:** filters, then a table of payments and a table of payouts. Empty: says no payments match and how to clear the filters, or that there are none yet. Loading: the filters are a plain form, so the browser shows the page loading; a loading page would stream the answer before a missing permission could make it a 404. Error: an invalid filter value is ignored and the filter shows empty; From and To given the wrong way round are swapped.
 - **Refund a payment:** the payment's details, what is left to refund, its earlier refunds, and the form with one primary action, Refund. Loading: the button shows it is busy. Error: error summary linking to each wrong field, or an alert for a processor that refused. Success: back to the list with an alert. Nothing left: says it is refunded in full and shows no form.
 - **Member record:** a Payments section listing the member's payments with date, amount and status; empty says there are none.
 
@@ -60,7 +60,9 @@ None.
 
 ## Assumptions
 
-- Two pull requests: server side, then the screens. Only the second closes the issue.
+- Three pull requests: server side; the payment list and member record; the refund screen. Only the third closes the issue.
+- The member record's Payments section shows to everyone who can open the member record (`membership.view`), since membership managers need to see a refunded payment there.
+- The payment list's method filter offers Stripe, Square, PayPal, Zelle, cash, check and imported; the menu item is called Payment list, as Payments already names the payment settings.
 - A processor payment is one whose provider has a registered adapter (`stripe`, `square`, `paypal`); every other provider (`zelle`, `cash`, `check`, `import`) is refunded by hand, since there is no processor to ask.
 - The processor's webhook records the refund, as the adapters already do, because only it knows the fee given back, and a `refund` row can't be corrected later. A request the webhook hasn't confirmed shows as pending and counts against what is left, so the same money can't be refunded twice.
 - A processor refund the webhook hasn't confirmed counts as pending for 14 days. The adapters ignore a refund the processor fails or cancels, so its request would otherwise hold the amount forever; after 14 days it stops counting, and the processor itself still refuses a refund over what is left.

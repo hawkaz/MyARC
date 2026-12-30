@@ -31,6 +31,7 @@ export const EXPORT_TABLES: readonly PgTable[] = [
   schema.renewalNotice,
   schema.renewalLink,
   schema.memberRecord,
+  schema.licenseFlag,
   schema.rosterPreference,
   schema.memberImport,
   schema.importMapping,

@@ -1,0 +1,23 @@
+/* One column that never grows past the screen, so a wide table scrolls inside its own region. */
+.page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
+}
+
+/* The status badge with what was refunded or is pending under it. */
+.stack {
+  display: grid;
+  gap: var(--space-1);
+  justify-items: start;
+}
+
+/* Tables use the full width an officer's screen gives them; only running text keeps the reading measure. */
+.section {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.intro {
+  max-width: var(--measure);
+}
