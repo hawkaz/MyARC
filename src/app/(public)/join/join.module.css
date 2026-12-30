@@ -32,3 +32,5 @@
 .legend:focus { outline: none; }
 .legend:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; }
 .total { margin: 0; }
+/* The consent notice: each heading and its paragraphs (docs/specs/youth-consent.md). */
+.notice { display: flex; flex-direction: column; gap: var(--space-2); }
