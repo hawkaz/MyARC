@@ -1,12 +1,12 @@
-import { randomBytes } from "node:crypto";
+import { randomBytes, randomInt } from "node:crypto";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page, type TestInfo } from "@playwright/test";
 import messages from "../messages/en-US.json" with { type: "json" };
 import { eq } from "drizzle-orm";
 import { membershipType, person, withClub } from "../src/db/index.ts";
-import { createMembershipTerm, createMembershipType, setRosterPreference, updateMemberRecord } from "../src/lib/membership/index.ts";
+import { createMembershipTerm, createMembershipType, setMembershipTermStatus, setRosterPreference, updateMemberRecord } from "../src/lib/membership/index.ts";
 import { setSetting } from "../src/lib/settings/index.ts";
-import { addMember, seedClub } from "./support/seed.ts";
+import { addMember, ensurePosition, givePosition, seedClub } from "./support/seed.ts";
 import { signIn } from "./support/sign-in.ts";
 
 // WCAG 2.2 AA is the floor (ADR 0013).
@@ -42,12 +42,13 @@ const sample = (first: string, project: string, batch: string): Sample => {
   };
 };
 
-async function seedMember(details: Sample, typeId: string, hide: boolean) {
+async function seedMember(details: Sample, typeId: string, hide: boolean, grace = false) {
   await withClub(clubId, async (tx) => {
     const { callSign, ...row } = details;
     const [added] = await tx.insert(person).values({ clubId, ...row }).returning({ id: person.id });
     await updateMemberRecord(tx, "system", added!.id, { callSign, licenseClass: "E" });
-    await createMembershipTerm(tx, "system", { personId: added!.id, membershipTypeId: typeId, joinDate: "2026-03-01", status: "active" });
+    const term = await createMembershipTerm(tx, "system", { personId: added!.id, membershipTypeId: typeId, joinDate: "2026-03-01", status: "active" });
+    if (grace) await setMembershipTermStatus(tx, "system", term, "grace");
     if (hide) await setRosterPreference(tx, "system", added!.id, { hideEmail: true, hidePhone: true, hideAddress: true });
   });
 }
@@ -71,7 +72,10 @@ async function rosterHtml(page: Page): Promise<string> {
 
 let rowan: Sample;
 let sky: Sample;
+let gale: Sample;
 let typeName: string;
+let typeId: string;
+let emptyTypeId: string;
 
 test.beforeAll(async ({ baseURL }, info) => {
   clubId = await seedClub(new URL(baseURL!).origin);
@@ -79,7 +83,22 @@ test.beforeAll(async ({ baseURL }, info) => {
   // A worker can run this hook more than once in a run, so each time gets its own names.
   const batch = letters(randomBytes(1).toString("hex")).toUpperCase();
   typeName = `Roster type ${run}${batch} ${info.project.name}`;
-  const typeId = await withClub(clubId, (tx) =>
+  const newType = (name: string) =>
+    withClub(clubId, (tx) =>
+      createMembershipType(tx, "system", {
+        name,
+        priceCents: 2500,
+        termMonths: 12,
+        renewalModel: "calendar_year",
+        proration: "none",
+        votes: true,
+        eligibilityNotes: "",
+        householdAllowed: false,
+      }),
+    );
+  // A type no one has, to show the empty filter.
+  emptyTypeId = await newType(`Roster empty type ${run}${batch} ${info.project.name}`);
+  typeId = await withClub(clubId, (tx) =>
     createMembershipType(tx, "system", {
       name: typeName,
       priceCents: 2500,
@@ -96,6 +115,9 @@ test.beforeAll(async ({ baseURL }, info) => {
   await seedMember(rowan, typeId, false);
   // Sky hides email, phone and address from other members.
   await seedMember(sky, typeId, true);
+  // Gale's membership is in its grace period, for the status filter.
+  gale = sample("Gale", info.project.name, batch);
+  await seedMember(gale, typeId, false, true);
 });
 
 const everyValue = () => [rowan.email, sky.email, rowan.phone, sky.phone, rowan.address.split("\n")[0]!, sky.address.split("\n")[0]!, typeName];
@@ -161,6 +183,93 @@ test("the board sees every field, including what members hide, with links to mem
   await expect(page.getByRole("heading", { level: 1, name: new RegExp(sky.name) })).toBeVisible();
 });
 
+/** The CSV a download link points to, fetched with the page's session, as header and rows. */
+async function downloadCsv(page: Page): Promise<string> {
+  const link = page.getByRole("link", { name: r.downloadCsv });
+  const href = await link.getAttribute("href");
+  const response = await page.request.get(href!);
+  expect(response.status()).toBe(200);
+  expect(response.headers()["content-disposition"]).toMatch(/^attachment; filename="roster-\d{4}-\d{2}-\d{2}\.csv"$/);
+  return response.text();
+}
+
+test("a member filters by membership type and downloads the CSV of what they see", async ({ page }, info) => {
+  await signIn(page, await addMember(clubId, "member", `Export Roster ${run}`));
+  await rosterHtml(page);
+  // A member may filter by type (they see it), not by status or household.
+  await expect(page.getByRole("button", { name: new RegExp(r.filterStatus) })).toHaveCount(0);
+  await page.getByRole("button", { name: new RegExp(r.filterType) }).click();
+  await page.getByRole("option", { name: typeName }).click();
+  await page.getByRole("button", { name: r.filterShow }).click();
+  await expect(page).toHaveURL(new RegExp(`type=${typeId}`));
+  await expect(page.getByRole("button", { name: new RegExp(typeName) })).toBeVisible();
+  const csv = await downloadCsv(page);
+  const [header, ...rows] = csv.replace("\uFEFF", "").trimEnd().split("\r\n");
+  expect(header).toBe(["name", "callSign", "licenseClass", "membershipType", "email"].map((field) => r.fields[field as keyof typeof r.fields]).join(","));
+  // Only the chosen type: every row's membership type column holds it.
+  expect(rows.length).toBeGreaterThanOrEqual(3);
+  for (const row of rows) expect(row).toContain(`,${typeName},`);
+  for (const shown of [rowan.name, rowan.email, sky.name, typeName]) expect(csv).toContain(shown);
+  for (const hidden of [sky.email, rowan.phone, sky.phone, rowan.address.split("\n")[0]!]) expect(csv, hidden).not.toContain(hidden);
+  // A filter a member may not use answers not found, on the page and for the download. The page
+  // streams after its loading state, so its status is already sent: check the not-found page instead.
+  const refused = await page.goto("/roster?status=active");
+  await expect(page.getByRole("heading", { name: "404" })).toBeVisible();
+  expect(await refused!.text()).not.toContain(rowan.email);
+  expect((await page.request.get("/roster/csv?status=active")).status()).toBe(404);
+  await page.goto(`/roster?type=${emptyTypeId}`);
+  await expect(page.getByText(r.filteredEmpty)).toBeVisible();
+  await expect(page.getByRole("link", { name: r.downloadCsv })).toHaveCount(0);
+  await expectAccessible(page);
+  await shot(page, "roster-filtered-empty", info.project.name, "light");
+  // Back to everyone: choosing All sends no type.
+  await page.getByRole("button", { name: new RegExp(r.filterType) }).click();
+  await page.getByRole("option", { name: r.filterAll }).click();
+  await page.getByRole("button", { name: r.filterShow }).click();
+  await expect(page.getByText(rowan.name).filter({ visible: true })).toBeVisible();
+  expect(new URL(page.url()).searchParams.get("type") ?? "").toBe("");
+  await page.goto(`/roster?type=${emptyTypeId}`);
+  await page.getByRole("link", { name: r.showAll }).click();
+  await expect(page).toHaveURL(/\/roster$/);
+});
+
+test("the board filters by status and downloads every field, hidden ones included", async ({ page }) => {
+  await signIn(page, await addMember(clubId, "membershipManager", `Board Export ${run}`));
+  await page.goto(`/roster?type=${typeId}`);
+  await page.getByRole("button", { name: new RegExp(r.filterStatus) }).click();
+  await page.getByRole("option", { name: messages.members.statuses.active }).click();
+  await page.getByRole("button", { name: r.filterShow }).click();
+  await expect(page).toHaveURL(/status=active/);
+  const active = await downloadCsv(page);
+  for (const shown of [rowan.name, sky.email, sky.phone, rowan.phone]) expect(active).toContain(shown);
+  expect(active).not.toContain(gale.name);
+  // The address keeps its line break inside a quoted cell.
+  expect(active).toContain(`"${sky.address}"`);
+  await page.goto(`/roster?type=${typeId}&status=grace`);
+  const grace = await downloadCsv(page);
+  expect(grace).toContain(gale.name);
+  for (const left of [rowan.name, sky.name]) expect(grace).not.toContain(left);
+});
+
+test("someone who needs strong sign-in without it can't download", async ({ page }) => {
+  const email = await addMember(clubId, "member", `Weak Export ${run}`);
+  await signIn(page, email, { strong: false });
+  // A Treasurer position needs strong sign-in; each run spells it its own way, as in strong-auth.spec.ts.
+  const name = [..."treasurer"].map((char, i) => (i === 0 || randomInt(2) ? char.toUpperCase() : char)).join("");
+  await givePosition(clubId, await ensurePosition(clubId, name), email);
+  expect((await page.request.get("/roster/csv")).status()).toBe(404);
+});
+
+test("without directory.view, or signed out, there is no download and its address answers not found", async ({ page }) => {
+  expect((await page.request.get("/roster/csv")).status()).toBe(404);
+  await rosterHtml(page);
+  await expect(page.getByRole("link", { name: r.downloadCsv })).toHaveCount(0);
+  await signIn(page, await addMember(clubId, undefined, `Guest Export ${run}`));
+  await rosterHtml(page);
+  await expect(page.getByRole("link", { name: r.downloadCsv })).toHaveCount(0);
+  expect((await page.request.get("/roster/csv")).status()).toBe(404);
+});
+
 for (const colorScheme of ["light", "dark"] as const) {
   test.describe(`roster privacy, ${colorScheme} theme`, () => {
     test.use({ colorScheme });
@@ -207,13 +316,22 @@ for (const colorScheme of ["light", "dark"] as const) {
     test.use({ colorScheme });
 
     test("the public and the member roster pass axe", async ({ page }, info) => {
+      // The loading state has the same heading, so wait for the page's own text before checking it.
       await rosterHtml(page);
+      await expect(page.getByText(r.publicIntro)).toBeVisible();
       await expectAccessible(page);
       await shot(page, "roster-public", info.project.name, colorScheme);
       await signIn(page, await addMember(clubId, "member", `Shot Roster ${run}`));
       await rosterHtml(page);
+      await expect(page.getByRole("link", { name: r.downloadCsv })).toBeVisible();
       await expectAccessible(page);
       await shot(page, "roster-member", info.project.name, colorScheme);
+      // The board's filters: membership type, status and household.
+      await signIn(page, await addMember(clubId, "membershipManager", `Shot Board ${run}`));
+      await page.goto(`/roster?type=${typeId}`);
+      await expect(page.getByRole("button", { name: new RegExp(r.filterHousehold) })).toBeVisible();
+      await expectAccessible(page);
+      await shot(page, "roster-board", info.project.name, colorScheme);
     });
   });
 }
