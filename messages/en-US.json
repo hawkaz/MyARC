@@ -348,7 +348,8 @@
     "rosterPrivacy": "Roster privacy",
     "recordPayment": "Record a payment",
     "paymentList": "Payment list",
-    "dashboardTiles": "Dashboard tiles"
+    "dashboardTiles": "Dashboard tiles",
+    "youthMembership": "Youth membership"
   },
   "rosterVisibility": {
     "title": "Roster visibility",
@@ -1405,6 +1406,22 @@
     "failedChange": "The question couldn't be changed.",
     "remove": "Remove",
     "noTypesLink": "Go to membership types"
+  },
+  "youthSettings": {
+    "title": "Youth membership",
+    "intro": "With youth membership on, the join form asks each applicant's date of birth first. For an applicant under 13, it asks only for a parent or guardian's name and email, and emails them a link to give consent. The rest of the application opens only after they give it. Requests without consent are deleted after 7 days.",
+    "law": "This follows the US Children's Online Privacy Protection Rule (COPPA, 16 CFR Part 312) using email consent with a confirmation email. COPPA covers commercial websites, and it may not cover your club. This isn't legal advice: check with your board or a lawyer if you're unsure.",
+    "enabled": "Accept members under 13 with a parent or guardian's consent",
+    "enabledHelp": "When this is off, the join form doesn't ask for a date of birth.",
+    "save": "Save youth membership",
+    "saving": "Saving…",
+    "savedOn": "Youth membership is on",
+    "savedOnNext": "The join form now asks each applicant's date of birth.",
+    "savedOff": "Youth membership is off",
+    "savedOffNext": "The join form no longer asks for a date of birth.",
+    "invalid": "Youth membership wasn't saved",
+    "failed": "Nothing was changed. Try again in a moment.",
+    "forbidden": "Nothing was changed: you no longer have permission to change membership settings."
   },
   "renewalSettings": {
     "title": "Renewals",
