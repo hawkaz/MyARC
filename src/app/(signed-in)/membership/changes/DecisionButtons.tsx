@@ -27,7 +27,7 @@ export function DecisionButtons({ changeId, what }: { changeId: string; what: st
       <Button variant="primary" isUnavailable={busy} onPress={() => submit(APPROVE)} aria-label={t("approveLabel", { what })}>
         {t("approve")}
       </Button>
-      <Button variant="danger" isUnavailable={busy} onPress={() => setConfirming(true)} aria-label={t("rejectLabel", { what })}>
+      <Button isUnavailable={busy} onPress={() => setConfirming(true)} aria-label={t("rejectLabel", { what })}>
         {t("reject")}
       </Button>
       <ConfirmDialog

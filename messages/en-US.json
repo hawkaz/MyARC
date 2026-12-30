@@ -393,6 +393,9 @@
     "listLabel": "Changes waiting",
     "none": "No changes are waiting. Members’ changes to the details below appear here.",
     "what": "{field} change for {name}",
+    "whatTitle": "{field} change for {name}",
+    "theChange": "the change",
+    "member": "Member",
     "before": "Saved now",
     "after": "Asked for",
     "askedBy": "Asked",
@@ -406,11 +409,27 @@
     "rejectBody": "The saved detail stays as it is. The member can ask again.",
     "rejecting": "Rejecting…",
     "cancel": "Keep it waiting",
-    "approved": "Change approved and saved on the member’s record",
-    "rejected": "Change rejected. The saved detail stays as it is.",
-    "notApproved": "The change couldn’t be approved",
-    "notApprovedBecause": "{reason} The change is still waiting: reject it, or ask the member.",
-    "notDecided": "The change couldn’t be decided",
+    "approved": "Approved: {what}. It is saved on the member’s record.",
+    "rejected": "Rejected: {what}. The saved detail stays as it is.",
+    "notApproved": "Couldn’t approve {what}",
+    "notApprovedBecause": "{reason} The change is still waiting: reject it, or contact the member.",
+    "errors": {
+      "callSign": {
+        "taken": "Another person in the club now has this call sign, so it can’t be saved.",
+        "invalid": "The call sign asked for isn’t a valid call sign."
+      },
+      "name": {
+        "required": "The name asked for is empty.",
+        "tooLong": "The name asked for is longer than 200 characters."
+      },
+      "phone": {
+        "tooLong": "The phone number asked for is longer than 40 characters."
+      },
+      "address": {
+        "tooLong": "The address asked for is longer than 500 characters."
+      }
+    },
+    "notDecided": "Couldn’t decide {what}",
     "failed": "Nothing was changed. It may have been decided already, or you may no longer manage memberships; reload the page to check.",
     "hiddenValue": "Hidden: only officers who see every roster field see phone numbers and addresses",
     "errorTitle": "The detail changes couldn’t be shown",

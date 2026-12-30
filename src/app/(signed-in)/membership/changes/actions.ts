@@ -26,7 +26,8 @@ export async function decideChange(form: FormData): Promise<void> {
     result = error instanceof MembershipError && error.field !== "changeId" ? `error=${error.field}.${error.code}` : "error=failed";
   }
   revalidatePath(path);
-  redirect(`${path}?${result}&at=${Date.now()}`);
+  // The change's ID comes back so the result can name the person and the detail.
+  redirect(`${path}?${result}&${new URLSearchParams({ change: changeId })}&at=${Date.now()}`);
 }
 
 /** Saves which details wait for the membership manager; audited as setting.update. */

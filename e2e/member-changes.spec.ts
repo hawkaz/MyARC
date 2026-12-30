@@ -31,7 +31,7 @@ async function expectAccessible(page: Page) {
 }
 
 const nameOf = async (id: string) => (await withClub(clubId, (tx) => tx.select({ name: person.name }).from(person).where(eq(person.id, id))))[0]!.name;
-const card = (page: Page, name: string) => page.locator("li").filter({ has: page.getByRole("heading", { name: new RegExp(name) }) });
+const card = (page: Page, name: string) => page.locator("li").filter({ has: page.getByRole("heading", { name: new RegExp(`for ${name}$`) }) });
 
 for (const colorScheme of ["light", "dark"] as const) {
   test.describe(`member changes, ${colorScheme} theme`, () => {
@@ -55,7 +55,7 @@ for (const colorScheme of ["light", "dark"] as const) {
       await page.screenshot({ path: `screenshots/member-changes-${info.project.name}-${colorScheme}.png`, fullPage: true });
 
       await card(page, `Ann Change ${label}`).getByRole("button", { name: m.approve, exact: false }).first().click();
-      await expect(page.locator(".ma-alert").filter({ hasText: m.approved })).toBeVisible();
+      await expect(page.locator(".ma-alert").filter({ hasText: `Approved: name change for Annie Change ${label}` })).toBeVisible();
       expect(await nameOf(approve)).toBe(`Annie Change ${label}`);
 
       await card(page, `Rob Change ${label}`).getByRole("button", { name: new RegExp(`^${m.reject}`) }).click();
@@ -63,7 +63,7 @@ for (const colorScheme of ["light", "dark"] as const) {
       await expect(dialog).toContainText(`Rob Change ${label}`);
       await expectAccessible(page);
       await dialog.getByRole("button", { name: m.reject }).click();
-      await expect(page.locator(".ma-alert").filter({ hasText: m.rejected })).toBeVisible();
+      await expect(page.locator(".ma-alert").filter({ hasText: `Rejected: name change for Rob Change ${label}` })).toBeVisible();
       expect(await nameOf(reject)).toBe(`Rob Change ${label}`);
       await expect(card(page, `Rob Change ${label}`)).toHaveCount(0);
 
@@ -123,8 +123,8 @@ test("an approval the value no longer passes says why, keeps the change waiting,
   await signIn(page, await addMember(clubId, "membershipManager", `Call Manager ${info.project.name}`));
   await page.goto(path);
   await card(page, `Call Change ${info.project.name}`).getByRole("button", { name: new RegExp(`^${m.approve}`) }).click();
-  const alert = page.locator(".ma-alert").filter({ hasText: m.notApproved });
-  await expect(alert).toContainText(messages.myMembership.errors.callSign.taken);
+  const alert = page.locator(".ma-alert").filter({ hasText: `Couldn’t approve call sign change for Call Change ${info.project.name}` });
+  await expect(alert).toContainText(m.errors.callSign.taken);
   const buttons = card(page, `Call Change ${info.project.name}`);
   await expect(buttons.getByRole("button", { name: new RegExp(`^${m.reject}`) })).toBeEnabled();
   await expect(buttons.getByRole("button", { name: new RegExp(`^${m.reject}`) })).not.toHaveAttribute("aria-disabled", "true");

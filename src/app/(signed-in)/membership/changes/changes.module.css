@@ -21,7 +21,7 @@
   gap: var(--space-3);
 }
 
-.card h3,
+.card h2,
 .section h2,
 .section p {
   margin: 0;
@@ -54,6 +54,11 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-3);
+}
+
+.measure {
+  max-width: var(--measure);
+  margin: 0;
 }
 
 .section {

@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
-import { withClub } from "@/db";
+import { and, eq } from "drizzle-orm";
+import { memberChange, person as personTable, withClub } from "@/db";
 import { formatDate } from "@/lib/format";
 import { getReviewedFields, listMemberChanges } from "@/lib/membership";
 import { can } from "@/lib/permissions";
@@ -27,8 +28,9 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 // The membership manager's queue of detail changes members asked for, and which details wait for it (P1-13, docs/specs/my-membership.md).
-export default async function MemberChangesPage({ searchParams }: { searchParams: Promise<{ decided?: string; error?: string; settings?: string; at?: string }> }) {
+export default async function MemberChangesPage({ searchParams }: { searchParams: Promise<{ decided?: string; error?: string; settings?: string; at?: string; change?: string }> }) {
   const { clubId, person } = await viewer();
+  const { decided, error, settings, at, change: decidedId } = await searchParams;
   const found = await withClub(clubId, async (tx) => {
     if (!(await can(tx, person.id, "membership.manage"))) return null;
     const [changes, reviewed, seesMembers, seesContact] = await Promise.all([
@@ -42,15 +44,31 @@ export default async function MemberChangesPage({ searchParams }: { searchParams
     const shown = changes.map((change) =>
       seesContact || (change.field !== "phone" && change.field !== "address") ? change : { ...change, oldValue: null, newValue: null, hidden: true as const },
     );
-    return { changes: shown, reviewed, seesMembers };
+    // The change a result is about, to name it.
+    const [decidedChange] = decidedId && /^[0-9a-f-]{36}$/i.test(decidedId)
+      ? await tx
+          .select({ name: personTable.name, field: memberChange.field })
+          .from(memberChange)
+          .innerJoin(personTable, and(eq(personTable.clubId, memberChange.clubId), eq(personTable.id, memberChange.personId)))
+          .where(and(eq(memberChange.clubId, clubId), eq(memberChange.id, decidedId)))
+      : [];
+    return { changes: shown, reviewed, seesMembers, decidedChange };
   });
   if (!found) notFound();
-  const { changes, reviewed, seesMembers } = found;
-  const { decided, error, settings, at } = await searchParams;
+  const { changes, reviewed, seesMembers, decidedChange } = found;
   const t = await getTranslations("memberChanges");
   const words = await changeWords();
   const timeZone = await getSetting(clubId, "club.timeZone");
-  const fieldError = error && Object.hasOwn(words.errors, error) ? words.errors[error] : undefined;
+  const reasons: Record<string, string> = {
+    "callSign.taken": t("errors.callSign.taken"),
+    "callSign.invalid": t("errors.callSign.invalid"),
+    "name.required": t("errors.name.required"),
+    "name.tooLong": t("errors.name.tooLong"),
+    "phone.tooLong": t("errors.phone.tooLong"),
+    "address.tooLong": t("errors.address.tooLong"),
+  };
+  const fieldError = error && Object.hasOwn(reasons, error) ? reasons[error] : undefined;
+  const decidedWhat = decidedChange ? t("what", { name: decidedChange.name, field: words.field[decidedChange.field as keyof typeof words.field].toLowerCase() }) : t("theChange");
 
   return (
     <SignedInShell current={path}>
@@ -60,35 +78,35 @@ export default async function MemberChangesPage({ searchParams }: { searchParams
       <div className={styles.page}>
         {decided && (
           <SaveResult>
-            <Alert tone="success" title={decided === "approved" ? t("approved") : t("rejected")} />
+            <Alert tone="success" title={decided === "approved" ? t("approved", { what: decidedWhat }) : t("rejected", { what: decidedWhat })} />
           </SaveResult>
         )}
         {error && (
           <SaveResult>
-            <Alert tone="danger" title={fieldError ? t("notApproved") : t("notDecided")}>
+            <Alert tone="danger" title={fieldError ? t("notApproved", { what: decidedWhat }) : t("notDecided", { what: decidedWhat })}>
               {fieldError ? t("notApprovedBecause", { reason: fieldError }) : t("failed")}
             </Alert>
           </SaveResult>
         )}
-        <p className={styles.section}>{t("intro")}</p>
+        <p className={styles.measure}>{t("intro")}</p>
         {changes.length ? (
           <ul className={styles.list} aria-label={t("listLabel")}>
             {changes.map((change) => {
               const what = t("what", { name: change.personName, field: words.field[change.field].toLowerCase() });
               return (
                 <li key={change.id} className={`ma-card ${styles.card}`}>
-                  <h2 className="ma-title-3">
-                    {seesMembers ? (
-                      <Link className="ma-link" href={`/membership/members/${change.personId}`}>
-                        {change.personName}
-                      </Link>
-                    ) : (
-                      change.personName
-                    )}
-                    {" · "}
-                    {words.field[change.field]}
-                  </h2>
+                  <h2 className="ma-title-3">{t("whatTitle", { name: change.personName, field: words.field[change.field] })}</h2>
                   <dl className={styles.values}>
+                    <dt>{t("member")}</dt>
+                    <dd>
+                      {seesMembers ? (
+                        <Link className="ma-link" href={`/membership/members/${change.personId}`}>
+                          {change.personName}
+                        </Link>
+                      ) : (
+                        change.personName
+                      )}
+                    </dd>
                     <dt>{t("before")}</dt>
                     <dd>{"hidden" in change ? t("hiddenValue") : (change.oldValue ?? t("empty"))}</dd>
                     <dt>{t("after")}</dt>
