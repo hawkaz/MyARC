@@ -11,7 +11,7 @@ import { zip } from "../../lib/export/zip.ts";
 import { scheduleJob } from "../../lib/jobs/index.ts";
 import { setSetting } from "../../lib/settings/index.ts";
 import { createFccImportHandler, scheduleFccImport } from "./fcc-import.ts";
-import { holdFccTable } from "../../lib/fcc/test-lock.ts";
+import { holdFccTable } from "../../db/test-fcc-lock.ts";
 
 vi.mock("../../lib/jobs/index.ts", async (original) => ({ ...(await original<object>()), scheduleJob: vi.fn(async () => {}) }));
 
@@ -20,7 +20,7 @@ const body = zip(["HD.dat", "EN.dat", "AM.dat"].map((name) => ({ name, data: rea
 const root = mkdtempSync(join(tmpdir(), "myarc-fcc-job-"));
 let server: Server;
 let clubId: string;
-// Other test files load fcc_license too; see src/lib/fcc/test-lock.ts.
+// Other test files load fcc_license too; see src/db/test-fcc-lock.ts.
 let releaseFcc: () => Promise<void> = async () => {};
 // Another file may hold the table for a while.
 beforeAll(async () => {

@@ -18,7 +18,7 @@ import {
   getApplication,
   listApplicationHouseholdMembers,
 } from ".";
-import { holdFccTable } from "../fcc/test-lock.ts";
+import { holdFccTable } from "../../db/test-fcc-lock.ts";
 
 // The queue is replaced: each test sees the emails it would have sent. Sample data only.
 const email = vi.hoisted(() => ({ sent: [] as { to: string | string[]; template: string; values?: Record<string, string> }[], configured: true }));
@@ -45,7 +45,7 @@ let paidType = "";
 let fieldId = "";
 const sample = { name: "Pat Sample", email: "pat@example.org" };
 
-// Other test files load fcc_license too; see src/lib/fcc/test-lock.ts.
+// Other test files load fcc_license too; see src/db/test-fcc-lock.ts.
 let releaseFcc: () => Promise<void> = async () => {};
 // Another file may hold the table for a while.
 beforeAll(async () => {

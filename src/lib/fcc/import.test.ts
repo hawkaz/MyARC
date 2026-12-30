@@ -11,7 +11,7 @@ import { club, fccLicense, withClub } from "@/db";
 import { zip } from "../export/zip.ts";
 import { importLicenses } from "./import.ts";
 import { ZipError } from "./zip.ts";
-import { holdFccTable } from "./test-lock.ts";
+import { holdFccTable } from "../../db/test-fcc-lock.ts";
 
 const fixtures = new URL("./fixtures/", import.meta.url);
 const files = ["HD.dat", "EN.dat", "AM.dat"].map((name) => ({ name, data: readFileSync(new URL(name, fixtures)) }));
@@ -36,7 +36,7 @@ function badCrcZip(): string {
 }
 
 let clubId: string;
-// Other test files load fcc_license too; see src/lib/fcc/test-lock.ts.
+// Other test files load fcc_license too; see src/db/test-fcc-lock.ts.
 let releaseFcc: () => Promise<void> = async () => {};
 // Another file may hold the table for a while.
 beforeAll(async () => {
