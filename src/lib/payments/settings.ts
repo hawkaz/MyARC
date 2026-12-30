@@ -130,3 +130,28 @@ export async function saveManualInstructions(tx: ClubTransaction, clubId: string
   if (value === (await readSetting(tx, clubId, "payments.manualInstructions"))) return;
   await writeSetting(tx, clubId, "payments.manualInstructions", value, personId);
 }
+
+/** One of the club's positions, and whether it is told about payments (docs/specs/payment-notifications.md). */
+export type NoticePosition = { id: string; name: string; chosen: boolean };
+
+/** The club's positions by name, each marked when payments.noticePositions names it (trimmed, in any case). The caller checks finance.post first. */
+export async function readNoticePositions(tx: ClubTransaction, clubId: string): Promise<NoticePosition[]> {
+  const chosen = new Set((await readSetting(tx, clubId, "payments.noticePositions")).map((name) => name.trim().toLowerCase()));
+  const { rows } = await tx.execute<{ id: string; name: string }>(sql`select id, name from position where club_id = ${clubId} order by name, id`);
+  return rows.map((row) => ({ ...row, chosen: chosen.has(row.name.trim().toLowerCase()) }));
+}
+
+/**
+ * Saves which positions are told about payments, given the IDs of the club's positions to tell; an ID
+ * that isn't one of them is refused. Audited with the person as actor; an unchanged save writes nothing.
+ * Returns the names saved.
+ */
+export async function saveNoticePositions(tx: ClubTransaction, clubId: string, personId: string, positionIds: string[]): Promise<string[]> {
+  if (!(await can(tx, personId, "finance.post"))) throw new PaymentSettingsError("forbidden");
+  const positions = await readNoticePositions(tx, clubId);
+  const wanted = new Set(positionIds);
+  if ([...wanted].some((id) => !positions.some((p) => p.id === id))) throw new PaymentSettingsError("invalid", ["noticePositions"]);
+  const names = positions.filter((p) => wanted.has(p.id)).map((p) => p.name);
+  if (!isDeepStrictEqual(names, await readSetting(tx, clubId, "payments.noticePositions"))) await writeSetting(tx, clubId, "payments.noticePositions", names, personId);
+  return names;
+}

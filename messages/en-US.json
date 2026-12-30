@@ -441,7 +441,8 @@
     "recordPayment": "Record a payment",
     "paymentList": "Payment list",
     "dashboardTiles": "Dashboard tiles",
-    "youthMembership": "Youth membership"
+    "youthMembership": "Youth membership",
+    "paymentEmails": "Payment emails"
   },
   "rosterVisibility": {
     "title": "Roster visibility",
@@ -1840,7 +1841,18 @@
         "fee": "PayPal offers a lower rate to US charities it has confirmed as 501(c)(3) organizations. Check PayPal's current rates.",
         "feeLink": "PayPal fees"
       }
-    }
+    },
+    "noticeTitle": "Payment emails",
+    "noticeIntro": "Whoever holds these positions is emailed about each payment, or gets a summary each morning if they choose. Emails say who paid, how much, for what and how, never card or bank details. Clear every box to send no payment emails.",
+    "noticeLegend": "Positions told about payments",
+    "noticeNone": "The club has no positions yet.",
+    "noticeAddPositions": "Add positions",
+    "noticeSave": "Save payment email positions",
+    "noticeSaved": "Payment email positions saved.",
+    "noticeSavedNone": "No position is chosen, so no payment emails are sent.",
+    "noticeError": "The positions weren't saved.",
+    "noticeInvalid": "Someone removed one of these positions while you were choosing. Nothing was changed. Choose the positions again and save.",
+    "noticeSavedTo": "Payment emails go to whoever holds: {positions}."
   },
   "approvals": {
     "title": "Approvals",
@@ -2519,5 +2531,24 @@
     "line": "{amount} from {payer} for {purpose, select, application {a membership application} renewal {a membership renewal} other {something else}}, paid by {method, select, stripe {Stripe} square {Square} paypal {PayPal} zelle {Zelle} cash {cash} check {check} other {{method}}} on {paidOn}",
     "unknownPayer": "a payer MyARC doesn't know",
     "totalSeparator": " and "
+  },
+  "paymentEmails": {
+    "title": "Payment emails",
+    "intro": "You are emailed about payments to the club while you hold a position the club chose: {positions}.",
+    "notRecipient": "You get no payment emails now: the club emails whoever holds a position it chose. Your choice is kept for when you do.",
+    "noEmail": "Your account has no email address. Ask an officer to add one to your member record.",
+    "label": "How to hear about payments",
+    "each": "An email for each payment",
+    "eachDetails": "Sent within a few minutes of the payment being recorded.",
+    "daily": "A daily summary",
+    "dailyDetails": "One email each morning listing the previous day's payments. Nothing is sent on a day with none.",
+    "save": "Save payment email choice",
+    "saved": "Your choice is saved.",
+    "savedEach": "You'll get an email for each payment.",
+    "savedDaily": "You'll get a daily summary.",
+    "error": "Nothing was saved",
+    "saving": "Saving…",
+    "noEmailTitle": "No payment emails can reach you",
+    "failed": "Something went wrong on the server. Try again."
   }
 }

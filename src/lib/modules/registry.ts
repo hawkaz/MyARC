@@ -1,4 +1,4 @@
-import { CalendarClock, ClipboardList, FileUp, Inbox, CreditCard, HandCoins, ReceiptText, DatabaseBackup, Download, History, House, IdCard, Info, KeyRound, ListChecks, Mail, Palette, Settings, ShieldCheck, ShieldUser, UsersRound, Contact, Eye, EyeOff, LayoutDashboard, Baby, BadgeCheck, UserPen } from "lucide-react";
+import { BellRing, CalendarClock, ClipboardList, FileUp, Inbox, CreditCard, HandCoins, ReceiptText, DatabaseBackup, Download, History, House, IdCard, Info, KeyRound, ListChecks, Mail, Palette, Settings, ShieldCheck, ShieldUser, UsersRound, Contact, Eye, EyeOff, LayoutDashboard, Baby, BadgeCheck, UserPen } from "lucide-react";
 import { defineModule, definePermissions, ModuleError, type ModuleDefinition } from "./define.ts";
 
 /**
@@ -62,6 +62,8 @@ export const builtinModules = [
       { href: "/finance/payments", label: "paymentList", icon: ReceiptText, group: "officers", permission: "finance.view" },
       { href: "/admin/payments", label: "payments", icon: CreditCard, group: "officers", permission: "finance.post" },
       { href: "/finance/payments/record", label: "recordPayment", icon: HandCoins, group: "officers", permission: "finance.post" },
+      // Every signed-in person chooses how they hear about payments, so the choice is ready when they take a position.
+      { href: "/account/payment-emails", label: "paymentEmails", icon: BellRing },
     ],
   }),
   defineModule({
