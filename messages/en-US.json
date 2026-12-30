@@ -274,7 +274,7 @@
     },
     "renewalReminder": {
       "subject": "Your {clubName} membership expires on {expiresOn}",
-      "body": "Hello {name},\n\nYour {typeName} membership of {clubName} expires on {expiresOn}, {days, plural, one {in # day} other {in # days}}. Renew before then to stay a member in good standing.\n\nTo renew, contact the club or pay at a meeting. If you have already renewed, thank you, and you can ignore this email."
+      "body": "Hello {name},\n\nYour {typeName} membership of {clubName} expires on {expiresOn}, {days, plural, one {in # day} other {in # days}}. Renew before then to stay a member in good standing.\n\nRenew and pay online, no sign-in needed:\n{renewUrl}\n\nOr contact the club or pay at a meeting. If you have already renewed, thank you, and you can ignore this email."
     },
     "renewalLapsed": {
       "subject": "Your {clubName} membership has lapsed",
