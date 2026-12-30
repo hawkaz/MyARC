@@ -1,8 +1,9 @@
 // Member records: license details and ARRL membership (P1-14, docs/specs/member-record.md).
 // Every function runs inside the caller's withClub transaction; queries filter on the club too.
+// Relative imports only: the worker runs the FCC license check (src/lib/fcc/flags.ts) with plain Node.
 import { and, eq, sql } from "drizzle-orm";
-import { LICENSE_CLASSES, memberRecord, person, type ClubTransaction } from "@/db";
-import { recordAudit } from "@/lib/audit";
+import { LICENSE_CLASSES, memberRecord, person, type ClubTransaction } from "../../db/index.ts";
+import { recordAudit } from "../audit/index.ts";
 import { assertPerson, currentClub, fail } from "./households.ts";
 import { currentMembers } from "./members.ts";
 
