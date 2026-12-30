@@ -15,6 +15,8 @@ export interface ImportCounts {
 }
 
 const BATCH = 1000;
+/** Held by an import until it commits; the license check takes it to wait for that. */
+export const FCC_IMPORT_LOCK = "myarc:fcc_import";
 
 // PostgreSQL text can't hold NUL; a line ends with LF or CRLF.
 const clean = (line: string) => line.replace(/\r$/, "").replaceAll("\0", "");
@@ -90,7 +92,7 @@ export async function importLicenses(tx: ClubTransaction, path: string): Promise
   await tx.execute(sql`create temporary table fcc_stage_en (id bigint, entity_type text, name text) on commit drop`);
   await tx.execute(sql`create temporary table fcc_stage_am (id bigint, operator_class text) on commit drop`);
   // One import at a time; the table's write policy lets only the import write it (src/db/schema/fcc.ts).
-  await tx.execute(sql`select pg_advisory_xact_lock(hashtext('myarc:fcc_import'))`);
+  await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${FCC_IMPORT_LOCK}))`);
   await tx.execute(sql`select set_config('app.fcc_import', 'on', true)`);
   const counts: ImportCounts = { lines: { HD: 0, EN: 0, AM: 0 }, skipped: 0, licenses: 0 };
   for (const [i, staging] of STAGING.entries()) await stage(tx, path, found[i]!, staging, counts);
