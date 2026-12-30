@@ -76,6 +76,8 @@ None.
 - My membership shows the same sections as the member page, from the same loader and component, so the two never disagree; the member sees their own contact details whatever the roster rules say.
 - The error page draws no menu, as the dashboard's doesn't: the menu reads the database too, which may be what failed.
 - Payment dates keep the member page's long format ("March 1, 2026"), as on the payment list, so the two pages agree.
+- License flags (P1-15) stay on the member page only: they are notes for the managers until one clears them.
+- The menu lists items without a group before the grouped ones (each group's items together), so the member's My membership item doesn't split the officers group.
 - The module-off case isn't covered end to end: switching the membership module off is club-wide and would disturb other specs; the page checks `isModuleOn` like the roster privacy page.
 - The edit form is a plain server form; after a refused save it starts again from what is stored, as the member edit page does for phone and address, since every detail here is personal.
 - The menu lists items without a group before the grouped ones (each group's items together), so the member's My membership item doesn't split the officers group.

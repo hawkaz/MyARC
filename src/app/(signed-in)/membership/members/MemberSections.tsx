@@ -17,7 +17,20 @@ export type MemberDetails = NonNullable<Awaited<ReturnType<typeof loadMemberDeta
  * The member page's sections (license and ARRL, contact, terms, household, payments), also on a member's own My membership page,
  * which passes self for its empty states and showHidden false when there is no roster to hide anything from.
  */
-export async function MemberSections({ data, timeZone, self = false, showHidden = true }: { data: MemberDetails; timeZone: string; self?: boolean; showHidden?: boolean }) {
+export async function MemberSections({
+  data,
+  timeZone,
+  self = false,
+  showHidden = true,
+  licenseExtra,
+}: {
+  data: MemberDetails;
+  timeZone: string;
+  self?: boolean;
+  showHidden?: boolean;
+  /** Shown at the end of the License and ARRL section: the member page's license flags. */
+  licenseExtra?: ReactNode;
+}) {
   const t = await getTranslations("members");
   const own = await getTranslations("myMembership");
   const ownEmpty = { terms: own("noTerms"), payments: own("noPayments") };
@@ -49,6 +62,7 @@ export async function MemberSections({ data, timeZone, self = false, showHidden 
             </div>
           ))}
         </dl>
+        {licenseExtra}
       </section>
       {contact && (
         <section className={styles.section} aria-labelledby="contact">
