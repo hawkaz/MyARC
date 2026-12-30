@@ -28,8 +28,8 @@ if (!process.env.MYARC_KEY_PATH) {
 }
 
 const clubLogoTest = /sign-in-club-logo\.spec\.ts$/;
-// These change club-wide state (branding, the membership module, roster visibility, dashboard tiles, youth membership), so they run last, one project at a time.
-const brandingTest = /(branding|join-closed|roster-visibility|dashboard-tiles|youth-settings|youth-join|youth-consent)\.spec\.ts$/;
+// These change club-wide state (branding, the membership module, roster visibility, dashboard tiles, youth membership, the reviewed member details), so they run last, one project at a time.
+const brandingTest = /(branding|join-closed|roster-visibility|dashboard-tiles|youth-settings|youth-join|youth-consent|member-changes)\.spec\.ts$/;
 const installTest = /install\.spec\.ts$/;
 
 export default defineConfig({

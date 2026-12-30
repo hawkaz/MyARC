@@ -437,6 +437,7 @@
     "rosterVisibility": "Roster visibility",
     "rosterPrivacy": "Roster privacy",
     "myMembership": "My membership",
+    "memberChanges": "Detail changes",
     "recordPayment": "Record a payment",
     "paymentList": "Payment list",
     "dashboardTiles": "Dashboard tiles",
@@ -485,6 +486,61 @@
     "error": "Nothing was saved",
     "forbidden": "You no longer have permission to change the dashboard tiles.",
     "failed": "Something went wrong on the server. Try again."
+  },
+  "memberChanges": {
+    "title": "Detail changes to check",
+    "intro": "Members asked to change these details. Approve a change to save it on their record, or reject it to keep what is saved.",
+    "listLabel": "Changes waiting",
+    "none": "No changes are waiting. Members’ changes to the details below appear here.",
+    "what": "{field} change for {name}",
+    "whatTitle": "{field} change for {name}",
+    "theChange": "the change",
+    "member": "Member",
+    "before": "Saved now",
+    "after": "Asked for",
+    "askedBy": "Asked",
+    "askedOn": "By {name} on {date}",
+    "empty": "(empty)",
+    "approve": "Approve",
+    "reject": "Reject",
+    "approveLabel": "Approve {what}",
+    "rejectLabel": "Reject {what}",
+    "rejectTitle": "Reject the {what}?",
+    "rejectBody": "The saved detail stays as it is. The member can ask again.",
+    "rejecting": "Rejecting…",
+    "cancel": "Keep it waiting",
+    "approved": "Approved: {what}. It is saved on the member’s record.",
+    "rejected": "Rejected: {what}. The saved detail stays as it is.",
+    "notApproved": "Couldn’t approve {what}",
+    "notApprovedBecause": "{reason} The change is still waiting: reject it, or contact the member.",
+    "errors": {
+      "callSign": {
+        "taken": "Another person in the club now has this call sign, so it can’t be saved.",
+        "invalid": "The call sign asked for isn’t a valid call sign."
+      },
+      "name": {
+        "required": "The name asked for is empty.",
+        "tooLong": "The name asked for is longer than 200 characters."
+      },
+      "phone": {
+        "tooLong": "The phone number asked for is longer than 40 characters."
+      },
+      "address": {
+        "tooLong": "The address asked for is longer than 500 characters."
+      }
+    },
+    "notDecided": "Couldn’t decide {what}",
+    "failed": "Nothing was changed. It may have been decided already, or you may no longer manage memberships; reload the page to check.",
+    "hiddenValue": "Hidden: only officers who see every roster field see phone numbers and addresses",
+    "errorTitle": "The detail changes couldn’t be shown",
+    "errorBody": "Nothing was changed. Show them again, or come back later if it keeps happening.",
+    "tryAgain": "Show detail changes again",
+    "settingsTitle": "Details to check",
+    "settingsLegend": "Changes members make to these details wait for you",
+    "settingsHelp": "Other details are saved as soon as the member saves them. Both kinds are recorded in the audit log.",
+    "settingsSave": "Save details to check",
+    "settingsSaved": "Saved. Members’ changes now follow these choices.",
+    "settingsFailed": "Nothing was saved. Try again in a few minutes."
   },
   "myMembership": {
     "title": "My membership",
