@@ -29,11 +29,6 @@
   margin: 0;
 }
 
-/* A link drawn as a button isn't underlined, like the buttons beside it. */
-.download {
-  text-decoration: none;
-}
-
 /* "Not shown" stays on one line, even in the narrow call sign column. */
 .nowrap {
   white-space: nowrap;

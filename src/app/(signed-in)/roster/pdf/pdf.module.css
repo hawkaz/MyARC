@@ -1,0 +1,11 @@
+/* The roster PDF page (docs/specs/roster-export.md); tokens only. */
+.section {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-4);
+}
+
+.section p {
+  margin: 0;
+}

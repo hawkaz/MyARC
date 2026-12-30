@@ -1,11 +1,11 @@
 // The roster and who sees which of its fields (P1-17, P1-18, docs/specs/roster.md). Every function
 // runs inside the caller's withClub transaction; queries filter on the club too.
 import { and, eq, sql, type SQL } from "drizzle-orm";
-import { person, rosterPreference, type ClubTransaction } from "@/db";
-import { recordAudit } from "@/lib/audit";
-import { can } from "@/lib/permissions";
-import { readSetting, SettingValueError, writeSetting } from "@/lib/settings";
-import { ROSTER_FIELDS, type RosterField, type RosterLevel } from "@/lib/settings/club-values";
+import { person, rosterPreference, type ClubTransaction } from "../../db/index.ts";
+import { recordAudit } from "../audit/index.ts";
+import { can } from "../permissions/index.ts";
+import { readSetting, SettingValueError, writeSetting } from "../settings/index.ts";
+import { ROSTER_FIELDS, type RosterField, type RosterLevel } from "../settings/club-values.ts";
 import { assertPerson, currentClub, fail } from "./households.ts";
 import { currentMembers } from "./members.ts";
 
