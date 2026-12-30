@@ -143,7 +143,6 @@
     "ageIntro": "The club asks everyone applying for their date of birth before anything else.",
     "dateOfBirth": "Date of birth",
     "dateOfBirthHelp": "Year, month and day, such as 1990-06-30.",
-    "progress": "Step 2 of 2",
     "guardianTitle": "Ask a parent or guardian",
     "guardianIntro": "{clubName} needs a parent or guardian's consent before you can apply. Enter their name and email address, and we'll email them a link. When they give consent, the rest of the application opens from that link.",
     "guardianName": "Parent or guardian's name",
@@ -159,11 +158,11 @@
     "sent": "We've emailed your parent or guardian",
     "sentBody": "We sent a link to {email}. When they give consent, the rest of the application opens from that link. It works for 7 days.",
     "failed": {
-      "expired": "This form was open too long. Send it again: your answers are still here.",
-      "tooFast": "That was sent very quickly. Wait a few seconds, then send it again.",
+      "expired": "This form was open too long. Try again: your answers are still here.",
+      "tooFast": "That was very quick. Wait a few seconds, then try again.",
       "rateLimited": "Too many applications have come from your connection in the last hour. Try again later.",
       "closed": "The club isn't taking applications online right now. Nothing was sent.",
-      "network": "This couldn't be sent. Check your connection and send it again: your answers are still here.",
+      "network": "That didn't reach the club. Check your connection and try again: your answers are still here.",
       "noEmail": "The club can't email a parent or guardian right now, so it can't take this application online. Nothing was kept. Ask a club officer how to join."
     },
     "errors": {
@@ -172,7 +171,7 @@
         "notDate": "Enter a real date as year, month and day, such as 1990-06-30.",
         "future": "Enter a date of birth that isn't after today.",
         "tooOld": "Check the year of your date of birth.",
-        "notUnder13": "Enter your date of birth again."
+        "notUnder13": "This date of birth is 13 or more years ago, so no parent or guardian's consent is needed. Go back and continue to the application."
       },
       "guardianName": {
         "required": "Enter your parent or guardian's name.",

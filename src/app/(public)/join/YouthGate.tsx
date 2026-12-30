@@ -115,7 +115,6 @@ export function YouthGate({ types, token: firstToken, clubName }: { types: JoinT
   return (
     <form className={styles.form} onSubmit={submit} noValidate aria-busy={busy}>
       <div>
-        {step === "guardian" && <p className="ma-small ma-muted">{t("progress")}</p>}
         <h1 ref={heading} tabIndex={-1} className={`ma-title-1 ${styles.heading}`}>
           {step === "age" ? t("ageTitle") : t("guardianTitle")}
         </h1>
