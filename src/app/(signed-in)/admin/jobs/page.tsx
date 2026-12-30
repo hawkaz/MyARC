@@ -49,6 +49,7 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
     "backup.upload": t("names.backupUpload"),
     "export.create": t("names.exportCreate"),
     "fcc.import": t("names.fccImport"),
+    "fcc.license-check": t("names.fccLicenseCheck"),
     "payments.paypal-payouts": t("names.paypalPayouts"),
     "renewals.daily": t("names.renewals"),
     "roster.pdf": t("names.rosterPdf"),

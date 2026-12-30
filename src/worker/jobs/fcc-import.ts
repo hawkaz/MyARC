@@ -8,6 +8,7 @@ import { downloadFile } from "../../lib/fcc/download.ts";
 import { importLicenses } from "../../lib/fcc/import.ts";
 import { scheduleJob, type JobHandler, type RetryPolicy } from "../../lib/jobs/index.ts";
 import { getSetting } from "../../lib/settings/index.ts";
+import { queueLicenseChecks } from "./fcc-license-check.ts";
 
 export const FCC_IMPORT_JOB = "fcc.import";
 // A Raspberry Pi can take well over pg-boss's default 15 minutes to download and load the file.
@@ -29,6 +30,8 @@ export function createFccImportHandler(options: { workDir?: string } = {}): JobH
     console.log(
       `FCC license data loaded: ${counts.licenses} licenses from ${counts.lines.HD} HD, ${counts.lines.EN} EN and ${counts.lines.AM} AM lines; ${counts.skipped} lines skipped.`,
     );
+    // Queued while this transaction still holds the import lock, so each check waits for the commit.
+    await queueLicenseChecks(await listClubIds());
     await rm(folder, { recursive: true, force: true });
   };
 }
