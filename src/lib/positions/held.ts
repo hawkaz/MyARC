@@ -1,7 +1,7 @@
 // The positions a person holds today, for `can` in src/lib/permissions, which registers this
 // as a subject source. It imports only the database, so permissions and positions don't import each other.
 import { and, eq, gt, isNull, lte, or, sql } from "drizzle-orm";
-import { positionTerm, type ClubTransaction } from "@/db";
+import { positionTerm, type ClubTransaction } from "../../db/index.ts";
 
 /** Positions whose term covers today: started on or before today, and not yet ended. */
 export async function heldPositions(tx: ClubTransaction, personId: string): Promise<{ positions: string[] }> {

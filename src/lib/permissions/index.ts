@@ -2,11 +2,11 @@
 // withClub transaction, so a grant and its audit entry commit or roll back together.
 // Each query also filters on the club; row-level security is the second guard (ADR 0002).
 import { and, eq, inArray, or, sql, type SQL } from "drizzle-orm";
-import { person, position, role, roleGrant, rolePermission, type ClubTransaction } from "@/db";
-import { recordAudit } from "@/lib/audit";
-import { heldPositions } from "@/lib/positions/held";
-import { moduleOfPermission } from "@/lib/modules/registry.ts";
-import { isModuleOn } from "@/lib/modules/state.ts";
+import { person, position, role, roleGrant, rolePermission, type ClubTransaction } from "../../db/index.ts";
+import { recordAudit } from "../audit/index.ts";
+import { heldPositions } from "../positions/held.ts";
+import { moduleOfPermission } from "../modules/registry.ts";
+import { isModuleOn } from "../modules/state.ts";
 import { isPermission, type Permission } from "./catalog.ts";
 import defaultRoles from "./default-roles.json" with { type: "json" };
 
