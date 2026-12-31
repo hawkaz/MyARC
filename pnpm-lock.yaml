@@ -211,8 +211,8 @@ importers:
         specifier: 4.17.5
         version: 4.17.5(@swc/helpers@0.5.24)(@types/react@19.3.4)(next@16.5.3(@babel/core@7.29.20(supports-color@7.2.0))(@opentelemetry/api@1.10.0)(@playwright/test@1.66.1)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
       nodemailer:
-        specifier: 11.3.0
-        version: 11.3.0
+        specifier: 11.4.1
+        version: 11.4.1
       pdfkit:
         specifier: 0.21.0
         version: 0.21.0(patch_hash=36e7aa52229f165225dff9d74536930de9678663cb21390aacaa0981b1f517ed)
@@ -3295,6 +3295,10 @@ packages:
 
   nodemailer@11.3.0:
     resolution: {integrity: sha512-00pNn/8K3BI7rff7NzXkxNfzZ5c9mjqgsgQ0nzRzTE9IvrZgTwxWwrB8SRTdKnsH+vtmcQIRo2e9f+xlx088jA==}
+    engines: {node: '>=20.0.0'}
+
+  nodemailer@11.4.1:
+    resolution: {integrity: sha512-Vfj6SpGMgdMBoWm9YD3Z90aNNc8Aln5fUYFeaBebKzcAsgTJ1oBqqW/QqtQOHVbBlyMkl+6W/1ms2B7tz7K+zg==}
     engines: {node: '>=20.0.0'}
 
   non-error@0.1.0:
@@ -6803,6 +6807,8 @@ snapshots:
   node-releases@2.0.69: {}
 
   nodemailer@11.3.0: {}
+
+  nodemailer@11.4.1: {}
 
   non-error@0.1.0: {}
 
